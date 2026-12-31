@@ -1,0 +1,62 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Derived from algorandfoundation/xgov-beta-sc, tags v1.0.0, v2.0.0, v3.0.0 and
+# council-v1.1.2-mainnet. Copyright Algorand Foundation, the author that its
+# pyproject.toml names. License: GNU Affero General Public License version 3
+# (AGPL-3.0), see the file LICENSE. Changed on 2026-12-28: results of this script.
+# release, method, calls, average cost of the original and of the port, highest of both, most that one call costs more
+v1	assign_voters	1041	162	219	404	488	84
+v1	create	29	320	348	338	365	49
+v1	delete	438	70	115	70	115	45
+v1	drop	530	118	152	143	178	35
+v1	finalize	1072	143	177	183	222	39
+v1	fund	514	111	145	135	170	35
+v1	get_state	494	181	210	217	246	29
+v1	op_up	484	22	55	58	91	33
+v1	open	437	299	267	304	272	-31
+v1	review	698	68	113	84	134	50
+v1	scrutiny	839	250	281	311	345	37
+v1	submit	319	194	218	199	222	24
+v1	unassign_voters	1509	192	235	416	516	100
+v1	upload_metadata	769	93	123	98	127	31
+v1	vote	843	254	265	305	312	32
+v2	assign_voters	1099	192	250	399	479	80
+v2	create	17	339	376	351	388	37
+v2	delete	467	67	81	67	81	14
+v2	drop	557	119	151	144	177	33
+v2	finalize	1138	145	177	184	221	37
+v2	fund	539	93	123	107	137	31
+v2	get_state	526	179	208	216	245	29
+v2	get_voter_box	1038	52	73	100	122	22
+v2	get_voting_state	574	197	258	234	295	61
+v2	op_up	512	22	53	59	90	31
+v2	open	407	468	576	481	587	109
+v2	review	708	95	146	96	149	53
+v2	scrutiny	810	158	224	224	293	69
+v2	submit	351	118	169	118	169	51
+v2	unassign_voters	1207	185	217	427	517	93
+v2	upload_metadata	801	94	134	97	138	41
+v2	vote	833	274	304	354	382	43
+v3	assign_voters	1113	191	242	399	471	72
+v3	create	17	353	359	365	371	6
+v3	delete	474	67	81	67	81	14
+v3	drop	564	122	144	147	169	22
+v3	finalize	1131	148	170	187	213	26
+v3	fund	551	96	115	110	129	20
+v3	get_state	530	187	206	224	243	19
+v3	get_voter_box	1052	52	68	100	117	17
+v3	get_voting_state	573	193	277	230	314	84
+v3	op_up	519	22	45	59	82	23
+v3	open	412	463	566	476	577	104
+v3	review	721	100	142	101	145	44
+v3	scrutiny	811	157	227	223	296	73
+v3	submit	356	118	159	118	159	41
+v3	unassign_absentees	554	219	231	333	335	20
+v3	unassign_voters	408	218	235	463	500	76
+v3	upload_metadata	812	95	131	98	134	36
+v3	vote	1163	339	357	425	448	33
+council	add_member	465	63	75	63	75	12
+council	create	4	51	59	51	59	8
+council	op_up	335	17	26	17	26	9
+council	remove_member	348	62	74	62	74	12
+council	update_council	184	35	37	35	37	2
+council	vote	1398	389	362	4704	3984	11

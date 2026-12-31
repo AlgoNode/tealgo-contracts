@@ -1,0 +1,25 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+
+package logic
+
+import (
+	"fmt"
+	"os"
+
+	tx "github.com/algorand/go-algorand/data/transactions"
+)
+
+// Emit only the final signed group for each fixture root. A successful
+// simulation may be discarded, so keep offered fees and commitment separate.
+func m16Metric(lane string, index, units int, accepted, committed bool, group ...tx.Transaction) {
+	if os.Getenv("M16_METRICS") != "1" {
+		return
+	}
+	var fee uint64
+	for _, a := range group {
+		fee += a.Fee.Raw
+	}
+	fmt.Printf("M16 %s %d %d %d %t %t\n", lane, index, units, fee, accepted, committed)
+}

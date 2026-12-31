@@ -1,0 +1,9 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1NttExecutor,already opted in,the second entry of an account
+TestM1NttExecutor,missing from,a transfer to or from an account without a holding
+TestM1NttExecutor,underflow on subtracting,a transfer of more than the user has
+TestM1NttTokenExecutor,already opted in,the second entry of an account
+TestM1NttTokenExecutor,underflow on subtracting,a transfer of more than the user has
+TestM1NttManager,missing from,a transfer to the manager before it holds the asset
+TestM1NttManager,underflow on subtracting,a transfer of more than the user has

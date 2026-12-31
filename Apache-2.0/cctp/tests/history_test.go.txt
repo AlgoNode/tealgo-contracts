@@ -1,0 +1,775 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: Apache-2.0
+// Quotes Circle CCTP, Copyright (c) 2022, 2024 Circle Internet Financial
+// Limited and Copyright 2024 Circle Internet Group, Inc. See NOTICES.
+// License: Apache-2.0, see LICENSE.
+
+package logic
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"io"
+	"math/big"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	"github.com/algorand/go-algorand/data/bookkeeping"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
+)
+
+// Derive the required ARC-4 interface from the two pinned solc builds.
+// Local app references use uint64. Remote bytes32 and native accounts keep
+// their full width. TealGo requires distinct names for overloaded methods.
+func TestCircleABI(t *testing.T) {
+	type param struct{ Type string }
+	type symbol struct {
+		Type, Name, StateMutability string
+		Inputs, Outputs             []param
+	}
+	local := map[string]int{
+		"rescueERC20": 0, "addLocalTokenMessenger": 0, "addLocalMinter": 0, "linkTokenPair": 0,
+		"unlinkTokenPair": 0, "setMaxBurnAmountPerMessage": 0, "burnLimitsPerMessage": 0,
+		"burn": 0, "depositForBurn": 3, "depositForBurnWithCaller": 3, "depositForBurnWithHook": 3,
+		"LocalMinterAdded": 0, "LocalMinterRemoved": 0, "LocalTokenMessengerAdded": 0, "LocalTokenMessengerRemoved": 0,
+		"SetBurnLimitPerMessage": 0, "TokenPairLinked": 0, "TokenPairUnlinked": 0, "MintAndWithdraw": 2,
+	}
+	wire := func(s string) string {
+		switch s {
+		case "bytes32":
+			return "byte[32]"
+		case "bytes32[]":
+			return "byte[32][]"
+		case "bytes":
+			return "byte[]"
+		}
+		return s
+	}
+	for _, name := range []string{"MessageTransmitter", "MessageTransmitterV2", "TokenMessenger", "TokenMessengerV2", "TokenMinter", "TokenMinterV2"} {
+		t.Run(name, func(t *testing.T) {
+			data, err := os.ReadFile(filepath.Join(os.Getenv("CCTP"), name+".abi"))
+			check(t, err)
+			var source []symbol
+			check(t, json.Unmarshal(data, &source))
+			var manifest struct {
+				Routes []struct {
+					Signature    string
+					Readonly     bool
+					Create, Call []string
+				}
+				Events []struct{ Signature string }
+			}
+			check(t, json.Unmarshal(buildFile(t, name, "manifest.json"), &manifest))
+			remain := map[string]string{}
+			for _, r := range manifest.Routes {
+				if r.Signature == "" {
+					continue
+				}
+				kind := "function"
+				if len(r.Create) > 0 {
+					kind = "constructor"
+				} else if r.Readonly {
+					kind = "view"
+				}
+				remain[r.Signature] = kind
+			}
+			for _, e := range manifest.Events {
+				remain[e.Signature] = "event"
+			}
+			if name == "MessageTransmitter" {
+				const native = "createNative(uint32,address,uint32,uint32)void"
+				if remain[native] != "constructor" {
+					t.Fatal("missing native sender constructor")
+				}
+				delete(remain, native)
+			}
+			if strings.HasPrefix(name, "TokenMessenger") {
+				const native = "createNative(uint64,uint32)void"
+				if remain[native] != "constructor" {
+					t.Fatal("missing native recipient constructor")
+				}
+				delete(remain, native)
+			}
+			if name == "TokenMessengerV2" {
+				const origin = "authorizeDeposit(byte[][])void"
+				if remain[origin] != "function" {
+					t.Fatal("missing AVM origin binding")
+				}
+				delete(remain, origin)
+			}
+			for _, s := range source {
+				n, kind := s.Name, s.Type
+				if kind == "constructor" {
+					n = "create"
+				}
+				if kind == "function" && (s.StateMutability == "view" || s.StateMutability == "pure") {
+					kind = "view"
+				}
+				p, found := local[n]
+				if strings.HasPrefix(name, "TokenMessenger") {
+					switch n {
+					case "create":
+						p, found = 0, true
+					case "initialize":
+						p, found = 4, true
+					case "DepositForBurn":
+						p, found = 0, name == "TokenMessengerV2"
+					}
+				}
+				var args []string
+				for i, in := range s.Inputs {
+					typ := wire(in.Type)
+					if found && i == p {
+						if typ != "address" {
+							t.Fatalf("expected application address in %s", n)
+						}
+						typ = "uint64"
+					}
+					args = append(args, typ)
+				}
+				result := "void"
+				if len(s.Outputs) > 0 {
+					result = wire(s.Outputs[0].Type)
+					switch n {
+					case "localMessageTransmitter", "localMinter", "localTokenMessenger", "getLocalToken", "remoteTokensToLocalTokens", "mint":
+						result = "uint64"
+					}
+				}
+				if n == "mint" && len(args) == 6 {
+					n = "mintWithFee"
+				}
+				if kind == "event" {
+					// ARC-28 zero-argument events are emitted with Log of their selector.
+					if n == "Pause" || n == "Unpause" {
+						continue
+					}
+					result = ""
+				}
+				sig := n + "(" + strings.Join(args, ",") + ")" + result
+				if remain[sig] != kind {
+					t.Errorf("%s is %q, want %q", sig, remain[sig], kind)
+				}
+				delete(remain, sig)
+			}
+			if len(remain) > 0 {
+				t.Errorf("unmatched routes/events: %v", remain)
+			}
+		})
+	}
+}
+
+type circleRow struct {
+	Index                        int
+	Kind, Tx, Reason             string
+	Sender, Target, Data, Return []byte
+	Logs                         [][]byte
+	Boxes                        map[string][]byte
+}
+
+func cctpAddress(raw []byte) basics.Address {
+	var a basics.Address
+	copy(a[32-len(raw):], raw)
+	return a
+}
+
+func cctpInput(data []byte, i int) []byte { return data[i*32 : (i+1)*32] }
+func cctpBytes(data []byte, i int) []byte {
+	start := binary.BigEndian.Uint64(cctpInput(data, i)[24:])
+	n := binary.BigEndian.Uint64(data[start+24:])
+	return data[start+32 : start+32+n]
+}
+
+type circleWindow struct {
+	evmProfile bool
+	*world
+	v2                                    bool
+	config                                []byte
+	token, transmitter, messenger, minter basics.AppIndex
+	ids                                   map[string]basics.AppIndex
+	actors                                map[basics.Address]int
+	keys                                  []*secp256k1.PrivateKey
+	signers                               map[string][]byte
+	eventsByApp                           map[basics.AppIndex]map[string]circleEvent
+	supply, burned                        *big.Int
+	checks, events, adapted               int
+}
+
+func newWindow(t *testing.T, rows []circleRow, v2 bool) *circleWindow {
+	cfg := rows[0].Data
+	arg := func(i int) []byte { return cctpInput(cfg, i) }
+	// Give each historical user a distinct synthetic authorization key at
+	// genesis. The AVM sees the actual padded user address in Txn.Sender.
+	var senders []basics.Address
+	actors := map[basics.Address]int{}
+	add := func(raw []byte) {
+		a := cctpAddress(raw)
+		if _, ok := actors[a]; !ok {
+			actors[a] = len(senders)
+			senders = append(senders, a)
+		}
+	}
+	for _, i := range []int{4, 5, 6} {
+		add(arg(i))
+	}
+	for _, r := range rows {
+		if r.Index >= 0 {
+			add(r.Sender)
+		}
+	}
+	var keys []*crypto.SignatureSecrets
+	w := openFrom(t, "TealGo", built(t, "Token").pair, func(bal bookkeeping.GenesisBalances, _ *bookkeeping.Block) {
+		for _, sender := range senders {
+			k := crypto.GenerateSignatureSecrets(crypto.Seed(sha256.Sum256(append([]byte("CCTP test signer"), sender[:]...))))
+			keys = append(keys, k)
+			bal.Balances[sender] = basics.AccountData{MicroAlgos: basics.MicroAlgos{Raw: 1_000_000_000}, AuthAddr: basics.Address(k.SignatureVerifier)}
+		}
+	})
+	t.Cleanup(w.l.Close)
+	w.rekeyed = map[basics.Address]int{}
+	w.light = true
+	for i, a := range senders {
+		actors[a] = len(w.addrs)
+		w.addrs = append(w.addrs, a)
+		w.rekeyed[a] = len(w.keys)
+		w.keys = append(w.keys, keys[i])
+	}
+	x := &circleWindow{world: w, v2: v2, config: cfg, actors: actors, signers: map[string][]byte{}, supply: new(big.Int).Lsh(big.NewInt(1), 128), burned: new(big.Int)}
+	x.token = installApp(w, "Token", "create(uint256)void", x.supply.FillBytes(make([]byte, 32)))
+	deploy := func(owner int, name, sig string, args ...[]byte) basics.AppIndex {
+		prior := w.addrs[0]
+		w.addrs[0] = cctpAddress(arg(owner))
+		defer func() { w.addrs[0] = prior }()
+		return installApp(w, name, sig, args...)
+	}
+	one, two := secp256k1.PrivKeyFromBytes(appWord(101)), secp256k1.PrivKeyFromBytes(appWord(102))
+	if bytes.Compare(attesterKey(one), attesterKey(two)) > 0 {
+		one, two = two, one
+	}
+	x.keys = []*secp256k1.PrivateKey{one, two}
+	x.signers[string(arg(8))] = attesterKey(one)
+	u := func(i uint64) []byte { return word(i)[4:] }
+	if v2 {
+		x.signers[string(arg(11))] = attesterKey(two)
+		x.transmitter = deploy(6, "MessageTransmitterV2", "create(uint32,uint32)void", u(0), u(1))
+		x.minter = deploy(6, "TokenMinterV2", "create(address)void", arg(6))
+		x.messenger = deploy(6, "TokenMessengerV2", "create(uint64,uint32)void", word(uint64(x.transmitter)), u(1))
+		factory := actors[cctpAddress(arg(6))]
+		// The reference uses direct deployment, in which the factory is also
+		// installed as an attester before the historical initializer executes.
+		list := bytes.Join([][]byte{{0, 3}, arg(6), attesterKey(one), attesterKey(two)}, nil)
+		appCall(w, x.transmitter, factory, "initialize(address,address,address,address,address[],uint256,uint256)void", arg(4), arg(13), arg(14), arg(7), list, appWord(2), appWord(8192))
+		domains := bytes.Join([][]byte{{0, 2}, u(1), u(6)}, nil)
+		remotes := bytes.Join([][]byte{{0, 2}, arg(2), arg(2)}, nil)
+		appCall(w, x.messenger, factory, "initialize(address,address,address,address,uint64,uint32[],byte[32][])void", arg(5), arg(15), arg(12), arg(16), word(uint64(x.minter)), domains, remotes)
+		appCall(w, x.minter, factory, "setTokenController(address)void", arg(9))
+		appCall(w, x.minter, factory, "transferOwnership(address)void", arg(10))
+	} else {
+		x.transmitter = deploy(4, "MessageTransmitter", "create(uint32,address,uint32,uint32)void", u(0), attesterKey(one), u(8192), u(0))
+		x.minter = deploy(6, "TokenMinter", "create(address)void", arg(9))
+		x.messenger = deploy(5, "TokenMessenger", "create(uint64,uint32)void", word(uint64(x.transmitter)), u(0))
+	}
+	x.ids = map[string]basics.AppIndex{string(arg(1)[12:]): x.transmitter, string(arg(2)[12:]): x.messenger, string(arg(3)[12:]): x.minter}
+	x.loadEvents()
+	appCall(w, x.token, 0, "setMinter(uint64)void", word(uint64(x.minter)))
+	return x
+}
+
+func (x *circleWindow) adapt(original, sigs []byte, replace bool) ([]byte, []byte) {
+	x.t.Helper()
+	if len(sigs) != 65*len(x.keys) {
+		x.t.Fatal("wrong attestation length")
+	}
+	// Recover the original signers first. The EVM reference has separately
+	// validated the unchanged envelope with the historical enablement set.
+	var previous []byte
+	for i := range x.keys {
+		sig := sigs[i*65 : (i+1)*65]
+		key, _, err := ecdsa.RecoverCompact(append([]byte{sig[64]}, sig[:64]...), circleHash(original))
+		check(x.t, err)
+		signer := append(make([]byte, 12), circleHash(key.SerializeUncompressed()[1:])[12:]...)
+		if bytes.Compare(previous, signer) >= 0 || x.signers[string(signer)] == nil {
+			x.t.Fatalf("unexpected signer %x", signer)
+		}
+		previous = signer
+	}
+	msg := bytes.Clone(original)
+	relocate := func(offset int, was []byte, id basics.AppIndex) {
+		if !bytes.Equal(msg[offset:offset+32], was) {
+			x.t.Fatalf("unexpected original address %x", msg[offset:offset+32])
+		}
+		copy(msg[offset:], appWord(uint64(id)))
+	}
+	if replace {
+		relocate(20, cctpInput(x.config, 2), x.messenger)
+		relocate(116+4, historyToken(), x.token)
+	} else if x.v2 {
+		relocate(76, cctpInput(x.config, 2), x.messenger)
+	} else {
+		relocate(52, cctpInput(x.config, 2), x.messenger)
+	}
+	x.adapted++
+	return text(string(msg)), proofFor(msg, x.keys...)
+}
+func historyToken() []byte {
+	return unhex("000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb48")
+}
+
+// Translate only calldata and local identifiers. The applications process
+// normal ARC-4 requests with no fixture selector, supplied caller, or height.
+func (x *circleWindow) request(r circleRow) (string, [][]byte) {
+	data := r.Data[4:]
+	arg := func(i int) []byte { return cctpInput(data, i) }
+	token := func(i int) []byte {
+		if !bytes.Equal(arg(i), historyToken()) {
+			x.t.Fatalf("unknown token %x", arg(i))
+		}
+		return word(uint64(x.token))
+	}
+	local := func(i int) []byte {
+		id, ok := x.ids[string(arg(i)[12:])]
+		if !ok {
+			x.t.Fatal("unknown application")
+		}
+		return word(uint64(id))
+	}
+	sel := binary.BigEndian.Uint32(r.Data)
+	switch sel {
+	case 0x79ba5097:
+		return "acceptOwnership()void", nil
+	case 0xf2fde38b:
+		return "transferOwnership(address)void", [][]byte{arg(0)}
+	case 0x554bab3c:
+		return "updatePauser(address)void", [][]byte{arg(0)}
+	case 0x2ab60045:
+		return "updateRescuer(address)void", [][]byte{arg(0)}
+	case 0xde7769d4:
+		return "updateAttesterManager(address)void", [][]byte{arg(0)}
+	case 0xe102baab:
+		return "setTokenController(address)void", [][]byte{arg(0)}
+	case 0xfae36879:
+		who := attesterKey(x.keys[1])
+		x.signers[string(arg(0))] = who
+		return "enableAttester(address)void", [][]byte{who}
+	case 0xbbde5374:
+		return "setSignatureThreshold(uint256)void", [][]byte{arg(0)}
+	case 0x36a816da:
+		return "addLocalTokenMessenger(uint64)void", [][]byte{local(0)}
+	case 0x8197beb9:
+		return "addLocalMinter(uint64)void", [][]byte{local(0)}
+	case 0x7235ea0c:
+		return "setMaxBurnAmountPerMessage(uint64,uint256)void", [][]byte{token(0), arg(1)}
+	case 0x2b2b90e1:
+		return "linkTokenPair(uint64,uint32,byte[32])void", [][]byte{token(0), arg(1)[28:], arg(2)}
+	case 0xda87e448:
+		return "addRemoteTokenMessenger(uint32,byte[32])void", [][]byte{arg(0)[28:], arg(1)}
+	case 0xf79fd08e:
+		return "removeRemoteTokenMessenger(uint32)void", [][]byte{arg(0)[28:]}
+	case 0x6fd3504e:
+		return "depositForBurn(uint256,uint32,byte[32],uint64)uint64", [][]byte{arg(0), arg(1)[28:], arg(2), token(3)}
+	case 0x8e0250ee:
+		return "depositForBurn(uint256,uint32,byte[32],uint64,byte[32],uint256,uint32)void", [][]byte{arg(0), arg(1)[28:], arg(2), token(3), arg(4), arg(5), arg(6)[28:]}
+	case 0x14b157ab:
+		return "sendMessage(uint32,byte[32],byte[32],uint32,byte[])void", [][]byte{arg(0)[28:], arg(1), arg(2), arg(3)[28:], text(string(cctpBytes(data, 4)))}
+	case 0x29a78e33:
+		m, a := x.adapt(cctpBytes(data, 0), cctpBytes(data, 1), true)
+		return "replaceDepositForBurn(byte[],byte[],byte[32],byte[32])void", [][]byte{m, a, arg(2), arg(3)}
+	case 0x57ecfd28:
+		m, a := x.adapt(cctpBytes(data, 0), cctpBytes(data, 1), false)
+		return "receiveMessage(byte[],byte[])bool", [][]byte{m, a}
+	}
+	x.t.Fatalf("unknown selector %x", sel)
+	return "", nil
+}
+
+func (x *circleWindow) execute(r circleRow) {
+	x.t.Helper()
+	i := x.actors[cctpAddress(r.Sender)]
+	target := x.ids[string(r.Target)]
+	sig, args := x.request(r)
+	if strings.HasPrefix(sig, "depositForBurn(") {
+		// The historical ERC20 has a fallback for burn and unrestricted mint.
+		// Seed from a prefunded account here, approve as the actual depositor,
+		// then let the minter consume and destroy the tokens.
+		appCall(x.world, x.token, 0, "transfer(address,uint256)bool", x.addrs[i][:], args[0])
+		appCall(x.world, x.token, i, "approve(address,uint256)bool", appAddr(x.messenger), args[0])
+		x.burned.Add(x.burned, new(big.Int).SetBytes(args[0]))
+	}
+	group := appGroup(x.world, target, i, sig, args...)
+	out := x.run(fmt.Sprintf("%d %s %s", r.Index, r.Tx, sig), group...)
+	if r.Reason != "" {
+		match := regexp.MustCompile(`pc=(\d+)`).FindStringSubmatch(out.FailureMessage)
+		if match == nil || target != x.transmitter || r.Reason != "Nonce already used" || !strings.EqualFold(built(x.t, "MessageTransmitter").site(x.t, match[1]), r.Reason) {
+			x.t.Fatalf("%d: %s vs %s", r.Index, r.Reason, out.FailureMessage)
+		}
+		return
+	}
+	if out.FailureMessage != "" {
+		x.t.Fatalf("%d %s: %s", r.Index, sig, out.FailureMessage)
+	}
+	delta := out.Txns[len(group)-1].Txn.EvalDelta
+	var want []byte
+	if strings.HasSuffix(sig, "bool") {
+		want = []byte{r.Return[31] << 7}
+	}
+	if strings.HasSuffix(sig, "uint64") {
+		want = r.Return[24:]
+	}
+	if len(want) > 0 {
+		got := delta.Logs[len(delta.Logs)-1]
+		if got != "\x15\x1f\x7c\x75"+string(want) {
+			x.t.Fatalf("%d return %x want %x", r.Index, got, want)
+		}
+	}
+	x.compareLogs(r, target, delta)
+}
+
+func TestCircleHistory(t *testing.T) {
+	for _, version := range []string{"1", "2"} {
+		t.Run(version, func(t *testing.T) {
+			f, err := os.Open(filepath.Join(os.Getenv("CCTP"), version+"-history.jsonl"))
+			check(t, err)
+			defer f.Close()
+			dec := json.NewDecoder(f)
+			var rows []circleRow
+			for {
+				var r circleRow
+				err := dec.Decode(&r)
+				if err == io.EOF {
+					break
+				}
+				check(t, err)
+				if r.Kind == "configure" || r.Index >= 0 {
+					rows = append(rows, r)
+				}
+			}
+			if len(rows) != 301 || rows[0].Kind != "configure" {
+				t.Fatal("missing history")
+			}
+			x := newWindow(t, rows, version == "2")
+			var rejected int
+			for i, r := range rows {
+				if i > 0 {
+					if r.Index != i-1 {
+						t.Fatal("wrong order")
+					}
+					x.execute(r)
+					if r.Reason != "" {
+						rejected++
+					}
+				}
+				x.observe(r)
+			}
+			t.Logf("300 roots, %d rejected, %d reattested, %d events, %d checks", rejected, x.adapted, x.events, x.checks)
+		})
+	}
+}
+
+// Compare semantic state against every Solidity view recorded after a
+// root, accounting for the external token's real burn and initial supply.
+func (x *circleWindow) observe(r circleRow) {
+	x.t.Helper()
+	state := map[basics.AppIndex]basics.TealKeyValue{}
+	for i, id := range []basics.AppIndex{x.transmitter, x.messenger, x.minter} {
+		owner := i + 4
+		if x.v2 {
+			owner = 6
+		}
+		state[id] = x.account(cctpAddress(cctpInput(x.config, owner))).AppParams[id].GlobalState
+	}
+	state[x.token] = x.account(x.addrs[0]).AppParams[x.token].GlobalState
+	one := func(raw []byte) []byte { a := cctpAddress(raw); return a[:] }
+	ref := func(id uint64) []byte {
+		if id == uint64(x.token) {
+			return historyToken()
+		}
+		if id == 0 {
+			return appWord(0)
+		}
+		for addr, n := range x.ids {
+			if uint64(n) == id {
+				return one([]byte(addr))
+			}
+		}
+		x.t.Fatalf("unknown app %d", id)
+		return nil
+	}
+	for raw, want := range r.Boxes {
+		k := unhex(raw)
+		suffix := k[1:]
+		var got []byte
+		switch k[0] {
+		case 'o', 'p', 'a', 'r':
+			key := map[byte]string{'o': "owner", 'p': "pendingOwner", 'a': "pauser", 'r': "rescuer"}[k[0]]
+			got = []byte(state[x.ids[string(suffix)]][key].Bytes)
+		case 'f':
+			got = []byte(state[x.messenger]["feeRecipient"].Bytes)
+		case 'd':
+			got = []byte(state[x.messenger]["denylister"].Bytes)
+		case 'g':
+			got = []byte(state[x.transmitter]["manager"].Bytes)
+		case 'k':
+			got = []byte(state[x.minter]["tokenController"].Bytes)
+		case 'n', 'h', 'c':
+			got = word(state[x.transmitter][map[byte]string{'n': "next", 'h': "threshold", 'c': "count"}[k[0]]].Uint)
+		case 'l':
+			got = ref(state[x.messenger]["minter"].Uint)
+		case 'j':
+			got = ref(state[x.minter]["localTokenMessenger"].Uint)
+		case 'm':
+			got = x.boxOf(x.messenger, "remote"+string(suffix))
+		case 'b':
+			got = x.boxOf(x.minter, "limit"+string(word(uint64(x.token))))
+		case 'N':
+			got = x.boxOf(x.transmitter, "used"+string(suffix))
+		case 't':
+			id := x.boxOf(x.minter, "token"+string(circleHash(suffix)))
+			if len(id) > 0 {
+				got = ref(binary.BigEndian.Uint64(id))
+			}
+		case 's':
+			signer := one(suffix)
+			if alt, ok := x.signers[string(signer)]; ok {
+				signer = alt
+			}
+			if string(signer) == state[x.transmitter]["first"].Bytes || x.boxOf(x.transmitter, "index"+string(signer)) != nil {
+				got = appWord(1)
+			}
+		case 'A':
+			key := sha256.Sum256(append(one(suffix), appAddr(x.messenger)...))
+			got = x.boxOf(x.token, "a"+string(key[:]))
+		case 'B':
+			addr := one(suffix)
+			if x.ids[string(suffix)] == x.minter {
+				addr = appAddr(x.minter)
+				want = new(big.Int).Sub(new(big.Int).SetBytes(want), x.burned).FillBytes(make([]byte, 32))
+			}
+			got = x.boxOf(x.token, "b"+string(addr))
+		case 'S':
+			// A seeded reference deposit increases supply, while the actual burn
+			// decreases it. Undo both deltas and add the genesis token treasury.
+			v := new(big.Int).Add(new(big.Int).SetBytes(want), x.supply)
+			v.Sub(v, x.burned).Sub(v, x.burned)
+			if v.Sign() < 0 {
+				x.t.Fatal("negative supply")
+			}
+			want = v.FillBytes(make([]byte, 32))
+			got = []byte(state[x.token]["supply"].Bytes)
+		default:
+			x.t.Fatalf("unknown field %x", k)
+		}
+		if !bytes.Equal(one(got), want) {
+			x.t.Fatalf("%d field %x got %x want %x", r.Index, k, got, want)
+		}
+		x.checks++
+	}
+}
+
+// Reconstruct Keccak(emitter || topics || ABI data) from raw ARC-28
+// records. Indexed fields and event signatures come from the solc ABI.
+type circleEvent struct {
+	Name, Type string
+	Inputs     []struct {
+		Type    string
+		Indexed bool
+	}
+	local map[int]bool
+	arc   []string
+	topic []byte
+}
+
+func (x *circleWindow) loadEvents() {
+	suffix := ""
+	if x.v2 {
+		suffix = "V2"
+	}
+	x.eventsByApp = map[basics.AppIndex]map[string]circleEvent{}
+	for id, name := range map[basics.AppIndex]string{x.token: "Token", x.transmitter: "MessageTransmitter" + suffix, x.messenger: "TokenMessenger" + suffix, x.minter: "TokenMinter" + suffix} {
+		var manifest struct {
+			Events []struct{ Signature, Selector string }
+		}
+		check(x.t, json.Unmarshal(buildFile(x.t, name, "manifest.json"), &manifest))
+		if id == x.token {
+			name = "StubERC20"
+		}
+		raw, err := os.ReadFile(filepath.Join(os.Getenv("CCTP"), name+".abi"))
+		check(x.t, err)
+		var source []circleEvent
+		check(x.t, json.Unmarshal(raw, &source))
+		table := map[string]circleEvent{}
+		for _, event := range source {
+			if event.Type != "event" {
+				continue
+			}
+			for _, arc := range manifest.Events {
+				if !strings.HasPrefix(arc.Signature, event.Name+"(") {
+					continue
+				}
+				var eth []string
+				for _, p := range event.Inputs {
+					eth = append(eth, p.Type)
+				}
+				event.topic = circleHash([]byte(event.Name + "(" + strings.Join(eth, ",") + ")"))
+				event.arc = strings.Split(arc.Signature[len(event.Name)+1:len(arc.Signature)-1], ",")
+				if x.evmProfile {
+					// puya-sol represents local application references as addresses.
+					event.local = map[int]bool{}
+					for i, p := range event.Inputs {
+						if event.arc[i] == "uint64" && p.Type == "address" {
+							event.local[i] = true
+							event.arc[i] = "address"
+						}
+					}
+					arc.Selector = method(event.Name + "(" + strings.Join(event.arc, ",") + ")")
+				}
+				table[string(unhex(arc.Selector))] = event
+			}
+		}
+		x.eventsByApp[id] = table
+	}
+}
+
+func (x *circleWindow) evmID(id basics.AppIndex) []byte {
+	if id == x.token {
+		return historyToken()
+	}
+	for key, n := range x.ids {
+		if n == id {
+			a := cctpAddress([]byte(key))
+			return a[:]
+		}
+	}
+	x.t.Fatalf("unknown application %d", id)
+	return nil
+}
+
+func (x *circleWindow) eventDigest(id basics.AppIndex, line string) ([]byte, string) {
+	x.t.Helper()
+	e, found := x.eventsByApp[id][line[:4]]
+	if !found {
+		x.t.Fatalf("unknown event on %d: %x", id, line)
+	}
+	payload := []byte(line[4:])
+	topics := append(bytes.Clone(x.evmID(id)[12:]), e.topic...)
+	var head, tail []byte
+	words := 0
+	for _, p := range e.Inputs {
+		if !p.Indexed {
+			words++
+		}
+	}
+	offset := 0
+	for i, p := range e.Inputs {
+		var value []byte
+		switch e.arc[i] {
+		case "byte[]":
+			start := int(binary.BigEndian.Uint16(payload[offset:]))
+			offset += 2
+			n := int(binary.BigEndian.Uint16(payload[start:]))
+			body := bytes.Clone(payload[start+2 : start+2+n])
+			if e.Name == "MessageSent" {
+				sender, burn := 20, 116+4
+				if x.v2 {
+					sender, burn = 44, 148+4
+				}
+				if bytes.Equal(body[sender:sender+32], appWord(uint64(x.messenger))) {
+					if !bytes.Equal(body[burn:burn+32], appWord(uint64(x.token))) {
+						x.t.Fatal("unexpected burned token")
+					}
+					copy(body[sender:], x.evmID(x.messenger))
+					copy(body[burn:], historyToken())
+				}
+			}
+			value = appWord(uint64(words*32 + len(tail)))
+			tail = append(tail, appWord(uint64(n))...)
+			tail = append(tail, body...)
+			tail = append(tail, make([]byte, (-n)&31)...)
+		case "uint32", "uint64", "uint256", "byte[32]", "address":
+			n := 32
+			if e.arc[i] == "uint32" {
+				n = 4
+			} else if e.arc[i] == "uint64" {
+				n = 8
+			}
+			v := cctpAddress(payload[offset : offset+n])
+			offset += n
+			value = v[:]
+			if p.Type == "address" {
+				if !x.v2 && e.Name == "DepositForBurn" && i == 1 {
+					if !bytes.Equal(value, appWord(uint64(x.token))) {
+						x.t.Fatalf("unexpected burn token %x", value)
+					}
+					value = x.evmID(x.token)
+				} else if n == 8 || e.local[i] {
+					value = x.evmID(basics.AppIndex(binary.BigEndian.Uint64(value[24:])))
+				} else if bytes.Equal(value, appAddr(x.minter)) {
+					value = x.evmID(x.minter)
+				} else if e.Name == "AttesterEnabled" {
+					for old, alt := range x.signers {
+						if bytes.Equal(value, alt) {
+							value = []byte(old)
+							break
+						}
+					}
+				} else {
+					// Solidity's bytes32ToAddress views only the final twenty bytes.
+					a := cctpAddress(value[12:])
+					value = a[:]
+				}
+			}
+		default:
+			x.t.Fatalf("unknown ARC-28 field %s", e.arc[i])
+		}
+		if p.Indexed {
+			topics = append(topics, value...)
+		} else {
+			head = append(head, value...)
+		}
+	}
+	return circleHash(bytes.Join([][]byte{topics, head, tail}, nil)), e.Name
+}
+
+func (x *circleWindow) compareLogs(r circleRow, target basics.AppIndex, delta tx.EvalDelta) {
+	x.t.Helper()
+	n, burns := 0, 0
+	var visit func(basics.AppIndex, tx.EvalDelta)
+	visit = func(id basics.AppIndex, d tx.EvalDelta) {
+		for _, inner := range d.InnerTxns {
+			visit(inner.Txn.ApplicationID, inner.EvalDelta)
+		}
+		for _, line := range d.Logs {
+			if strings.HasPrefix(line, "\x15\x1f\x7c\x75") {
+				continue
+			}
+			digest, name := x.eventDigest(id, line)
+			if name == "Transfer" && id == x.token && bytes.Equal([]byte(line[4:36]), appAddr(x.minter)) && bytes.Equal([]byte(line[36:68]), appWord(0)) {
+				// The historical dependency used a fallback for burn. Verify the
+				// additional token event independently against the requested amount.
+				if !bytes.Equal([]byte(line[68:]), r.Data[4:36]) {
+					x.t.Fatal("incorrect burn")
+				}
+				burns++
+				continue
+			}
+			if n >= len(r.Logs) || !bytes.Equal(digest, r.Logs[n]) {
+				x.t.Fatalf("%d event %d %s got %x want %x", r.Index, n, name, digest, r.Logs)
+			}
+			n++
+		}
+	}
+	visit(target, delta)
+	if n != len(r.Logs) || burns > 1 || (burns == 1) != (r.Kind == "0x6fd3504e" || r.Kind == "0x8e0250ee") {
+		x.t.Fatalf("%d matched %d/%d events, %d burns", r.Index, n, len(r.Logs), burns)
+	}
+	x.events += n
+}

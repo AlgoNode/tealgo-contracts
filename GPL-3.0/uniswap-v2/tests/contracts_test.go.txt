@@ -1,0 +1,501 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Quotes Uniswap V2 by Uniswap.
+// License: GPL-3.0, see LICENSE.
+
+package logic
+
+import (
+	"bytes"
+	"encoding/binary"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	"github.com/algorand/go-algorand/crypto/secp256k1"
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+	"golang.org/x/crypto/sha3"
+)
+
+type uniNet struct {
+	*world
+	factory, router basics.AppIndex
+	label           string
+	lastCalls       []tx.ApplyData
+	lastFailure     string
+}
+
+func uniWord(n uint64) []byte              { return append(make([]byte, 24), word(n)...) }
+func uniID(id basics.AppIndex) []byte      { return word(uint64(id)) }
+func uniAddress(id basics.AppIndex) []byte { a := id.Address(); return a[:] }
+func uniPath(ids ...basics.AppIndex) []byte {
+	b := binary.BigEndian.AppendUint16(nil, uint16(len(ids)))
+	for _, id := range ids {
+		b = append(b, uniID(id)...)
+	}
+	return b
+}
+func uniJoin(values ...[]byte) []byte { return bytes.Join(values, nil) }
+func uniHash(values ...[]byte) []byte {
+	h := sha3.NewLegacyKeccak256()
+	for _, v := range values {
+		h.Write(v)
+	}
+	return h.Sum(nil)
+}
+func (u *uniNet) appCall(id basics.AppIndex, who int, sig string, args ...[]byte) tx.Transaction {
+	u.id = id
+	a := u.app(who, method(sig), args...)
+	a.Fee.Raw = 60000 // paid by the signer, including any nested transactions
+	return a
+}
+func (u *uniNet) deploy(name string, who int, sig string, args ...[]byte) basics.AppIndex {
+	u.t.Helper()
+	u.code = pair{read(u.t, "M1_BUILD", name+"/approval.bin", ""), read(u.t, "M1_BUILD", name+"/clear.bin", "")}
+	var nums, bs uint64
+	switch name {
+	case "factory":
+		nums, bs = 1, 2
+	case "pair":
+		nums, bs = 5, 7
+	case "router01":
+		nums = 2
+	case "flash_receiver":
+		nums, bs = 2, 2
+	case "weth", "history_token":
+		bs = 1
+	default:
+		u.t.Fatal(name)
+	}
+	a := u.create(nums, bs, 0, 0, method(sig), args...)
+	a.Sender = u.addrs[who]
+	a.ExtraProgramPages = uint32((len(u.code.approval) + len(u.code.clear) - 1) / 2048)
+	id := u.execute(true, true, a).ApplicationID
+	u.fund(id.Address(), 500_000_000)
+	return id
+}
+func (u *uniNet) fund(addr basics.Address, amount uint64) {
+	a := u.pay(0, amount)
+	a.Receiver = addr
+	u.execute(true, true, a)
+}
+
+// A disposable signed simulation discovers group resources. Put explicit
+// references on real feeTo() queries and run the complete signed group again.
+// Keeping group length fixed preserves newly allocated IDs across both passes.
+func (u *uniNet) execute(ok, commit bool, calls ...tx.Transaction) tx.ApplyData {
+	u.t.Helper()
+	group := []tx.Transaction{}
+	if calls[len(calls)-1].ApplicationID != 0 {
+		for range 10 {
+			group = append(group, u.appCall(u.factory, 0, "feeTo()address"))
+		}
+		preview, e := u.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{u.sign(append(group, calls...))}, AllowUnnamedResources: true})
+		check(u.t, e)
+		r := preview.TxnGroups[0]
+		if ok && preview.Block == nil {
+			u.t.Fatalf("%s discovery failed: %s", u.label, r.FailureMessage)
+		}
+		if res := r.UnnamedResourcesAccessed; res != nil {
+			i := 0
+			slot := func(need int) *tx.Transaction {
+				a := &group[i]
+				if len(a.ForeignApps)+len(a.Boxes)+len(a.Accounts)+need > 8 || len(a.Accounts) == 4 {
+					i++
+					a = &group[i]
+				}
+				return a
+			}
+			for _, id := range slices.Sorted(maps.Keys(res.Apps)) {
+				a := slot(1)
+				a.ForeignApps = append(a.ForeignApps, id)
+			}
+			for _, addr := range slices.SortedFunc(maps.Keys(res.Accounts), func(a, b basics.Address) int { return bytes.Compare(a[:], b[:]) }) {
+				a := slot(1)
+				a.Accounts = append(a.Accounts, addr)
+			}
+			for _, box := range slices.SortedFunc(maps.Keys(res.Boxes), func(x, y basics.BoxRef) int {
+				if x.App < y.App {
+					return -1
+				}
+				if x.App > y.App {
+					return 1
+				}
+				return strings.Compare(x.Name, y.Name)
+			}) {
+				a := slot(2)
+				index := 0
+				if box.App != a.ApplicationID {
+					index = slices.Index(a.ForeignApps, box.App) + 1
+					if index == 0 {
+						a.ForeignApps = append(a.ForeignApps, box.App)
+						index = len(a.ForeignApps)
+					}
+				}
+				a.Boxes = append(a.Boxes, tx.BoxRef{Index: uint64(index), Name: []byte(box.Name)})
+			}
+			for range res.NumEmptyBoxRefs {
+				a := slot(1)
+				a.Boxes = append(a.Boxes, tx.BoxRef{})
+			}
+		}
+	}
+	group = append(group, calls...)
+	result, e := u.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{u.sign(group)}})
+	check(u.t, e)
+	r := result.TxnGroups[0]
+	if ok != (result.Block != nil) {
+		u.t.Fatalf("%s expected success %v, got %s", u.label, ok, r.FailureMessage)
+	}
+	if !ok {
+		u.lastFailure = r.FailureMessage
+		for _, infra := range []string{"budget", "unavailable", "invalid Box", "fee too small", "below min", "not available", "invalid App "} {
+			if strings.Contains(r.FailureMessage, infra) {
+				u.t.Fatalf("%s resource failure: %s", u.label, r.FailureMessage)
+			}
+		}
+		return tx.ApplyData{}
+	}
+	if commit {
+		check(u.t, u.l.AddValidatedBlock(*result.Block, agreement.Certificate{}))
+	}
+	u.lastCalls = nil
+	for _, call := range r.Txns[len(r.Txns)-len(calls):] {
+		u.lastCalls = append(u.lastCalls, call.Txn.ApplyData)
+	}
+	return r.Txns[len(r.Txns)-1].Txn.ApplyData
+}
+func uniResult(ad tx.ApplyData) []byte {
+	logs := ad.EvalDelta.Logs
+	if len(logs) > 0 {
+		if b, ok := bytes.CutPrefix([]byte(logs[len(logs)-1]), unhex("151f7c75")); ok {
+			return b
+		}
+	}
+	return nil
+}
+func (u *uniNet) call(id basics.AppIndex, who int, sig string, args ...[]byte) []byte {
+	u.t.Helper()
+	u.label = sig
+	return uniResult(u.execute(true, true, u.appCall(id, who, sig, args...)))
+}
+func (u *uniNet) equal(got, want []byte) {
+	u.t.Helper()
+	if !bytes.Equal(got, want) {
+		u.t.Fatalf("%s got %x want %x", u.label, got, want)
+	}
+}
+func (u *uniNet) fails(id basics.AppIndex, who int, sig string, args ...[]byte) {
+	u.t.Helper()
+	u.label = sig
+	u.execute(false, false, u.appCall(id, who, sig, args...))
+}
+func (u *uniNet) payable(id basics.AppIndex, who int, n uint64, sig string, args ...[]byte) []byte {
+	u.t.Helper()
+	u.label = sig
+	a := u.appCall(id, who, sig, args...)
+	return uniResult(u.execute(true, true, u.pay(who, n), a))
+}
+
+func newUniNet(t *testing.T) *uniNet {
+	u := &uniNet{world: open(t, "TealGo", pair{})}
+	t.Cleanup(u.l.Close)
+	u.factory = u.deploy("factory", 0, "create(address)void", u.addrs[0][:])
+	return u
+}
+
+const uniAdd = "addLiquidity(uint64,uint64,uint256,uint256,uint256,uint256,address,uint256)(uint256,uint256,uint256)"
+const uniRemove = "removeLiquidity(uint64,uint64,uint256,uint256,uint256,address,uint256)(uint256,uint256)"
+const uniSwap = "swap(uint256,uint256,address,byte[])void"
+const uniApprove = "approve(address,uint256)bool"
+const uniTransfer = "transfer(address,uint256)bool"
+const uniBal = "balanceOf(address)uint256"
+const uniReserves = "getReserves()(uint128,uint128,uint32)"
+const uniTokens = "(uint256,uint256,uint64[],address,uint256)uint256[]"
+
+func TestUniswapContracts(t *testing.T) {
+	u := newUniNet(t)
+	owner, fee, delegate := u.addrs[0][:], u.addrs[1][:], u.addrs[2][:]
+	a := u.deploy("weth", 0, "create()void")
+	b := u.deploy("weth", 0, "create()void")
+	u.testDirectPair(a, b)
+	r := u.deploy("router01", 0, "create(uint64,uint64)void", uniID(u.factory), uniID(b))
+	u.router = r
+	u.fails(u.factory, 1, "setFeeTo(address)void", fee)
+	u.call(u.factory, 0, "setFeeToSetter(address)void", delegate)
+	u.fails(u.factory, 0, "setFeeTo(address)void", fee)
+	u.call(u.factory, 2, "setFeeTo(address)void", fee)
+	u.equal(u.call(u.factory, 0, "feeTo()address"), fee)
+	z, expiry := uniWord(0), uniWord(u.now()+5000)
+	amount := uniWord(10_000_000)
+	maxUint := bytes.Repeat([]byte{255}, 32)
+	for _, token := range []basics.AppIndex{a, b} {
+		u.payable(token, 0, 100_000_000, "deposit(pay)void")
+	}
+	args := [][]byte{uniID(a), uniID(b), amount, amount, z, z, owner, expiry}
+	u.fails(r, 0, uniAdd, args...)
+	for _, token := range []basics.AppIndex{a, b} {
+		u.call(token, 0, uniApprove, uniAddress(r), maxUint)
+	}
+	u.equal(u.call(r, 0, uniAdd, args...), uniJoin(amount, amount, uniWord(9999000)))
+	id := basics.AppIndex(binary.BigEndian.Uint64(u.call(u.factory, 0, "allPairs(uint256)uint64", z)))
+	t.Logf("factory=%d, router=%d, pair=%d", u.factory, r, id)
+	u.fund(id.Address(), 10_000_000)
+	u.equal(u.call(id, 0, "factory()uint64"), uniID(u.factory))
+	u.equal(u.call(id, 0, "factoryAddress()address"), uniAddress(u.factory))
+	u.equal(u.call(u.factory, 0, "getPair(uint64,uint64)uint64", uniID(b), uniID(a)), uniID(id))
+	u.equal(u.call(id, 0, "kLast()uint256"), uniWord(100_000_000_000_000))
+	u.equal(u.call(id, 0, uniBal, make([]byte, 32)), uniWord(1000))
+	u.fails(id, 0, "initialize(uint64,uint64)void", uniID(b), uniID(a))
+	u.fails(u.factory, 0, "createPair(uint64,uint64)uint64", uniID(b), uniID(a))
+	u.equal(u.call(r, 0, "getAmountIn(uint256,uint256,uint256)uint256", uniWord(1000), amount, amount), uniWord(996))
+	u.testQuoteLength(a, b)
+	path := uniPath(a, b)
+	out := u.call(r, 0, "swapExactTokensForTokens"+uniTokens, uniWord(1_000_000), z, path, owner, expiry)
+	u.equal(out, uniJoin([]byte{0, 2}, uniWord(1_000_000), uniWord(906610)))
+	u.call(id, 0, uniApprove, uniAddress(r), maxUint)
+	u.call(r, 0, uniRemove, uniID(a), uniID(b), uniWord(10000), z, z, owner, expiry)
+	if bytes.Equal(u.call(id, 0, uniBal, fee), z) {
+		t.Fatal("missing protocol fee")
+	}
+	u.call(u.factory, 2, "setFeeTo(address)void", make([]byte, 32))
+	u.call(r, 0, uniRemove, uniID(b), uniID(a), uniWord(10000), z, z, owner, expiry)
+	u.equal(u.call(id, 0, "kLast()uint256"), z)
+	u.call(a, 0, uniTransfer, uniAddress(id), uniWord(123))
+	u.call(id, 0, "skim(address)void", fee)
+	u.equal(u.call(a, 0, uniBal, fee), uniWord(123))
+	u.call(id, 0, "sync()void")
+	u.testNative(a, b, id, expiry)
+	u.testPermit(a, b, id, expiry)
+	u.testCallback(a, id)
+	u.testTransferResults(a, expiry)
+}
+
+func (u *uniNet) principal(a basics.Address) uint64 {
+	d := u.account(a)
+	return d.MicroAlgos.Raw - d.RewardedMicroAlgos.Raw
+}
+
+func (u *uniNet) testNative(a, b, id basics.AppIndex, expiry []byte) {
+	owner, recipient := u.addrs[0][:], u.addrs[1][:]
+	r := u.router
+	path, back := uniPath(a, b), uniPath(b, a)
+	z := uniWord(0)
+	before := u.principal(r.Address())
+	const addETH = "addLiquidityETH(pay,uint64,uint256,uint256,uint256,address,uint256)(uint256,uint256,uint256)"
+	u.payable(r, 0, 1_000_000, addETH, uniID(a), uniWord(200000), z, z, owner, expiry)
+	if u.principal(r.Address()) != before {
+		u.t.Fatal("native add left excess on router")
+	}
+	u.call(r, 0, "removeLiquidityETH(uint64,uint256,uint256,uint256,address,uint256)(uint256,uint256)", uniID(a), uniWord(10000), z, z, owner, expiry)
+	const nativeIn = "(pay,uint256,uint64[],address,uint256)uint256[]"
+	expected := u.call(r, 0, "getAmountsOut(uint256,uint64[])uint256[]", uniWord(10000), back)
+	u.equal(u.payable(r, 0, 10000, "swapExactETHForTokens"+nativeIn, z, back, owner, expiry), expected)
+	expected = u.call(r, 0, "getAmountsIn(uint256,uint64[])uint256[]", uniWord(10000), back)
+	u.equal(u.payable(r, 0, 100000, "swapETHForExactTokens"+nativeIn, uniWord(10000), back, owner, expiry), expected)
+	if u.principal(r.Address()) != before {
+		u.t.Fatalf("native swap balance before %d after %d rewards %d", before, u.principal(r.Address()), u.account(r.Address()).RewardedMicroAlgos.Raw)
+	}
+	expected = u.call(r, 0, "getAmountsOut(uint256,uint64[])uint256[]", uniWord(10000), path)
+	u.equal(u.call(r, 0, "swapExactTokensForETH"+uniTokens, uniWord(10000), z, path, owner, expiry), expected)
+	balance := u.principal(u.addrs[1])
+	u.call(r, 0, "swapTokensForExactETH"+uniTokens, uniWord(10000), uniWord(100000), path, recipient, expiry)
+	if u.principal(u.addrs[1]) != balance+10000 {
+		u.t.Fatal("withdrawal sent wrong amount")
+	}
+	u.fails(r, 0, "swapExactTokensForETH"+uniTokens, uniWord(10000), z, back, owner, expiry)
+	u.fails(r, 0, "swapExactTokensForETH"+uniTokens, uniWord(10000), z, path, owner, z)
+	wrong := u.appCall(r, 0, "swapExactETHForTokens"+nativeIn, z, back, owner, expiry)
+	u.execute(false, false, u.pay(1, 10000), wrong)
+	u.equal(u.call(id, 0, "allowance(address,address)uint256", owner, uniAddress(r)), bytes.Repeat([]byte{255}, 32))
+}
+
+func (u *uniNet) testQuoteLength(a, b basics.AppIndex) {
+	// Repeating this pair keeps resource pressure small. At 32 tokens all
+	// hops still execute, then the ARC-4 return exceeds the AVM log limit.
+	path := make([]basics.AppIndex, 32)
+	for i := range path {
+		path[i] = []basics.AppIndex{a, b}[i%2]
+	}
+	for _, sig := range []string{"getAmountsOut(uint256,uint64[])uint256[]", "getAmountsIn(uint256,uint64[])uint256[]"} {
+		u.label = sig
+		for _, n := range []int{31, 32} {
+			call := u.appCall(u.router, 0, sig, uniWord(10000), uniPath(path[:n]...))
+			call.Fee.Raw = 100000
+			ad := u.execute(n == 31, false, call)
+			if n == 31 {
+				ret := uniResult(ad)
+				if len(ret) != 2+32*n || binary.BigEndian.Uint16(ret) != uint16(n) || len(ad.EvalDelta.InnerTxns) != 2*(n-1) {
+					u.t.Fatalf("%s: wrong result length or missing hops", sig)
+				}
+			} else if !strings.Contains(u.lastFailure, "program logs too large. 1030 bytes") {
+				u.t.Fatalf("%s: wrong rejection at 32 tokens: %s", sig, u.lastFailure)
+			}
+		}
+	}
+}
+
+func (u *uniNet) testDirectPair(a, b basics.AppIndex) {
+	const init = "initialize(uint64,uint64)void"
+	id := u.deploy("pair", 1, "create()void")
+	u.equal(u.call(id, 0, "factoryAddress()address"), u.addrs[1][:])
+	u.equal(u.call(id, 0, "factory()uint64"), uniID(0))
+	checkTokens := func(first, second basics.AppIndex) {
+		u.equal(u.call(id, 0, "token0()uint64"), uniID(first))
+		u.equal(u.call(id, 0, "token1()uint64"), uniID(second))
+	}
+	checkTokens(0, 0)
+	u.fails(id, 0, init, uniID(a), uniID(b))
+	checkTokens(0, 0)
+	u.call(id, 1, init, uniID(b), uniID(a))
+	checkTokens(b, a)
+	u.fails(id, 2, init, uniID(a), uniID(b))
+	checkTokens(b, a)
+	// Solidity only checks msg.sender here. The factory can initialize again.
+	u.call(id, 1, init, uniID(a), uniID(b))
+	checkTokens(a, b)
+	// Supply enough funds for a successful bootstrap. A wallet still cannot
+	// return the ABI-encoded feeTo address required for minting.
+	for _, token := range []basics.AppIndex{a, b} {
+		u.payable(token, 1, 100000, "deposit(pay)void")
+		u.call(token, 1, uniTransfer, uniAddress(id), uniWord(100000))
+	}
+	u.fails(id, 1, "mint(address)uint256", u.addrs[1][:])
+	u.equal(u.call(id, 0, "totalSupply()uint256"), uniWord(0))
+}
+
+func (u *uniNet) testPermit(a, b, id basics.AppIndex, expiry []byte) {
+	r := u.router
+	z, n := uniWord(0), uniWord(10000)
+	owner, spender := u.addrs[0][:], uniAddress(r)
+	domain := uniHash(uniHash([]byte("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)")), uniHash([]byte("Uniswap V2")), uniHash([]byte("1")), gh[:], uniWord(uint64(id)))
+	typeHash := uniHash([]byte("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)"))
+	u.equal(u.call(id, 0, "DOMAIN_SEPARATOR()byte[32]"), domain)
+	u.equal(u.call(id, 0, "PERMIT_TYPEHASH()byte[32]"), typeHash)
+	digest := func(holder, value []byte, nonce uint64) []byte {
+		return uniHash([]byte{25, 1}, domain, uniHash(typeHash, holder, spender, value, uniWord(nonce), expiry))
+	}
+	// A secp256k1 owner signs the canonical permit. A relayer submits it.
+	key := uniWord(7)
+	x, y := secp256k1.S256().ScalarBaseMult(key)
+	holder := uniJoin(make([]byte, 12), uniHash(x.FillBytes(make([]byte, 32)), y.FillBytes(make([]byte, 32)))[12:])
+	sig, e := secp256k1.Sign(digest(holder, n, 0), key)
+	check(u.t, e)
+	const permit = "permit(address,address,uint256,uint256,uint8,byte[32],byte[32])void"
+	args := [][]byte{holder, spender, n, expiry, {sig[64] + 27}, sig[:32], sig[32:64]}
+	u.call(id, 1, permit, args...)
+	u.equal(u.call(id, 0, "allowance(address,address)uint256", holder, spender), n)
+	u.fails(id, 1, permit, args...)
+	u.equal(u.call(id, 0, "nonces(address)uint256", holder), uniWord(1))
+	// Signed Algorand account extension permits both exact and unlimited LP spends.
+	sign := func(value []byte, nonce uint64) []byte {
+		s := u.keys[0].SignBytes(uniJoin([]byte("TealGoPermit"), digest(owner, value, nonce)))
+		return s[:]
+	}
+	s := sign(n, 0)
+	// The same valid Ed25519 signature must fail on the original v=0 routes.
+	u.fails(id, 1, permit, owner, spender, n, expiry, []byte{0}, s[:32], s[32:])
+	u.fails(r, 0, "removeLiquidityWithPermit(uint64,uint64,uint256,uint256,uint256,address,uint256,bool,uint8,byte[32],byte[32])(uint256,uint256)", uniID(a), uniID(b), n, z, z, owner, expiry, []byte{0}, []byte{0}, s[:32], s[32:])
+	u.equal(u.call(id, 0, "nonces(address)uint256", owner), z)
+	const remove = "removeLiquidityWithNativePermit(uint64,uint64,uint256,uint256,uint256,address,uint256,bool,byte[32],byte[32])(uint256,uint256)"
+	args = [][]byte{uniID(a), uniID(b), n, z, z, owner, expiry, {0}, s[:32], s[32:]}
+	bad := slices.Clone(args)
+	bad[2] = uniWord(9999)
+	u.fails(r, 0, remove, bad...)
+	u.call(r, 0, remove, args...)
+	u.fails(r, 0, remove, args...)
+	u.equal(u.call(id, 0, "allowance(address,address)uint256", owner, spender), z)
+	maxUint := bytes.Repeat([]byte{255}, 32)
+	s = sign(maxUint, 1)
+	u.fails(r, 0, "removeLiquidityETHWithPermit(uint64,uint256,uint256,uint256,address,uint256,bool,uint8,byte[32],byte[32])(uint256,uint256)", uniID(a), n, z, z, owner, expiry, []byte{128}, []byte{0}, s[:32], s[32:])
+	u.equal(u.call(id, 0, "nonces(address)uint256", owner), uniWord(1))
+	u.equal(u.call(id, 0, "allowance(address,address)uint256", owner, spender), z)
+	u.call(r, 0, "removeLiquidityETHWithNativePermit(uint64,uint256,uint256,uint256,address,uint256,bool,byte[32],byte[32])(uint256,uint256)", uniID(a), n, z, z, owner, expiry, []byte{128}, s[:32], s[32:])
+	u.equal(u.call(id, 0, "allowance(address,address)uint256", owner, spender), maxUint)
+	u.equal(u.call(id, 0, "nonces(address)uint256", owner), uniWord(2))
+}
+
+func (u *uniNet) testCallback(token, id basics.AppIndex) {
+	data := text("flash")
+	for _, repay := range []uint64{10000, 10031} {
+		borrower := u.deploy("flash_receiver", 0, "create(uint64,uint64,uint256,byte[])void", uniID(id), uniID(token), uniWord(repay), data)
+		u.call(token, 0, uniTransfer, uniAddress(borrower), uniWord(50))
+		u.fails(borrower, 0, "uniswapV2Call(address,uint256,uint256,byte[])void", u.addrs[0][:], uniWord(10000), uniWord(0), data)
+		a := u.appCall(id, 0, uniSwap, uniWord(10000), uniWord(0), uniAddress(borrower), data)
+		a.ForeignApps = []basics.AppIndex{borrower}
+		ok := repay == 10031
+		u.execute(ok, ok, a)
+		expected := uint64(50)
+		if ok {
+			expected = 19
+		}
+		u.equal(u.call(token, 0, uniBal, uniAddress(borrower)), uniWord(expected))
+	}
+}
+
+// Exercise only the optional-result convention with a deliberately minimal
+// external token. The production Pair and Router bytecode stays unchanged.
+// Its balance is fixed so mint can progress after transferFrom. skim calls
+// transfer on the same token, exercising the direct transfer path as well.
+func (u *uniNet) testTransferResults(other basics.AppIndex, expiry []byte) {
+	event := "byte 0x" + method("Transfer(address,address,uint256)") + strings.Repeat("00", 96) + "\nlog\n"
+	falseReturn := "byte 0x151f7c7500\nlog\n"
+	malformed := "byte 0x151f7c758000\nlog\n"
+	for _, tc := range []struct {
+		name, pull, send string
+		pullOK, sendOK   bool
+	}{
+		{"no logs", "", "", true, true},
+		{"event only", event, event, true, true},
+		{"false transferFrom", event + falseReturn, event, false, true},
+		{"false transfer", event, event + falseReturn, true, false},
+		{"malformed return", malformed, event, false, true},
+	} {
+		body := fmt.Sprintf(`
+txn ApplicationID
+bz done
+txna ApplicationArgs 0
+byte 0x%s
+==
+bnz balance
+txna ApplicationArgs 0
+byte 0x%s
+==
+bnz pull
+txna ApplicationArgs 0
+byte 0x%s
+==
+assert
+%s
+b done
+balance:
+byte 0x151f7c75%x
+log
+b done
+pull:
+%s
+done:
+int 1
+return`, method(uniBal), method("transferFrom(address,address,uint256)bool"), method(uniTransfer), tc.send, uniWord(2000000), tc.pull)
+		u.code = pair{teal(u.t, 14, body), teal(u.t, 14, "int 1\nreturn")}
+		u.label = tc.name
+		token := u.execute(true, true, u.create(0, 0, 0, 0, "")).ApplicationID
+		a, b := uniID(other), uniID(token)
+		x, z := uniWord(2000000), uniWord(0)
+		add := u.appCall(u.router, 0, uniAdd, a, b, x, x, z, z, u.addrs[0][:], expiry)
+		u.execute(tc.pullOK, tc.pullOK, add)
+		if !tc.pullOK {
+			continue
+		}
+		id := basics.AppIndex(binary.BigEndian.Uint64(u.call(u.factory, 0, "getPair(uint64,uint64)uint64", a, b)))
+		u.label = tc.name
+		skim := u.appCall(id, 0, "skim(address)void", u.addrs[0][:])
+		u.execute(tc.sendOK, tc.sendOK, skim)
+	}
+}

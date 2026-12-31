@@ -1,0 +1,223 @@
+# SPDX-License-Identifier: CC0-1.0
+# Quotes ARC-59 by Kadir Can Çetin, Yigit Guler, Joe Polny, Kevin Wellenzohn and
+# Brian Whippo.
+# License: CC0 1.0 Universal, see the file LICENSE.
+family,pc,site,why
+arc59,53,action,
+arc59,66,Btoi(txn.ApplicationArgs[i]),
+arc59,63,txn.ApplicationArgs[i],
+arc59,81,-,the application itself is available
+arc59,88,Asset: token,
+arc59,93,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+arc59,96,txn.ApplicationArgs[1],
+arc59,103,address width,
+arc59,107,-,32 bytes
+arc59,108,Log(result + getOrCreateInbox(person())),
+arc59,117,BoxLen(receiver),
+arc59,125,-,box_len has read it
+arc59,126,-,box_len has found it
+arc59,141,-,one argument
+arc59,235,-,the program is a constant
+arc59,240,-,the program is a constant
+arc59,245,InnerSubmit(),
+arc59,249,-,the new application logs once
+arc59,250,-,the new application logs once
+arc59,252,-,the log has 36 bytes
+arc59,261,"BoxPut(receiver, inbox)",
+arc59,268,txn.ApplicationArgs[i],
+arc59,271,Btoi(txn.ApplicationArgs[i]),
+arc59,272,-,a later argument has been read
+arc59,279,address width,
+arc59,283,-,33 bytes
+arc59,284,-,the only log
+arc59,297,"HoldingRaw(who, token, AssetBalance)",
+arc59,307,"HoldingRaw(who, token, AssetBalance)",
+arc59,337,-,a flag
+arc59,341,-,a flag
+arc59,342,-,33 bytes
+arc59,353,-,33 bytes
+arc59,358,-,constants of the protocol
+arc59,361,-,constants of the protocol
+arc59,363,-,33 bytes
+arc59,378,-,the account has been read
+arc59,383,-,far from the limit
+arc59,386,-,far from the limit
+arc59,391,-,the account has been read
+arc59,412,-,the account has been read
+arc59,415,-,compared before
+arc59,417,-,33 bytes
+arc59,440,-,33 bytes
+arc59,443,-,eight bytes
+arc59,446,-,far from the limit
+arc59,448,-,33 bytes
+arc59,464,-,33 bytes
+arc59,467,-,eight bytes
+arc59,469,-,far from the limit
+arc59,471,-,33 bytes
+arc59,476,BoxLen(to),
+arc59,496,-,33 bytes
+arc59,499,-,eight bytes
+arc59,501,-,far from the limit
+arc59,503,-,33 bytes
+arc59,508,-,the application itself is available
+arc59,517,"BoxPut(to, AddressBytes(Zero()))",
+arc59,520,-,the application itself is available
+arc59,525,-,a box raises the minimum
+arc59,530,-,the box has just been written
+arc59,545,-,33 bytes
+arc59,548,-,eight bytes
+arc59,553,-,far from the limit
+arc59,556,-,far from the limit
+arc59,557,-,far from the limit
+arc59,559,-,33 bytes
+arc59,569,-,box_len has read it
+arc59,570,-,box_len has found it
+arc59,577,"HoldingRaw(who, token, AssetBalance)|AsAddress(inboxOf(to))",
+arc59,598,-,33 bytes
+arc59,601,-,eight bytes
+arc59,603,-,far from the limit
+arc59,605,-,33 bytes
+arc59,610,-,the account has been read
+arc59,615,-,the account has been read
+arc59,620,-,far from the limit
+arc59,639,-,33 bytes
+arc59,642,-,eight bytes
+arc59,644,-,far from the limit
+arc59,646,-,33 bytes
+arc59,663,-,33 bytes
+arc59,666,-,eight bytes
+arc59,669,-,far from the limit
+arc59,671,-,33 bytes
+arc59,676,-,the account has been read
+arc59,681,-,the account has been read
+arc59,695,-,33 bytes
+arc59,698,-,eight bytes
+arc59,713,-,33 bytes
+arc59,716,-,eight bytes
+arc59,718,-,far from the limit
+arc59,721,-,far from the limit
+arc59,722,-,far from the limit
+arc59,727,-,the account has been read
+arc59,732,-,the account has been read
+arc59,741,-,the account has been read
+arc59,746,-,the account has been read
+arc59,749,-,compared before
+arc59,768,-,compared before
+arc59,783,-,33 bytes
+arc59,786,-,eight bytes
+arc59,805,-,33 bytes
+arc59,808,-,eight bytes
+arc59,811,-,compared before
+arc59,813,-,33 bytes
+arc59,824,txn.ApplicationArgs[i],
+arc59,827,Btoi(txn.ApplicationArgs[i]),
+arc59,828,-,a later argument has been read
+arc59,835,address width,
+arc59,839,txn.GroupIndex - 1,
+arc59,841,-,the member exists
+arc59,845,asset transfer,
+arc59,849,-,32 bytes
+arc59,850,-,the only log
+arc59,861,-,the member exists
+arc59,866,transfer receiver,
+arc59,871,-,the member exists
+arc59,873,"HoldingRaw(who, token, AssetBalance)",
+arc59,886,-,the account has been read
+arc59,890,-,the member exists
+arc59,896,-,the member exists
+arc59,898,-,the asset has been read
+arc59,903,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+arc59,917,-,the account has been read
+arc59,926,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+arc59,934,BoxLen(to),
+arc59,950,-,the member exists
+arc59,952,"HoldingRaw(who, token, AssetBalance)|AsAddress(raw)",
+arc59,974,-,constants of the protocol
+arc59,979,-,the account has been read
+arc59,984,-,the account has been read
+arc59,989,-,far from the limit
+arc59,1000,-,the account has been read
+arc59,1009,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+arc59,1016,-,the account has been read
+arc59,1020,-,the account has been read
+arc59,1027,-,the member exists
+arc59,1029,-,the asset has been read
+arc59,1034,"itxn.Submit(itxn.AssetTransfer{Sender: inbox, Receiver: inbox, Amount: 0, Asset: token, Fee: 0})",
+arc59,1041,-,the account has been read
+arc59,1045,-,the member exists
+arc59,1051,-,the member exists
+arc59,1053,-,the asset has been read
+arc59,1058,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+arc59,1072,-,the account has been read
+arc59,1081,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+arc59,1089,txn.ApplicationArgs[i],
+arc59,1092,Btoi(txn.ApplicationArgs[i]),
+arc59,1104,BoxGet(receiver),
+arc59,1105,no inbox,
+arc59,1114,Sender: inbox|AsAddress(inboxOf(AddressBytes(txn.Sender))),
+arc59,1118,-,the sender is available
+arc59,1124,"Holding(who, token, AssetBalance)",
+arc59,1131,Asset: token,
+arc59,1135,-,the sender is available
+arc59,1140,"itxn.Submit(itxn.AssetTransfer{Sender: inbox, Receiver: txn.Sender, Amount: held(inbox, token), Asset: token, AssetCloseTo: txn.Sender, Fee: 0})",
+arc59,1147,-,the account has been read
+arc59,1151,-,the sender is available
+arc59,1155,-,the account has been read
+arc59,1160,-,the account has been read
+arc59,1163,-,an account that could send has its minimum
+arc59,1169,"itxn.Submit(itxn.Payment{Sender: inbox, Receiver: txn.Sender, Amount: spare(inbox), Fee: 0})",
+arc59,1171,txn.ApplicationArgs[i],
+arc59,1174,Btoi(txn.ApplicationArgs[i]),
+arc59,1186,BoxGet(receiver),
+arc59,1187,no inbox,
+arc59,1196,Sender: inbox|AsAddress(inboxOf(AddressBytes(txn.Sender))),
+arc59,1200,"AssetParamRaw(token, AssetCreator)",
+arc59,1203,Receiver: creator(token)|CellBytes(who),
+arc59,1209,"Holding(who, token, AssetBalance)",
+arc59,1216,Asset: token,
+arc59,1220,-,the asset has been read
+arc59,1223,-,the creator has been used
+arc59,1228,"itxn.Submit(itxn.AssetTransfer{Sender: inbox, Receiver: creator(token), Amount: held(inbox, token), Asset: token, AssetCloseTo: creator(token), Fee: 0})",
+arc59,1235,-,the account has been read
+arc59,1239,-,the sender is available
+arc59,1243,-,the account has been read
+arc59,1248,-,the account has been read
+arc59,1251,-,an account that could send has its minimum
+arc59,1257,"itxn.Submit(itxn.Payment{Sender: inbox, Receiver: txn.Sender, Amount: spare(inbox), Fee: 0})",
+arc59,1260,txn.ApplicationArgs[1],
+arc59,1267,address width,
+arc59,1271,-,32 bytes
+arc59,1272,Log(result + inboxOf(receiver)),
+arc59,1280,BoxLen(receiver),
+arc59,1288,-,box_len has read it
+arc59,1289,-,box_len has found it
+arc59,1307,BoxGet(receiver),
+arc59,1308,no inbox,
+arc59,1313,"AccountParam(who, AcctBalance)|AsAddress(inboxOf(AddressBytes(txn.Sender)))",
+arc59,1318,-,the account has been read
+arc59,1321,balance(who) - leastBalance(who),
+arc59,1324,nothing to claim,
+arc59,1331,-,the account has been read
+arc59,1335,-,the sender is available
+arc59,1339,-,the account has been read
+arc59,1344,-,the account has been read
+arc59,1347,-,subtracted before
+arc59,1353,"itxn.Submit(itxn.Payment{Sender: inbox, Receiver: txn.Sender, Amount: spare(inbox), Fee: 0})",
+arc59,1361,txn.ApplicationArgs[0],
+arc59,1368,create.selector,
+arc59,1417,txn.ApplicationArgs[0],
+arc59,1438,Trap(),
+arc59,88,Asset: id,
+arc59,93,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+arc59,103,Decode[address](txn.ApplicationArgs[1]),
+arc59,245,"itxn.Submit(itxn.ApplicationCall{ApplicationArgs: []bytes{Selector(""new()address"")}, OnCompletion: tx.ActionDeleteApplication, ApprovalProgram: inboxMaker, ClearStateProgram: ""\x0a"", Fee: 0})",
+arc59,279,Decode[address](txn.ApplicationArgs[1]),
+arc59,835,Decode[address](txn.ApplicationArgs[1]),
+arc59,903,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+arc59,926,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+arc59,1009,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+arc59,1058,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+arc59,1081,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+arc59,1267,Decode[address](txn.ApplicationArgs[1]),
+arc59,1313,Balance(who)|AsAddress(inboxOf(AddressBytes(txn.Sender))),
+arc59,1321,Balance(who) - MinBalance(who),

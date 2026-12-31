@@ -1,0 +1,215 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quotes the NTT and executor contracts of Folks Finance, Copyright 2025 Folks
+# Finance Private Foundation.
+# License: Apache-2.0, see the files LICENSE and LICENSE.apache. The packages
+# folks, limits, roles and upgrade are under the MIT License, see LICENSE.library.
+family,pc,site,why
+ntttoken,144,txn.ApplicationArgs[0],
+ntttoken,166,action,
+ntttoken,177,-,the selector has been read
+ntttoken,326,create.selector|method,
+ntttoken,429,-,the selector has been read
+ntttoken,466,update action,
+ntttoken,476,txn.ApplicationArgs[i],
+ntttoken,483,argument width,
+ntttoken,484,txn.ApplicationArgs[i],
+ntttoken,491,argument width,
+ntttoken,492,-,eight bytes
+ntttoken,508,-,all parts are short
+ntttoken,509,-,few and short logs
+ntttoken,515,txn.ApplicationArgs[i],
+ntttoken,522,argument width,
+ntttoken,523,txn.ApplicationArgs[i],
+ntttoken,530,argument width,
+ntttoken,531,-,eight bytes
+ntttoken,540,txn.ApplicationArgs[i],
+ntttoken,547,argument width,
+ntttoken,562,-,all parts are short
+ntttoken,563,-,few and short logs
+ntttoken,569,txn.ApplicationArgs[i],
+ntttoken,576,argument width,
+ntttoken,577,-,eight bytes
+ntttoken,586,txn.ApplicationArgs[i],
+ntttoken,593,argument width,
+ntttoken,594,-,eight bytes
+ntttoken,595,txn.ApplicationArgs[i],
+ntttoken,602,argument width,
+ntttoken,603,-,eight bytes
+ntttoken,612,txn.ApplicationArgs[i],
+ntttoken,619,argument width,
+ntttoken,620,txn.ApplicationArgs[i],
+ntttoken,627,argument width,
+ntttoken,628,-,eight bytes
+ntttoken,659,-,all parts are short
+ntttoken,660,-,few and short logs
+ntttoken,673,-,all parts are short
+ntttoken,674,-,few and short logs
+ntttoken,687,-,all parts are short
+ntttoken,688,-,few and short logs
+ntttoken,694,txn.ApplicationArgs[i],
+ntttoken,702,argument width,
+ntttoken,703,txn.ApplicationArgs[i],
+ntttoken,710,argument width,
+ntttoken,719,txn.ApplicationArgs[i],
+ntttoken,727,argument width,
+ntttoken,728,txn.ApplicationArgs[i],
+ntttoken,735,argument width,
+ntttoken,744,txn.ApplicationArgs[i],
+ntttoken,752,argument width,
+ntttoken,767,-,all parts are short
+ntttoken,768,-,few and short logs
+ntttoken,774,txn.ApplicationArgs[i],
+ntttoken,782,argument width,
+ntttoken,783,txn.ApplicationArgs[i],
+ntttoken,790,argument width,
+ntttoken,799,-,all parts are short
+ntttoken,800,-,few and short logs
+ntttoken,806,txn.ApplicationArgs[i],
+ntttoken,814,argument width,
+ntttoken,823,-,all parts are short
+ntttoken,824,-,few and short logs
+ntttoken,871,-,its own account
+ntttoken,873,Asset: id,
+ntttoken,885,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: 0})",
+ntttoken,890,held = id,
+ntttoken,908,-,its own state
+ntttoken,909,held,
+ntttoken,930,-,its own state
+ntttoken,931,-,the initialisation has written it
+ntttoken,939,-,an account has 32 bytes
+ntttoken,944,Receiver: to,
+ntttoken,946,Asset: id,
+ntttoken,958,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: 0})",
+ntttoken,965,-,all parts are short
+ntttoken,968,-,all parts are short
+ntttoken,977,-,all parts are short
+ntttoken,978,-,few and short logs
+ntttoken,1010,-,the value has a fixed width
+ntttoken,1026,version = 1,
+ntttoken,1045,-,all parts are short
+ntttoken,1048,-,all parts are short
+ntttoken,1051,-,all parts are short
+ntttoken,1055,delay = Encode(delays{After: least}),
+ntttoken,1084,-,its own state
+ntttoken,1085,-,creation has written it
+ntttoken,1089,-,the value has a fixed width
+ntttoken,1102,-,its own state
+ntttoken,1103,-,creation has written it
+ntttoken,1106,-,the value has a fixed width
+ntttoken,1109,-,its own state
+ntttoken,1110,-,creation has written it
+ntttoken,1114,-,the value has a fixed width
+ntttoken,1118,-,the key exists already
+ntttoken,1127,-,its own state
+ntttoken,1128,-,creation has written it
+ntttoken,1132,-,the value has a fixed width
+ntttoken,1136,-,the key exists already
+ntttoken,1142,-,its own state
+ntttoken,1143,-,creation has written it
+ntttoken,1148,-,the value has a fixed width
+ntttoken,1152,-,the key exists already
+ntttoken,1162,-,all parts are short
+ntttoken,1165,-,all parts are short
+ntttoken,1174,-,all parts are short
+ntttoken,1175,-,few and short logs
+ntttoken,1203,-,all parts are short
+ntttoken,1206,-,all parts are short
+ntttoken,1211,"scheduled = Encode(upgrade{Program: program, Time: time})",
+ntttoken,1218,-,all parts are short
+ntttoken,1221,-,all parts are short
+ntttoken,1230,-,all parts are short
+ntttoken,1231,-,few and short logs
+ntttoken,1254,-,its own state
+ntttoken,1255,-,it was checked to exist
+ntttoken,1258,-,the value has a fixed width
+ntttoken,1261,-,its own state
+ntttoken,1268,-,all parts are short
+ntttoken,1271,-,all parts are short
+ntttoken,1280,-,all parts are short
+ntttoken,1281,-,few and short logs
+ntttoken,1306,-,its own state
+ntttoken,1307,-,it was checked to exist
+ntttoken,1311,-,the value has a fixed width
+ntttoken,1316,Schedule complete ts not met,
+ntttoken,1330,-,a program has a page
+ntttoken,1348,-,the index is below the number of pages
+ntttoken,1355,-,all parts are short
+ntttoken,1364,-,it counts to a small limit
+ntttoken,1379,-,all parts are short
+ntttoken,1387,-,a program has a page
+ntttoken,1407,-,the index is below the number of pages
+ntttoken,1414,-,all parts are short
+ntttoken,1423,-,it counts to a small limit
+ntttoken,1436,-,the value has a fixed width
+ntttoken,1440,Invalid program SHA256,
+ntttoken,1443,-,its own state
+ntttoken,1447,-,its own state
+ntttoken,1448,-,creation has written it
+ntttoken,1450,version++,
+ntttoken,1455,-,the key exists already
+ntttoken,1459,-,the key exists already
+ntttoken,1463,-,its own state
+ntttoken,1464,-,creation has written it
+ntttoken,1469,-,all parts are short
+ntttoken,1472,-,all parts are short
+ntttoken,1481,-,all parts are short
+ntttoken,1482,-,few and short logs
+ntttoken,1507,-,the value has a fixed width
+ntttoken,1528,-,its own state
+ntttoken,1529,-,creation has written it
+ntttoken,1534,-,the value has a fixed width
+ntttoken,1549,-,the value has a fixed width
+ntttoken,1557,-,eight bytes
+ntttoken,1565,-,the value has a fixed width
+ntttoken,1583,Delay exceeds maximum allowed,
+ntttoken,1596,-,a time of this century and at most two weeks
+ntttoken,1600,Must schedule at least min upgrade delay time in future,
+ntttoken,1611,-,its own state
+ntttoken,1612,Upgrade not scheduled,
+ntttoken,1737,-,a constant
+ntttoken,1777,-,all parts are short
+ntttoken,1778,"holders.Exists(holder{Role: what, Account: who})",
+ntttoken,1787,-,a constant
+ntttoken,1794,-,a constant
+ntttoken,1822,-,all parts are short
+ntttoken,1823,-,the box is available
+ntttoken,1824,-,it exists
+ntttoken,1840,-,all parts are short
+ntttoken,1841,"admins.GetOr(what, [16]byte{})",
+ntttoken,1860,-,all parts are short
+ntttoken,1861,-,the box is available
+ntttoken,1862,-,it exists
+ntttoken,1877,-,all parts are short
+ntttoken,1880,-,all parts are short
+ntttoken,1956,-,a constant
+ntttoken,1960,Access control unauthorised account,
+ntttoken,1991,-,a constant
+ntttoken,2029,-,a constant
+ntttoken,2034,-,all parts are short
+ntttoken,2037,-,the box is available and has this size
+ntttoken,2043,-,all parts are short
+ntttoken,2046,-,all parts are short
+ntttoken,2049,-,all parts are short
+ntttoken,2058,-,all parts are short
+ntttoken,2059,-,few and short logs
+ntttoken,2063,-,a constant
+ntttoken,2074,-,a constant
+ntttoken,2111,-,a constant
+ntttoken,2150,-,all parts are short
+ntttoken,2151,-,the box is available and has this size
+ntttoken,2158,-,all parts are short
+ntttoken,2161,-,all parts are short
+ntttoken,2164,-,all parts are short
+ntttoken,2173,-,all parts are short
+ntttoken,2174,-,few and short logs
+ntttoken,2178,-,a constant
+ntttoken,2189,-,a constant
+ntttoken,2212,Caller must be the contract creator,
+ntttoken,2223,initialised = 0,
+ntttoken,2231,-,its own state
+ntttoken,2232,-,creation has written it
+ntttoken,2234,Contract already initialised,
+ntttoken,2238,-,the key exists already
+ntttoken,2246,-,its own state
+ntttoken,2247,-,creation has written it
+ntttoken,2248,Uninitialised contract,

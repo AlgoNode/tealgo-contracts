@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1ARC59,"must optin, asset",a transfer to an application without a holding
+TestM1ARC59,frozen in,a transfer from a frozen holding

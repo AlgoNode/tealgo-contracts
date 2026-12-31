@@ -1,0 +1,141 @@
+# Derived from algorandfoundation/xgov-beta-sc, tags v1.0.0, v2.0.0, v3.0.0 and
+# council-v1.1.2-mainnet. Copyright Algorand Foundation, the author that its
+# pyproject.toml names. License: GNU Affero General Public License version 3
+# (AGPL-3.0), see the file LICENSE. Changed on 2026-12-28: results of this script.
+v1: the port has 3093 bytes, 5255 without the optimizer, 3093 for AVM 13, the original 3800
+v2: the port has 3565 bytes, 6261 without the optimizer, 3565 for AVM 13, the original 4027
+v3: the port has 3804 bytes, 6670 without the optimizer, 3784 for AVM 13, the original 4250
+council: the port has 577 bytes, 868 without the optimizer, 577 for AVM 13, the original 609
+council: 12982 groups, bytes [609 4] vs [577 4], peak cost [9321 7996]
+v1: 67197 groups, bytes [3800 4] vs [3093 4], peak cost [1586 2451]
+v2: 73795 groups, bytes [4027 4] vs [3565 4], peak cost [1714 2467]
+v3: 75057 groups, bytes [4250 4] vs [3804 4], peak cost [1714 2195]
+without the optimizer: council: 12982 groups, bytes [609 4] vs [868 4], peak cost [9321 9030]
+without the optimizer: v1: 67715 groups, bytes [3800 4] vs [5255 4], peak cost [1586 2816]
+without the optimizer: v2: 74371 groups, bytes [4027 4] vs [6261 4], peak cost [1714 2816]
+without the optimizer: v3: 75635 groups, bytes [4250 4] vs [6670 4], peak cost [1714 2736]
+AVM 13: council: 12982 groups, bytes [609 4] vs [577 4], peak cost [9321 7724]
+AVM 13: v1: 67197 groups, bytes [3800 4] vs [3093 4], peak cost [1586 1843]
+AVM 13: v2: 73795 groups, bytes [4027 4] vs [3565 4], peak cost [1714 1891]
+AVM 13: v3: 75057 groups, bytes [4250 4] vs [3784 4], peak cost [1714 1843]
+v1 blocked: 44 groups with the Registry, 37 approved
+v1 blocked: 50 groups with the Registry and the ported Council, 43 approved
+v1 dropped: 16 groups with the Registry, 14 approved
+v1 dropped: 21 groups with the Registry and the ported Council, 19 approved
+v1 empty: 14 groups with the Registry, 12 approved
+v1 empty: 19 groups with the Registry and the ported Council, 17 approved
+v1 funded: 45 groups with the Registry, 38 approved
+v1 funded: 51 groups with the Registry and the ported Council, 44 approved
+v1 random-0: 200 groups with the Registry, 29 approved
+v1 random-0: 206 groups with the Registry and the ported Council, 38 approved
+v1 random-1: 143 groups with the Registry and the ported Council, 23 approved
+v1 random-1: 194 groups with the Registry, 37 approved
+v1 random-2: 193 groups with the Registry and the ported Council, 35 approved
+v1 random-2: 205 groups with the Registry, 27 approved
+v1 random-3: 200 groups with the Registry, 30 approved
+v1 random-3: 208 groups with the Registry and the ported Council, 40 approved
+v1 random-4: 154 groups with the Registry, 22 approved
+v1 random-4: 193 groups with the Registry and the ported Council, 32 approved
+v1 random-5: 166 groups with the Registry, 31 approved
+v1 random-5: 201 groups with the Registry and the ported Council, 30 approved
+v1 rejected: 42 groups with the Registry, 36 approved
+v1 rejected: 47 groups with the Registry and the ported Council, 41 approved
+v2 blocked: 50 groups with the Registry and the ported Council, 44 approved
+v2 blocked: 50 groups with the Registry, 44 approved
+v2 dropped: 22 groups with the Registry and the ported Council, 20 approved
+v2 dropped: 22 groups with the Registry, 20 approved
+v2 empty: 20 groups with the Registry and the ported Council, 18 approved
+v2 empty: 20 groups with the Registry, 18 approved
+v2 funded: 51 groups with the Registry and the ported Council, 45 approved
+v2 funded: 51 groups with the Registry, 45 approved
+v2 random-0: 198 groups with the Registry and the ported Council, 43 approved
+v2 random-0: 206 groups with the Registry, 35 approved
+v2 random-1: 144 groups with the Registry and the ported Council, 24 approved
+v2 random-1: 150 groups with the Registry, 33 approved
+v2 random-2: 194 groups with the Registry and the ported Council, 46 approved
+v2 random-2: 204 groups with the Registry, 33 approved
+v2 random-3: 202 groups with the Registry, 33 approved
+v2 random-3: 209 groups with the Registry and the ported Council, 65 approved
+v2 random-4: 160 groups with the Registry, 28 approved
+v2 random-4: 194 groups with the Registry and the ported Council, 33 approved
+v2 random-5: 202 groups with the Registry and the ported Council, 31 approved
+v2 random-5: 207 groups with the Registry, 36 approved
+v2 rejected: 47 groups with the Registry and the ported Council, 42 approved
+v2 rejected: 47 groups with the Registry, 42 approved
+v3 blocked: 52 groups with the Registry and the ported Council, 44 approved
+v3 blocked: 52 groups with the Registry, 44 approved
+v3 dropped: 22 groups with the Registry and the ported Council, 20 approved
+v3 dropped: 22 groups with the Registry, 20 approved
+v3 empty: 20 groups with the Registry and the ported Council, 18 approved
+v3 empty: 20 groups with the Registry, 18 approved
+v3 funded: 53 groups with the Registry and the ported Council, 45 approved
+v3 funded: 53 groups with the Registry, 45 approved
+v3 random-0: 161 groups with the Registry, 28 approved
+v3 random-0: 190 groups with the Registry and the ported Council, 34 approved
+v3 random-1: 141 groups with the Registry, 30 approved
+v3 random-1: 144 groups with the Registry and the ported Council, 24 approved
+v3 random-2: 147 groups with the Registry, 28 approved
+v3 random-2: 194 groups with the Registry and the ported Council, 35 approved
+v3 random-3: 208 groups with the Registry, 29 approved
+v3 random-3: 209 groups with the Registry and the ported Council, 38 approved
+v3 random-4: 160 groups with the Registry, 27 approved
+v3 random-4: 194 groups with the Registry and the ported Council, 33 approved
+v3 random-5: 202 groups with the Registry and the ported Council, 31 approved
+v3 random-5: 207 groups with the Registry, 33 approved
+v3 rejected: 49 groups with the Registry and the ported Council, 42 approved
+v3 rejected: 49 groups with the Registry, 42 approved
+--- CAUGHT: council again by collected
+--- CAUGHT: council ask by stored-3
+--- CAUGHT: council clerk by senders-1
+--- CAUGHT: council free by create
+--- CAUGHT: council half by majority-4
+--- CAUGHT: council kept by life
+--- CAUGHT: council larger by majority-3
+--- CAUGHT: council left by life
+--- CAUGHT: council raw by life
+--- CAUGHT: council side by majority-3
+--- CAUGHT: council status by stored-3
+--- CAUGHT: v1 again by votes
+--- CAUGHT: v1 category by open
+--- CAUGHT: v1 length by metadata
+--- CAUGHT: v1 mark by votes
+--- CAUGHT: v1 members by create
+--- CAUGHT: v1 over by removal
+--- CAUGHT: v1 padding by forms-14
+--- CAUGHT: v1 refund by life-0-funded
+--- CAUGHT: v1 setting by settings-8
+--- CAUGHT: v1 share by terms
+--- CAUGHT: v1 stamp by life-0-funded
+--- CAUGHT: v1 weighted by terms
+--- CAUGHT: v2 anyone by senders-2
+--- CAUGHT: v2 box by votes
+--- CAUGHT: v2 committee by create
+--- CAUGHT: v2 deadline by times
+--- CAUGHT: v2 flag by metadata
+--- CAUGHT: v2 left by removal
+--- CAUGHT: v2 limit by votes
+--- CAUGHT: v2 majority by scrutiny
+--- CAUGHT: v2 rejected by removal
+--- CAUGHT: v2 rounding by open
+--- CAUGHT: v2 totals by votes
+--- CAUGHT: v3 absentee by removal
+--- CAUGHT: v3 append by metadata
+--- CAUGHT: v3 box by votes
+--- CAUGHT: v3 boycott by scrutiny
+--- CAUGHT: v3 deadline by times
+--- CAUGHT: v3 deposit by open
+--- CAUGHT: v3 group by groups
+--- CAUGHT: v3 majority by scrutiny
+--- CAUGHT: v3 order by senders-2
+--- CAUGHT: v3 rounding by open
+--- CAUGHT: v3 spare by life-0-funded
+--- CAUGHT: v3 totals by votes
+--- CAUGHT: v3 twice by life-0-funded
+81fbff9f6525cd5a70d3a70b90c636675e0d9162253092db5af054b33017d0b9  v1/approval.bin
+eb2fc5ad87b6297dffd75c46d31798d21532e782bc71066e36e8596e8623d201  v2/approval.bin
+415746811a7f005165cabbf932abd3525c747105e1bc719fb4a5945edc866436  v3/approval.bin
+17b9b0944aae5160f02bc5311f56f1cbf6f1b0033e2c3131cdc7a138a2c9681d  council/approval.bin
+8a133c004200bc9230b774659556549dd9cc3be4fcc2772ef1f91300719e43a1  v1/clear.bin
+8a133c004200bc9230b774659556549dd9cc3be4fcc2772ef1f91300719e43a1  v2/clear.bin
+8a133c004200bc9230b774659556549dd9cc3be4fcc2772ef1f91300719e43a1  v3/clear.bin
+8a133c004200bc9230b774659556549dd9cc3be4fcc2772ef1f91300719e43a1  council/clear.bin

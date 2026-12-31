@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1AkitaEscrow1,read budget exceeded,a call without the reference of a large box
+TestM1AkitaEscrow2,read budget exceeded,a call without the reference of a large box
+TestM1AkitaGraph,already opted in,every call is also tried as an entry of an account that is in the application
+TestM1AkitaMarketplace,already opted in,every call is also tried as an entry of an account that is in the application
+TestM1AkitaRaffleFactory,already opted in,every call is also tried as an entry of an account that is in the application
+TestM1AkitaUpdateDAO1,read budget exceeded,one call alone may not read a box of 12288 bytes. The next group brings a second one
+TestM1AkitaUpdateDAO2,read budget exceeded,one call alone may not read a box of 12288 bytes. The next group brings a second one
+TestM1AkitaUpdateDAO3,read budget exceeded,one call alone may not read a box of 12288 bytes. The next group brings a second one
+TestM1AkitaUpdateDAO4,read budget exceeded,one call alone may not read a box of 12288 bytes. The next group brings a second one

@@ -1,0 +1,238 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+// Quotes puya-sol, Copyright (C) 2026 Algorand Foundation.
+// License: MIT, see LICENSE.
+
+package logic
+
+import (
+	"bytes"
+	"slices"
+	"testing"
+
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/protocol"
+)
+
+func TestStdlibExamples(t *testing.T) {
+	wide := func(n uint64) []byte { return append(make([]byte, 24), word(n)...) }
+	retBytes := func(b []byte) string { return "\x15\x1f\x7c\x75" + string(b) }
+	for _, name := range []string{"counter", "admin", "issuer", "bitmath", "wire", "staged", "tally"} {
+		t.Run(name, func(t *testing.T) {
+			fixture(t, name, func(w *world, c *compiled) {
+				var words, blobs uint64
+				switch name {
+				case "counter":
+					blobs = 2
+				case "tally":
+					blobs = 1
+				case "admin", "issuer":
+					words = 1
+				}
+				w.ends(c, "approve", "", w.create(words, blobs, 0, 0, ""))
+				switch name {
+				case "counter":
+					init := method("__postInit(uint256)void")
+					get := w.app(1, method("count()uint256"))
+					w.ends(c, "trap", "", get)
+					w.ends(c, "trap", "", w.app(1, init, wide(5)))
+					w.must("start", w.app(0, init, wide(5)))
+					w.ends(c, "trap", "", w.app(0, init, wide(8)))
+					if logs(w.must("owner", w.app(1, method("owner()address"))))[0] != retBytes(w.addrs[0][:]) {
+						t.Fatal("owner")
+					}
+					inc := method("increment(uint256)uint256")
+					got := logs(w.must("increment", w.app(1, inc, wide(2))))
+					event := string(unhex(method("Incremented(address,uint256)"))) + string(w.addrs[1][:]) + string(wide(7))
+					if !slices.Equal(got, []string{event, retBytes(wide(7))}) {
+						t.Fatalf("logs %x", got)
+					}
+					w.ends(c, "trap", "", w.app(1, inc, bytes.Repeat([]byte{255}, 32)))
+					if logs(w.must("after overflow", get))[0] != retBytes(wide(7)) {
+						t.Fatal("rollback")
+					}
+				case "admin":
+					admin := method("adminOnly()void")
+					w.ends(c, "trap", "not the creator", w.app(1, admin))
+					w.must("authorized", w.app(0, admin))
+					if returnedID(w.must("calls", w.app(1, method("calls()uint64")))) != 1 {
+						t.Fatal("calls")
+					}
+				case "issuer":
+					w.must("fund", w.pay(0, 1_000_000))
+					create := w.app(0, method("create()uint64"))
+					create.Fee.Raw = 2000
+					id := basics.AssetIndex(returnedID(w.must("create", create)))
+					if uint64(id) != returnedID(w.must("asset", w.app(0, method("asset()uint64")))) {
+						t.Fatal("id")
+					}
+					w.ends(c, "trap", "already created", create)
+					w.must("join", w.move(7, 7, id, 0))
+					send := w.app(0, method("send(address,uint64)void"), w.addrs[7][:], word(5))
+					send.Fee.Raw = 2000
+					send.Accounts = []basics.Address{w.addrs[7]}
+					send.ForeignAssets = []basics.AssetIndex{id}
+					denied := send
+					denied.Sender = w.addrs[1]
+					w.ends(c, "trap", "not the creator", denied)
+					inners(t, w.must("send", send), 0, "axfer 5 fee 0")
+					if w.account(w.addrs[7]).Assets[id].Amount != 5 {
+						t.Fatal("balance")
+					}
+				case "tally":
+					// The numbers of the original page.
+					add, total := method("add(uint256)uint256"), w.app(1, method("total()uint256"))
+					for _, step := range [][2]uint64{{0, 0}, {2, 2}, {40, 42}} {
+						if logs(w.must("add", w.app(1, add, wide(step[0]))))[0] != retBytes(wide(step[1])) || logs(w.must("total", total))[0] != retBytes(wide(step[1])) {
+							t.Fatal(step)
+						}
+					}
+					w.ends(c, "trap", "current() + amount", w.app(1, add, bytes.Repeat([]byte{255}, 32)))
+					most := bytes.Repeat([]byte{255}, 32)
+					most[31] -= 42
+					if logs(w.must("most", w.app(1, add, most)))[0] != retBytes(bytes.Repeat([]byte{255}, 32)) {
+						t.Fatal("largest sum")
+					}
+					w.ends(c, "trap", "", w.app(1, add, wide(1)))
+					w.ends(c, "trap", "", w.app(1, add, word(1)))
+				case "bitmath":
+					x := wide(8)
+					x[0] = 128
+					for sig, n := range map[string]uint64{"lsb(uint256)uint256": 3, "msb(uint256)uint256": 255} {
+						w.ends(c, "trap", "", w.app(0, method(sig), wide(0)))
+						if logs(w.must("bit", w.app(0, method(sig), x)))[0] != retBytes(wide(n)) {
+							t.Fatal(sig)
+						}
+					}
+				case "wire":
+					address := w.addrs[1][:]
+					sig := method("roundTrip(uint16,address)(uint16,address)")
+					w.ends(c, "trap", "", w.app(0, sig, []byte{1}, address))
+					val := []byte{0xfa, 0x71}
+					if logs(w.must("wire", w.app(0, sig, val, address)))[0] != retBytes(append(val, address...)) {
+						t.Fatal("wire")
+					}
+				case "staged":
+					read := w.app(0, method("read(uint64)uint64"), word(0))
+					w.ends(c, "trap", "", read)
+					r := w.must("stage", w.app(1, method("stage(uint64)void"), word(123)), read)
+					if r.Txns[1].Txn.EvalDelta.Logs[0] != retBytes(word(123)) {
+						t.Fatal("read")
+					}
+				}
+				// A function that is not payable refuses a payment right before it.
+				call := map[string][][]byte{
+					"counter": {unhex(method("count()uint256"))},
+					"admin":   {unhex(method("calls()uint64"))},
+					"issuer":  {unhex(method("asset()uint64"))},
+					"bitmath": {unhex(method("msb(uint256)uint256")), wide(1)},
+					"wire":    {unhex(method("roundTrip(uint16,address)(uint16,address)")), {0, 1}, w.addrs[1][:]},
+					"staged":  {unhex(method("stage(uint64)void")), word(1)},
+					"tally":   {unhex(method("total()uint256"))},
+				}[name]
+				a := w.app(1, "")
+				a.ApplicationArgs = call
+				w.ends(c, "trap", "Assert(Group(i-1).Amount == 0)", w.pay(1, 200_000), a)
+				w.must("no value", w.pay(1, 0), a)
+			})
+		})
+	}
+	signatures(t)
+}
+
+// The three signature programs of the page on logic signatures.
+func signatures(t *testing.T) {
+	with := func(a tx.Transaction, change func(a *tx.Transaction), args ...[]byte) attempt {
+		if a.Type == protocol.PaymentTx {
+			a.Receiver = a.Sender // an account with money
+		}
+		a.Sender = basics.Address{} // the account of the program
+		if change != nil {
+			change(&a)
+		}
+		return attempt{txn: a, args: args}
+	}
+	fee := func(n uint64) func(a *tx.Transaction) { return func(a *tx.Transaction) { a.Fee.Raw = n } }
+	t.Run("lowfee", func(t *testing.T) {
+		signer(t, "lowfee", func(w *world, c *compiled) {
+			w.spend(c, "", with(w.pay(1, 5), nil))
+			w.spend(c, "", with(tx.Transaction{Type: protocol.KeyRegistrationTx, Header: tx.Header{Fee: w.pay(1, 0).Fee}}, nil))
+			w.spend(c, rejects, with(w.pay(1, 5), fee(1001)))
+			// The program allows whoever holds it to empty the account.
+			w.spend(c, "", with(w.pay(1, 0), func(a *tx.Transaction) { a.CloseRemainderTo = w.addrs[4] }))
+			if w.balance(account(c)) != 0 {
+				t.Fatal("not closed")
+			}
+		})
+	})
+	t.Run("hashlock", func(t *testing.T) {
+		signer(t, "hashlock", func(w *world, c *compiled) {
+			secret := blob([]byte("open sesame"))
+			before := w.balance(w.addrs[1])
+			w.spend(c, "", with(w.pay(1, 700), nil, secret))
+			if w.balance(w.addrs[1]) != before+700 {
+				t.Fatal("balance")
+			}
+			w.spend(c, "", with(w.pay(1, 5), fee(5000), secret))
+			for _, change := range []func(a *tx.Transaction){
+				func(a *tx.Transaction) { a.CloseRemainderTo = w.addrs[4] },
+				func(a *tx.Transaction) { a.RekeyTo = w.addrs[4] },
+			} {
+				w.spend(c, rejects, with(w.pay(1, 5), change, secret))
+			}
+			w.spend(c, rejects, with(w.pay(1, 5), nil, blob([]byte("open sesamo"))))
+			w.spend(c, rejects, with(w.pay(1, 5), nil, blob(nil)))
+			for _, bad := range [][]byte{[]byte("open sesame"), append(blob([]byte("open sesame")), 0), {0}, nil} {
+				w.spend(c, "Decode[bytes](argument)", with(w.pay(1, 5), nil, bad))
+			}
+			w.spend(c, "func Approve(argument bytes) bool", with(w.mint(1, "coin"), nil, secret))
+			w.spend(c, "func Approve(argument bytes) bool", with(w.pay(1, 5), nil))
+		})
+	})
+	t.Run("callone", func(t *testing.T) {
+		signer(t, "callone", func(w *world, c *compiled) {
+			w.fill1234()
+			w.id = 1234
+			call := w.app(1, "")
+			w.spend(c, "", with(call, nil))
+			w.spend(c, "", with(call, func(a *tx.Transaction) { a.Fee.Raw, a.Note = 2000, []byte("x") }))
+			for _, change := range []func(a *tx.Transaction){
+				fee(2001),
+				func(a *tx.Transaction) { a.RekeyTo = w.addrs[4] },
+				func(a *tx.Transaction) { a.ApplicationID = 1001 },
+				func(a *tx.Transaction) { a.OnCompletion = tx.OptInOC },
+				func(a *tx.Transaction) { a.OnCompletion = tx.DeleteApplicationOC },
+			} {
+				w.spend(c, rejects, with(call, change))
+			}
+			w.spend(c, "func Approve() bool", with(w.pay(1, 5), nil))
+		})
+	})
+}
+
+// fill1234 counts up to the application that CallOneApp names.
+func (w *world) fill1234() {
+	// The application with the number 1234 accepts everything: pushint 1.
+	target := []byte{13, 0x81, 1}
+	create := w.create(0, 0, 0, 0, "")
+	create.ApprovalProgram, create.ClearStateProgram, create.Fee.Raw = target, target, 1000
+	for made := uint64(0); made < 1234; {
+		made = uint64(w.must("create", create).Txns[0].Txn.ApplyData.ApplicationID)
+		if made > 1234 {
+			w.t.Fatal(made)
+		}
+		for left := 1234 - made; left > 1; {
+			n := min(left-1, 16)
+			var group []tx.Transaction
+			for i := range n {
+				p := w.pay(1, 1)
+				p.Receiver, p.Note = w.addrs[1], word(left*16+i)
+				group = append(group, p)
+			}
+			w.must("fill", group...)
+			left -= n
+		}
+	}
+}

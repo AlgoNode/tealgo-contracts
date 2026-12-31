@@ -1,0 +1,162 @@
+# SPDX-License-Identifier: MIT
+# Quotes OrangeCoin and OrangeMiner, Copyright (c) 2023 Grzegorz Raczek.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+orangeminer,381,action,
+orangeminer,394,manager = txn.Sender,
+orangeminer,402,miningApplication = 1284326447,
+orangeminer,411,miningToken = 1284444444,
+orangeminer,448,"poolAddress = Address(""TRCEY5UZGTATGTF5K3U42IMDT467D4EHV7S5MYJBMLMYARYJOZFATORMUM"")",
+orangeminer,457,poolApplication = 1002541853,
+orangeminer,466,poolToken = 1294765516,
+orangeminer,473,minDeposit = 100_000,
+orangeminer,478,baseTxnFee = 20_000,
+orangeminer,484,marketRateBps = 10_500,
+orangeminer,487,totalDeposited = 0,
+orangeminer,491,totalSpent = 0,
+orangeminer,495,totalWithdrawn = 0,
+orangeminer,499,lastSpent = 0,
+orangeminer,503,lastRewards = 0,
+orangeminer,508,spentPerToken = Encode(uint128(0)),
+orangeminer,513,rewardPerToken = Encode(uint128(0)),
+orangeminer,517,lastPriceRound = 0,
+orangeminer,521,pendingCost = 0,
+orangeminer,537,only the manager,
+orangeminer,539,txn.ApplicationArgs[3],
+orangeminer,542,Btoi(txn.ApplicationArgs[3]),
+orangeminer,543,-,the last argument is read first
+orangeminer,546,Btoi(txn.ApplicationArgs[2]),
+orangeminer,547,-,the last argument is read first
+orangeminer,550,Btoi(txn.ApplicationArgs[1]),
+orangeminer,565,only the manager,
+orangeminer,571,fee is below the minimum,
+orangeminer,577,fee is too high,
+orangeminer,585,minimum deposit is too high,
+orangeminer,593,minimum deposit is too low,
+orangeminer,599,rate is too high,
+orangeminer,601,BoxLen(history),
+orangeminer,611,-,the box is named already and missing
+orangeminer,618,"Holding(app.Address, miningToken, AssetBalance)",
+orangeminer,634,-,the holding has been read
+orangeminer,646,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: app.Address, Amount: 0, Fee: 0})",
+orangeminer,654,ApplicationID: miningApplication,
+orangeminer,662,"itxn.Submit(itxn.ApplicationCall{ApplicationID: miningApplication, OnCompletion: tx.ActionOptIn, Fee: 0})",
+orangeminer,671,Asset: id,
+orangeminer,683,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: app.Address, Amount: 0, Fee: 0})",
+orangeminer,723,spent - lastSpent,
+orangeminer,732,"Holding(app.Address, poolToken, AssetBalance)",
+orangeminer,738,held + totalWithdrawn,
+orangeminer,746,rewards - lastRewards,
+orangeminer,782,Narrow[uint128](Big(Decode[uint128](sum)) + Big(amount)*BigBytes(perUnit)/Big(deposited)),
+orangeminer,806,Narrow[uint128](Big(Decode[uint128](sum)) + Big(amount)*BigBytes(perUnit)/Big(deposited)),
+orangeminer,839,balances.Exists(who),
+orangeminer,850,-,the box is named already and missing
+orangeminer,858,amount -= boxCost,
+orangeminer,877,totalDeposited -= b.Deposited,
+orangeminer,887,Big(sum) - Big(before),
+orangeminer,907,Narrow[uint64](Big(deposited) * (Big(sum) - Big(before)) / BigBytes(perUnit)),
+orangeminer,930,Big(sum) - Big(before),
+orangeminer,950,Narrow[uint64](Big(deposited) * (Big(sum) - Big(before)) / BigBytes(perUnit)),
+orangeminer,973,b.Deposited + amount,
+orangeminer,976,b.Deposited + amount - spent,
+orangeminer,994,b.Claimable += earned,
+orangeminer,1040,b.TotalSpent += spent,
+orangeminer,1056,totalDeposited += b.Deposited,
+orangeminer,1079,no transaction before,
+orangeminer,1092,not a payment,
+orangeminer,1100,payment to another account,
+orangeminer,1116,-,the box is there
+orangeminer,1117,-,one log for each call
+orangeminer,1138,balances.Part(from).Claimable * bps,
+orangeminer,1159,Asset: poolToken,
+orangeminer,1172,"itxn.Submit(itxn.AssetTransfer{Asset: poolToken, Receiver: txn.Sender, Amount: amount, Fee: 0})",
+orangeminer,1179,totalWithdrawn += amount,
+orangeminer,1192,balances.Part(from).TotalWithdrawn += amount,
+orangeminer,1210,-,it is a part of that number
+orangeminer,1236,balances.Part(from).Deposited * bps,
+orangeminer,1266,"itxn.Submit(itxn.Payment{Receiver: txn.Sender, Amount: amount - 1, Fee: 0})",
+orangeminer,1272,-,the total has just been raised by the deposit
+orangeminer,1283,-,it is a part of that number
+orangeminer,1291,txn.ApplicationArgs[2],
+orangeminer,1294,Btoi(txn.ApplicationArgs[2]),
+orangeminer,1295,-,the last argument is read first
+orangeminer,1298,Btoi(txn.ApplicationArgs[1]),
+orangeminer,1312,more than all rewards,
+orangeminer,1318,more than the whole deposit,
+orangeminer,1349,-,the box is there
+orangeminer,1350,-,one log for each call
+orangeminer,1352,txn.ApplicationArgs[1],
+orangeminer,1360,address,
+orangeminer,1377,no transaction before,
+orangeminer,1390,not a payment,
+orangeminer,1398,payment to another account,
+orangeminer,1410,balances.Part(who).Deposited,
+orangeminer,1430,spent+minDeposit,
+orangeminer,1434,deposit is not used up,
+orangeminer,1447,deposited*points,
+orangeminer,1477,-,the box is there
+orangeminer,1478,-,one log for each call
+orangeminer,1492,global.Round - lastPriceRound,
+orangeminer,1525,"OtherLocal[uint64](poolApplication, poolAddress, key)",
+orangeminer,1526,not in the pool,
+orangeminer,1556,-,the same account has been read
+orangeminer,1557,not in the pool,
+orangeminer,1568,"reserve(""asset_2_reserves"") * BigBytes(perUnit) / ora",
+orangeminer,1750,"BoxPut(history, Encode([10]uint128{}))",
+orangeminer,1756,"BoxGet(history)|Extract(old, 0, 16)",
+orangeminer,1769,-,a price is below 2 to the power of 128
+orangeminer,1786,-,the box has been read
+orangeminer,1796,-,the box has been read
+orangeminer,1814,-,a price is below 2 to the power of 128
+orangeminer,1826,-,the box has been read
+orangeminer,1851,-,the box has been read
+orangeminer,1865,-,the box has been read
+orangeminer,1879,-,a price is below 2 to the power of 128
+orangeminer,1893,-,the box has been read
+orangeminer,1903,-,the box has been read
+orangeminer,1939,-,the holding has been read
+orangeminer,1948,-,the account has been read
+orangeminer,1964,-,the account has been read
+orangeminer,1977,-,the local state has been read
+orangeminer,2023,poolToken,
+orangeminer,2028,-,the account has been read
+orangeminer,2033,"itxn.Submit( itxn.AssetTransfer{Asset: miningToken, Amount: ora, Receiver: poolAddress, Fee: 0}, itxn.Payment{Amount: algo, Receiver: poolAddress, Fee: 0}, itxn.ApplicationCall{ ApplicationID: poolApplication, ApplicationArgs: []bytes{""add_liquidity"", ""flexible"", Itob(0)}, Assets: []uint64{poolToken}, Accounts: []address{poolAddress}, Fee: 0, }, )",
+orangeminer,2040,totalSpent += algo + pendingCost|algo + pendingCost,
+orangeminer,2044,totalSpent += algo + pendingCost|algo + pendingCost,
+orangeminer,2067,nobody has a deposit,
+orangeminer,2089,"OtherGlobal[uint64](miningApplication, key)",
+orangeminer,2090,not in the mining application,
+orangeminer,2111,-,the application has been read
+orangeminer,2112,not in the mining application,
+orangeminer,2127,already winning,
+orangeminer,2165,-,the application has been read
+orangeminer,2175,"itxn.Submit(itxn.ApplicationCall{ ApplicationArgs: []bytes{Selector(""mine(address)void""), Encode(app.Address)}, ApplicationID: miningApplication, Fee: fee, })",
+orangeminer,2182,pendingCost += fee,
+orangeminer,2193,"BoxExtract(history, 64, 16)",
+orangeminer,2232,-,the application has been read
+orangeminer,2233,not in the mining application,
+orangeminer,2273,Narrow[uint64](Big(marketRateBps) * Big(reward) * best / (Big(points) * BigBytes(perUnit))),
+orangeminer,2301,-,the application has been read
+orangeminer,2302,not in the mining application,
+orangeminer,2326,-,the application has been read
+orangeminer,2327,not in the mining application,
+orangeminer,2344,"OtherLocal[uint64](miningApplication, app.Address, ""effort"")",
+orangeminer,2345,not in the mining application,
+orangeminer,2360,effort -= lastEffort,
+orangeminer,2375,"Holding(app.Address, miningToken, AssetBalance)",
+orangeminer,2486,effort+left,
+orangeminer,2495,-,an effort above the worth is not taken away
+orangeminer,2582,-,a fee is a part of it
+orangeminer,2591,pendingCost += fee,
+orangeminer,2604,-,the application has been read
+orangeminer,2614,"itxn.Submit(itxn.ApplicationCall{ ApplicationArgs: []bytes{Selector(""mine(address)void""), Encode(app.Address)}, ApplicationID: miningApplication, Fee: fee, })",
+orangeminer,2633,"itxn.Submit(itxn.Payment{Receiver: txn.Sender, Amount: global.MinTxnFee, Fee: 0})",
+orangeminer,2640,pendingCost += global.MinTxnFee,
+orangeminer,2660,Narrow[uint64](Big(ora)*price/BigBytes(perUnit)),
+orangeminer,2689,-,there are arguments
+orangeminer,2696,no such method,
+orangeminer,2727,txn.ApplicationArgs[0],
+orangeminer,2742,no such method,
+orangeminer,2743,-,nothing leads there
+orangeminer,2755,-,there are arguments
+orangeminer,2762,no such method,

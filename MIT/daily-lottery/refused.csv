@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1DailyLottery,already opted in,every call is also tried as an entry of an account that is in the application
+TestM1DailyLottery,cannot close: min balance,a payment that closes an account with a holding

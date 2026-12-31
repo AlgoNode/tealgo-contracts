@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Groups that the node refuses before any program runs show nothing about a
+# port. Each reason that a test meets on purpose is listed here with part of the
+# message. Any other one fails the test.
+test,reason,why
+*,is not currently opted in to app,every call is also tried as a clear call of an account that is not in the application

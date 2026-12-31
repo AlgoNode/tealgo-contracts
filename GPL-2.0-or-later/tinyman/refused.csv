@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1Talgo,should have been authorized by,the old key of an account after the change of its key
+TestM1Talgo,underflow on subtracting,a payment of more than the user has
+TestM1TalgoStaking,frozen in,a transfer from or to a frozen holding
+TestM1TalgoStaking,missing from,a transfer of an asset that somebody does not hold
+TestM1TalgoStaking,underflow on subtracting,a transfer of more than the user has
+TestM1TinymanAMM,frozen in,a transfer from or to a frozen holding
+TestM1TinymanAMM,missing from,a transfer of an asset that somebody does not hold
+TestM1TinymanAMM,underflow on subtracting,a transfer of more than the user has
+TestM1TinymanVault,"must optin, asset",a lock before the Vault holds the asset

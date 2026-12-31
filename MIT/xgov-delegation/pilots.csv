@@ -1,0 +1,192 @@
+# SPDX-License-Identifier: MIT
+# Quotes the xGov delegation contracts, Copyright (c) 2026 Valar Solutions GmbH.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+voter,131,global byte slices,
+voter,136,global numbers,
+voter,141,local byte slices,
+voter,146,local numbers,
+voter,150,-,the reserved schema has room
+voter,153,-,the reserved schema has room
+voter,157,-,the reserved schema has room
+voter,160,-,the reserved schema has room
+voter,163,-,the reserved schema has room
+voter,168,-,the reserved schema has room
+voter,181,txn.ApplicationArgs[0],
+voter,193,action,
+voter,241,-,read before
+voter,262,Trap(),
+voter,269,-,read before
+voter,276,create.selector,
+voter,285,action|no application,
+voter,297,action|no application,
+voter,303,created by an application,
+voter,307,-,the reserved schema has room
+voter,311,-,the reserved schema has room
+voter,316,-,the reserved schema has room
+voter,320,-,the reserved schema has room
+voter,323,-,the reserved schema has room
+voter,326,-,the reserved schema has room
+voter,334,creator only,
+voter,337,txn.ApplicationArgs[i],
+voter,344,address width,
+voter,345,txn.ApplicationArgs[i],
+voter,352,address width,
+voter,358,creator only,
+voter,362,-,the reserved schema has room
+voter,366,-,the reserved schema has room
+voter,369,txn.ApplicationArgs[i],
+voter,376,address width,
+voter,380,xGov or manager only,
+voter,384,-,the reserved schema has room
+voter,387,txn.ApplicationArgs[1],
+voter,394,uint64 width,
+voter,398,xGov or manager only,
+voter,399,-,it has 8 bytes
+voter,404,-,the reserved schema has room
+voter,405,"AppParam(id, AppCreator)",
+voter,407,application is missing,
+voter,411,unrelated application,
+voter,414,txn.ApplicationArgs[1],
+voter,421,uint64 width,
+voter,425,xGov or manager only,
+voter,426,-,it has 8 bytes
+voter,429,-,the reserved schema has room
+voter,432,txn.ApplicationArgs[1],
+voter,440,uint64 width,
+voter,446,creator only,
+voter,450,invalid proposal,
+voter,453,-,its own state
+voter,454,votesLeft,
+voter,456,no votes left,
+voter,458,-,it is not zero
+voter,461,-,the reserved schema has room
+voter,464,-,its own state
+voter,465,window,
+voter,470,-,it has 8 bytes
+voter,496,-,its creator has been read
+voter,516,-,its creator has been read
+voter,518,"CellUint(n)|ofProposal(id, ""vote_opening_timestamp"") + ofProposal(id, ""voting_duration"")",
+voter,523,-,its own state
+voter,524,-,read before
+voter,528,end-window,
+voter,530,too soon to vote,
+voter,534,-,its own state
+voter,535,representative,
+voter,537,"AppParam(representative, AppCreator)",
+voter,541,representative is missing,
+voter,543,"InnerSet(ApplicationID, representative)",
+voter,551,-,a selector fits
+voter,555,-,eight bytes fit
+voter,564,InnerSubmit(),
+voter,568,len(data)-4,
+voter,576,answer width,
+voter,579,-,it has 21 bytes
+voter,585,no answer,
+voter,587,-,it has 21 bytes
+voter,594,-,it has 17 bytes
+voter,595,representative has no vote,
+voter,599,-,its own state
+voter,600,xgov,
+voter,603,-,it has 8 bytes
+voter,604,"InnerSet(ApplicationID, Btoi(proposal))",
+voter,612,-,a selector fits
+voter,615,-,an address fits
+voter,624,InnerSubmit(),
+voter,628,len(data)-4,
+voter,636,answer width,
+voter,639,-,it has 13 bytes
+voter,645,no answer,
+voter,648,-,it has 9 bytes
+voter,649,xGov has no votes,
+voter,652,-,it has 13 bytes
+voter,656,-,it has 16 bytes
+voter,659,"votes * Btoi(Extract(shares, 0, 8))",
+voter,662,-,the divisor is a constant
+voter,666,-,it has 16 bytes
+voter,669,"votes * Btoi(Extract(shares, 8, 8))",
+voter,672,-,the divisor is a constant
+voter,680,-,its own state
+voter,681,-,read before
+voter,684,-,read before
+voter,686,-,its address has been read
+voter,690,-,a selector fits
+voter,694,-,eight bytes fit
+voter,698,-,an address fits
+voter,701,-,eight bytes fit
+voter,703,-,eight bytes fit
+voter,712,InnerSubmit(),
+voter,715,txn.ApplicationArgs[1],
+voter,722,uint64 width,
+voter,723,txn.ApplicationArgs[2],
+voter,731,votes width,
+voter,735,xGov or manager only,
+voter,741,invalid proposal,
+voter,745,-,its own state
+voter,746,-,read before
+voter,749,-,it has 16 bytes
+voter,754,-,it has 16 bytes
+voter,759,-,its own state
+voter,760,-,read before
+voter,763,-,read before
+voter,765,-,its address has been read
+voter,769,-,a selector fits
+voter,773,-,eight bytes fit
+voter,777,-,an address fits
+voter,780,-,eight bytes fit
+voter,782,-,eight bytes fit
+voter,791,InnerSubmit(),
+voter,794,txn.ApplicationArgs[i],
+voter,801,address width,
+voter,817,"xGov, manager or creator only",
+voter,821,-,its own state
+voter,822,-,read before
+voter,825,-,its own state
+voter,826,registry,
+voter,829,"OtherGlobalRaw(registry, ""xgov_registry_app"")",
+voter,831,"CellUint(id)|InnerSet(ApplicationID, xgovRegistry())",
+voter,839,-,a selector fits
+voter,841,-,an address fits
+voter,844,-,an address fits
+voter,853,InnerSubmit(),
+voter,860,txn.ApplicationArgs[1],
+voter,867,uint64 width,
+voter,873,creator only,
+voter,876,-,its own state
+voter,877,votesLeft,
+voter,879,-,it has 8 bytes
+voter,880,votesLeft += Btoi(more),
+voter,883,-,the reserved schema has room
+voter,891,creator only,
+voter,896,-,the creator is the sender
+voter,899,-,a constant
+voter,901,-,the creator is the sender
+voter,909,"itxn.Submit(itxn.Payment{CloseRemainderTo: app.Creator, Amount: 0, Receiver: app.Creator, Fee: 0})",
+voter,916,-,its own state
+voter,917,xgov,
+voter,927,-,its own state
+voter,928,manager,
+voter,942,-,it has 8 bytes
+voter,943,"AppParam(id, AppCreator)",
+voter,945,application is missing,
+voter,948,-,its own state
+voter,949,registry,
+voter,952,"OtherGlobalRaw(registry, ""xgov_registry_app"")",
+voter,954,"CellUint(id)|AppParam(xgovRegistry(), AppAddress)",
+voter,956,registry is missing,
+voter,344,Decode[address](txn.ApplicationArgs[i]),
+voter,352,Decode[address](txn.ApplicationArgs[i]),
+voter,376,Decode[address](txn.ApplicationArgs[i]),
+voter,543,ApplicationID: representative,
+voter,564,"itxn.Submit(itxn.ApplicationCall{ApplicationID: representative, ApplicationArgs: []bytes{Selector(""get_vote(uint64)((uint64,uint64),bool)""), proposal}, Fee: 0})",
+voter,568,data[4:],
+voter,604,ApplicationID: Btoi(proposal),
+voter,624,"itxn.Submit(itxn.ApplicationCall{ApplicationID: Btoi(proposal), ApplicationArgs: []bytes{Selector(""get_voter_box(address)(uint64,bool)""), AddressBytes(xgov)}, Fee: 0})",
+voter,628,data[4:],
+voter,659,"votes * ExtractUint64(shares, 0)",
+voter,669,"votes * ExtractUint64(shares, 8)",
+voter,712,"itxn.Submit(itxn.ApplicationCall{ApplicationID: xgovRegistry(), ApplicationArgs: []bytes{Selector(""vote_proposal(uint64,address,uint64,uint64)void""), proposal, AddressBytes(xgov), approvals, rejections}, Fee: 0})",
+voter,791,"itxn.Submit(itxn.ApplicationCall{ApplicationID: xgovRegistry(), ApplicationArgs: []bytes{Selector(""vote_proposal(uint64,address,uint64,uint64)void""), proposal, AddressBytes(xgov), approvals, rejections}, Fee: 0})",
+voter,801,Decode[address](txn.ApplicationArgs[i]),
+voter,831,CellUint(id)|ApplicationID: xgovRegistry(),
+voter,853,"itxn.Submit(itxn.ApplicationCall{ApplicationID: xgovRegistry(), ApplicationArgs: []bytes{Selector(""set_voting_account(address,address)void""), AddressBytes(xgov), AddressBytes(to)}, Fee: 0})",

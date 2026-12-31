@@ -1,0 +1,226 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+
+package logic
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+)
+
+type cctpRow struct {
+	Index                        int
+	Kind, Tx, Reason             string
+	Block                        uint64
+	Sender, Target, Data, Return []byte
+	Logs                         [][]byte
+	Boxes                        map[string][]byte
+}
+
+func (row cctpRow) app(w *world) tx.Transaction {
+	if row.Kind == "configure" {
+		row.Sender = make([]byte, 20)
+		row.Target = make([]byte, 20)
+	}
+	return w.app(0, method("replay(byte[20],byte[20],uint64,byte[])byte[]"), row.Sender, row.Target, word(row.Block), text(string(row.Data)))
+}
+
+// Resource discovery never commits. The second group names all boxes,
+// pays its own fees and buys its own budget with bare quota calls.
+func cctpGroup(w *world, row cctpRow) ([]tx.Transaction, int) {
+	makeGroup := func(count int) []tx.Transaction {
+		group := make([]tx.Transaction, count)
+		for i := range count - 1 {
+			group[i] = w.app(0, "")
+		}
+		group[count-1] = row.app(w)
+		return group
+	}
+	preview, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(makeGroup(16))}, AllowUnnamedResources: true})
+	check(w.t, err)
+	result := preview.TxnGroups[0]
+	var keys []string
+	if res := result.UnnamedResourcesAccessed; res != nil {
+		for box := range res.Boxes {
+			if box.App != w.id {
+				w.t.Fatal("foreign box")
+			}
+			keys = append(keys, box.Name)
+		}
+		slices.Sort(keys)
+	}
+	// Each additional bare call consumes eight of its own 700 units.
+	count := max(1, (len(keys)+7)/8, (result.AppBudgetConsumed-16*8+8+691)/692)
+	if count > 16 {
+		w.t.Fatalf("%s needs %d calls", row.Kind, count)
+	}
+	group := makeGroup(count)
+	for i, key := range keys {
+		group[i/8].Boxes = append(group[i/8].Boxes, tx.BoxRef{Name: []byte(key)})
+	}
+	return group, len(keys)
+}
+
+var cctpPC = regexp.MustCompile(`pc=(\d+)`)
+
+func TestCCTP(t *testing.T) {
+	for _, name := range []string{"1-history", "2-history", "1-domain", "2-domain", "1-rollback", "2-rollback"} {
+		t.Run(name, func(t *testing.T) {
+			c := built(t, "cctp")
+			w := open(t, "TealGo", c.pair)
+			defer w.l.Close()
+			create := w.create(0, 0, 0, 0, "")
+			create.ExtraProgramPages = 2
+			w.ends(c, "approve", "", create)
+			w.must("fund", w.pay(0, 500_000_000))
+			f, err := os.Open(filepath.Join(os.Getenv("CCTP"), name+".jsonl"))
+			check(t, err)
+			defer f.Close()
+			scanner := bufio.NewScanner(f)
+			roots, failed, setup, events, boxes := 0, 0, 0, 0, 0
+			peak, refs, groupMax := 0, 0, 0
+			costs := map[string]int{}
+			var controls []string
+			for scanner.Scan() {
+				var row cctpRow
+				check(t, json.Unmarshal(scanner.Bytes(), &row))
+				label := fmt.Sprintf("%d %s %s", row.Index, row.Kind, row.Tx)
+				if row.Index < 0 {
+					setup++
+					if row.Reason != "" {
+						controls = append(controls, row.Kind)
+					}
+				} else {
+					if row.Index != roots {
+						t.Fatal("out of order", label)
+					}
+					roots++
+				}
+				group, n := cctpGroup(w, row)
+				if row.Kind == "retry" {
+					resourceControls(t, w, c, group)
+				}
+				sim, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(group)}})
+				check(t, err)
+				r := sim.TxnGroups[0]
+				if row.Index >= 0 {
+					peak = max(peak, r.AppBudgetConsumed)
+					if strings.HasSuffix(name, "-history") {
+						m16Metric(name, row.Index, r.AppBudgetConsumed, row.Reason == "", row.Reason == "", group...)
+					}
+					refs = max(refs, n)
+					groupMax = max(groupMax, len(group))
+					costs[row.Kind] = max(costs[row.Kind], r.AppBudgetConsumed)
+				}
+				if row.Reason != "" {
+					match := cctpPC.FindStringSubmatch(r.FailureMessage)
+					if match == nil || sim.Block != nil || c.site(t, match[1]) != row.Reason {
+						t.Fatalf("%s want %s, got %s", label, row.Reason, r.FailureMessage)
+					}
+					if row.Index >= 0 {
+						failed++
+					}
+				} else {
+					if r.FailureMessage != "" || sim.Block == nil {
+						t.Fatalf("%s: %s", label, r.FailureMessage)
+					}
+					got := r.Txns[len(group)-1].Txn.EvalDelta.Logs
+					var want []string
+					for _, digest := range row.Logs {
+						want = append(want, string(digest))
+					}
+					want = append(want, "\x15\x1f\x7c\x75"+string(text(string(row.Return))))
+					if !slices.Equal(got, want) {
+						t.Fatalf("%s logs or output differ\ngot %x\nwant %x", label, got, want)
+					}
+					if row.Index >= 0 {
+						events += len(row.Logs)
+					}
+					check(t, w.l.AddValidatedBlock(*sim.Block, agreement.Certificate{}))
+				}
+				for k, v := range row.Boxes {
+					actual := w.box(string(unhex(k)))
+					if actual == nil && len(v) == 32 {
+						actual = make([]byte, 32)
+					}
+					if !bytes.Equal(actual, v) {
+						t.Fatalf("%s key %s: got %x want %x", label, k, actual, v)
+					}
+					if row.Index >= 0 {
+						boxes++
+					}
+				}
+			}
+			check(t, scanner.Err())
+			t.Logf("%d roots, %d successes, %d reverts, %d setup/control calls, %d events, %d state checks. Peak cost %d, boxes %d, group %d, controls %v, costs %v", roots, roots-failed, failed, setup, events, boxes, peak, refs, groupMax, controls, costs)
+			if strings.HasSuffix(name, "history") {
+				if roots != 300 || name == "1-history" && (failed != 1 || setup != 17 || events != 847 || boxes != 8879) || name == "2-history" && (failed != 0 || setup != 541 || events != 850 || boxes != 9014) {
+					t.Fatal("incomplete replay")
+				}
+			} else if strings.HasSuffix(name, "domain") {
+				if !slices.Equal(controls, []string{"wrong domain"}) {
+					t.Fatal("missing domain rejection")
+				}
+			} else if !slices.Equal(controls, []string{"repeated signer", "unauthorized", "nested failure", "duplicate"}) {
+				t.Fatal("incomplete controls")
+			}
+		})
+	}
+}
+
+// Exercise the same valid, previously unconsumed receive with one change
+// per group. Only the subsequent unmodified retry may commit.
+func resourceControls(t *testing.T, w *world, c *compiled, base []tx.Transaction) {
+	t.Helper()
+	reject := func(group []tx.Transaction, want string) {
+		t.Helper()
+		sim, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(group)}})
+		if err != nil {
+			if want == "fee" && strings.Contains(err.Error(), "fee") {
+				return
+			}
+			t.Fatal(err)
+		}
+		msg := sim.TxnGroups[0].FailureMessage
+		if sim.Block != nil || msg == "" {
+			t.Fatalf("expected %s", want)
+		}
+		if want == "only replay operator" {
+			match := cctpPC.FindStringSubmatch(msg)
+			if match != nil && c.site(t, match[1]) == want {
+				return
+			}
+		} else if strings.Contains(msg, want) {
+			return
+		}
+		t.Fatalf("want %s, got %s", want, msg)
+	}
+	last := len(base) - 1
+	sender := slices.Clone(base)
+	sender[last].Sender = w.addrs[1]
+	reject(sender, "only replay operator")
+	unpaid := slices.Clone(base)
+	unpaid[last].Fee.Raw = 0
+	reject(unpaid, "fee")
+	missing := slices.Clone(base)
+	missing[0].Boxes = nil
+	reject(missing, "box")
+	// Drop a quota call with no box references.
+	if len(base[last-1].Boxes) != 0 {
+		t.Fatal("expected spare quota call")
+	}
+	reject(append(slices.Clone(base[:last-1]), base[last]), "budget")
+}

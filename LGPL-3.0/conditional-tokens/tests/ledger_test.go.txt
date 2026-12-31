@@ -1,0 +1,399 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: LGPL-3.0-only
+// Quotes Gnosis Conditional Tokens, by Gnosis.
+// License: LGPL-3.0, see LICENSE and LICENSE.GPL.
+
+package logic
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"maps"
+	"math/big"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"golang.org/x/crypto/sha3"
+)
+
+type ctfArg struct {
+	Address json.RawMessage `json:"__addr__"`
+	Bytes   string          `json:"__b__"`
+}
+
+type ctfCall struct {
+	I       int
+	Hash    string
+	Sig     string
+	Args    []json.RawMessage
+	Sender  ctfArg
+	OK      bool `json:"hist_ok"`
+	Value   uint64
+	Skip    any
+	Outputs []struct{ Type string }
+}
+
+type ctfResult struct {
+	OK     bool
+	Revert string
+	Ret    []json.RawMessage
+	Logs   []struct {
+		Name string
+		Args []json.RawMessage
+	}
+}
+
+func ctfRead(t *testing.T, name string, v any) {
+	f, err := os.Open(filepath.Join(os.Getenv("CTF_CASE"), name+".json"))
+	check(t, err)
+	defer f.Close()
+	check(t, json.NewDecoder(f).Decode(v))
+}
+
+// Mirror concrete() from evm_leg.py. A string label from a folded event
+// and an integer registry key are different JSON values.
+func ctfAddresses(t *testing.T) map[string][]byte {
+	var reg struct {
+		Creator       string
+		Senders, Args map[string]int
+	}
+	ctfRead(t, "registry", &reg)
+	addresses := map[string][]byte{`"C"`: unhex(reg.Creator[2:]), `"10000"`: make([]byte, 20)}
+	for who, n := range reg.Senders {
+		addresses[fmt.Sprint(n)] = unhex(who[2:])
+	}
+	for _, n := range reg.Args {
+		addresses[fmt.Sprint(n)] = unhex(fmt.Sprintf("cd%030x%08x", 0, n))
+	}
+	return addresses
+}
+
+func ctfUint(t *testing.T, s string) []byte {
+	n, ok := new(big.Int).SetString(s, 10)
+	if !ok || n.Sign() < 0 || n.BitLen() > 256 {
+		t.Fatalf("invalid uint256 %s", s)
+	}
+	return n.FillBytes(make([]byte, 32))
+}
+
+func (call ctfCall) arguments(t *testing.T, addresses map[string][]byte) (args [][]byte) {
+	for _, raw := range call.Args {
+		if raw[0] != '{' {
+			args = append(args, ctfUint(t, string(raw)))
+			continue
+		}
+		var arg ctfArg
+		check(t, json.Unmarshal(raw, &arg))
+		if arg.Bytes != "" {
+			b := unhex(arg.Bytes)
+			if len(b) != 32 {
+				t.Fatal("not bytes32")
+			}
+			args = append(args, b)
+		} else {
+			a, ok := addresses[string(arg.Address)]
+			if !ok || len(a) != 20 {
+				t.Fatalf("missing address %s", arg.Address)
+			}
+			args = append(args, a)
+		}
+	}
+	return args
+}
+
+func ctfReturn(t *testing.T, kind string, raw json.RawMessage) string {
+	var out []byte
+	switch kind {
+	case "bytes32":
+		var s string
+		check(t, json.Unmarshal(raw, &s))
+		out = unhex(strings.TrimPrefix(s, "0x"))
+		if len(out) != 32 {
+			t.Fatal("expected bytes32")
+		}
+	case "uint256":
+		out = ctfUint(t, string(raw))
+	case "bool":
+		var v bool
+		check(t, json.Unmarshal(raw, &v))
+		out = []byte{0}
+		if v {
+			out[0] = 0x80
+		}
+	default:
+		t.Fatalf("unexpected return type %q", kind)
+	}
+	return "\x15\x1f\x7c\x75" + string(out)
+}
+
+func ctfKeccak(fields ...[]byte) []byte {
+	h := sha3.NewLegacyKeccak256()
+	for _, field := range fields {
+		h.Write(field)
+	}
+	return h.Sum(nil)
+}
+
+const ctfPrepare = "prepareCondition(byte[20],byte[32],uint256)void"
+const ctfEvent = "ConditionPreparation(byte[32],byte[20],byte[32],uint256)"
+
+func ctfBox(a tx.Transaction, id []byte) tx.Transaction {
+	a.Boxes = []tx.BoxRef{{Name: id}}
+	return a
+}
+
+func TestConditionalReplay(t *testing.T) {
+	var data struct {
+		Calls []ctfCall
+		Meta  struct{ Probes []ctfCall }
+	}
+	var evm struct {
+		Results, Probes map[int]ctfResult
+		Skips           map[string]any
+	}
+	ctfRead(t, "calls", &data)
+	ctfRead(t, "evm_results", &evm)
+	if len(data.Calls) != 33 || len(evm.Results) != 33 || len(data.Meta.Probes) != 534 || len(evm.Probes) != 534 || len(evm.Skips) != 0 {
+		t.Fatal("incomplete replay")
+	}
+	addresses := ctfAddresses(t)
+	fixture(t, "conditional", func(w *world, c *compiled) {
+		w.light = true
+		create := w.create(0, 0, 0, 0, "")
+		create.ExtraProgramPages = 2
+		w.ends(c, "approve", "", create)
+		w.must("fund boxes", w.pay(0, 2_000_000))
+		for i, call := range data.Calls {
+			want := evm.Results[i]
+			if call.I != i || !call.OK || call.Skip != nil || call.Value != 0 || call.Sig != "prepareCondition(address,bytes32,uint256)" || !want.OK || len(want.Ret) != 0 || len(want.Logs) != 1 || want.Logs[0].Name != "ConditionPreparation" {
+				t.Fatalf("bad preparation %d", i)
+			}
+			args := call.arguments(t, addresses)
+			sender, ok := map[string]int{`"C"`: 0, "0": 1}[string(call.Sender.Address)]
+			if !ok {
+				t.Fatalf("unknown sender %s", call.Sender.Address)
+			}
+			log := want.Logs[0].Args
+			var conditionID, oracle, question string
+			for j, v := range []*string{&conditionID, &oracle, &question} {
+				check(t, json.Unmarshal(log[j], v))
+			}
+			id := unhex(conditionID[2:])
+			var marker ctfArg
+			check(t, json.Unmarshal(call.Args[0], &marker))
+			label := strings.Trim(string(marker.Address), "\"")
+			if oracle != "«"+label+"»" || !bytes.Equal(args[1], unhex(question[2:])) || !bytes.Equal(args[2], ctfUint(t, string(log[3]))) || !bytes.Equal(id, ctfKeccak(args...)) {
+				t.Fatalf("event %d differs from inputs", i)
+			}
+			w.boxes = append(w.boxes, string(id))
+			a := ctfBox(w.app(sender, method(ctfPrepare), args...), id)
+			got := logs(w.must(fmt.Sprintf("prepare %d", i), a))
+			m16Metric("prepare", i, w.records[len(w.records)-1].Cost, true, true, a)
+			expected := string(unhex(method(ctfEvent))) + string(id) + string(bytes.Join(args, nil))
+			if !slices.Equal(got, []string{expected}) || !bytes.Equal(w.box(string(id)), word(2)) {
+				t.Fatalf("preparation %d: event or state mismatch, got %x", i, got)
+			}
+		}
+		t.Log("33/33 preparations, events and condition lengths matched")
+		ctfProbes(t, w, c, data.Meta.Probes, evm.Probes, addresses)
+		for _, key := range w.boxes {
+			if !bytes.Equal(w.box(key), word(2)) {
+				t.Fatalf("condition %x changed", key)
+			}
+		}
+		ctfControls(t, w, c, data.Calls[0].arguments(t, addresses))
+	})
+}
+
+func ctfProbes(t *testing.T, w *world, c *compiled, probes []ctfCall, results map[int]ctfResult, addresses map[string][]byte) {
+	wire := strings.NewReplacer("address", "byte[20]", "bytes32", "byte[32]")
+	sites := map[string]string{
+		"execution reverted: b''": "payout index out of bounds",
+		"execution reverted: ERC1155: balance query for the zero address": "zero balance owner",
+		"execution reverted: invalid parent collection ID":                "invalid parent collection ID",
+		"execution reverted: ecadd failed":                                "ecadd failed",
+	}
+	type stats struct{ Success, Rejected, Cost, Inner int }
+	counts := map[string]*stats{}
+	success := 0
+	for i, call := range probes {
+		want, ok := results[i]
+		if !ok || len(call.Outputs) != 1 {
+			t.Fatalf("incomplete probe %d", i)
+		}
+		output := call.Outputs[0].Type
+		name, _, _ := strings.Cut(call.Sig, "(")
+		if counts[name] == nil {
+			counts[name] = &stats{}
+		}
+		st := counts[name]
+		args := call.arguments(t, addresses)
+		a := w.app(1, method(wire.Replace(call.Sig+output)), args...)
+		switch name {
+		case "balanceOf":
+			a = ctfBox(a, bytes.Join([][]byte{[]byte("B"), args[0], args[1]}, nil))
+		case "isApprovedForAll":
+			a = ctfBox(a, bytes.Join([][]byte{[]byte("A"), args[0], args[1]}, nil))
+		case "getOutcomeSlotCount", "payoutDenominator", "payoutNumerators":
+			a = ctfBox(a, args[0])
+		case "getCollectionId":
+			a.Fee.Raw = 50_000
+		}
+		if want.OK {
+			got := w.must(fmt.Sprintf("probe %d %s", i, name), a)
+			if len(want.Ret) != 1 || !slices.Equal(logs(got), []string{ctfReturn(t, output, want.Ret[0])}) {
+				t.Fatalf("probe %d %s: got %x want %s", i, name, logs(got), want.Ret)
+			}
+			st.Inner = max(st.Inner, len(got.Txns[0].Txn.EvalDelta.InnerTxns))
+			st.Success++
+			success++
+		} else {
+			site, ok := sites[want.Revert]
+			if !ok {
+				t.Fatalf("probe %d: unrecognized revert %q", i, want.Revert)
+			}
+			w.ends(c, "trap", site, a)
+			st.Rejected++
+		}
+		m16Metric("probes", i, w.records[len(w.records)-1].Cost, want.OK, want.OK, a)
+		st.Cost = max(st.Cost, w.records[len(w.records)-1].Cost)
+	}
+	if success != 383 || len(counts) != 8 {
+		t.Fatalf("incomplete coverage: %d from %d methods", success, len(counts))
+	}
+	for _, name := range slices.Sorted(maps.Keys(counts)) {
+		s := counts[name]
+		t.Logf("%s %+v", name, *s)
+	}
+	t.Logf("534/534 probes matched: %d results and %d expected rejections", success, len(probes)-success)
+}
+
+// The recorded probes use index 2 on two-outcome conditions, so they
+// cannot establish the positive case for the numerator getter.
+func ctfControls(t *testing.T, w *world, c *compiled, args [][]byte) {
+	start := len(w.records)
+	number := func(n uint64) []byte { return append(make([]byte, 24), word(n)...) }
+	numerator := func(id []byte, n uint64) tx.Transaction {
+		return ctfBox(w.app(1, method("payoutNumerators(byte[32],uint256)uint256"), id, number(n)), id)
+	}
+	zero := "\x15\x1f\x7c\x75" + string(number(0))
+	for _, key := range w.boxes {
+		for index := range uint64(2) {
+			sameLogs(t, w.must("zero vector", numerator([]byte(key), index)), zero)
+		}
+	}
+	w.ends(c, "trap", "condition already prepared", ctfBox(w.app(1, method(ctfPrepare), args...), ctfKeccak(args...)))
+	prepare := func(n uint64) tx.Transaction {
+		input := [][]byte{args[0], args[1], number(n)}
+		return ctfBox(w.app(1, method(ctfPrepare), input...), ctfKeccak(input...))
+	}
+	w.ends(c, "trap", "too few outcome slots", prepare(1))
+	w.ends(c, "trap", "too many outcome slots", prepare(257))
+	for i := range args {
+		a := prepare(256)
+		a.ApplicationArgs[i+1] = a.ApplicationArgs[i+1][1:]
+		w.ends(c, "trap", "", a)
+	}
+	// Mutate one byte of the box reference. The implicit hash key must not move.
+	wrong := prepare(256)
+	wrong.Boxes[0].Name[0] ^= 1
+	if r := w.run("wrong key", wrong); !strings.Contains(r.FailureMessage, "box") {
+		t.Fatalf("box reference control: %s", r.FailureMessage)
+	}
+	upper := prepare(256)
+	id := upper.Boxes[0].Name
+	w.boxes = append(w.boxes, string(id))
+	// A later rejection discards the first call's new box and event.
+	w.ends(c, "trap", "condition already prepared", upper, upper)
+	if w.box(string(id)) != nil {
+		t.Fatal("failed group left a condition")
+	}
+	w.must("maximum count", upper)
+	if !bytes.Equal(w.box(string(id)), word(256)) {
+		t.Fatal("wrong maximum length")
+	}
+	sameLogs(t, w.must("last slot", numerator(id, 255)), zero)
+	w.ends(c, "trap", "payout index out of bounds", numerator(id, 256))
+	// A zero parent skips EC addition. Check that the output satisfies the
+	// compression rule, then use its inverse as parent to reach infinity.
+	child := w.app(1, method("getCollectionId(byte[32],byte[32],uint256)byte[32]"), number(0), id, number(1))
+	if got := w.run("insufficient fee", child); got.FailureMessage == "" {
+		t.Fatal("budget bought without fee credit")
+	}
+	child.Fee.Raw = 50_000
+	r := logs(w.must("root collection", child))
+	if len(r) != 1 || len(r[0]) != 36 || r[0][:4] != zero[:4] {
+		t.Fatalf("bad root log %x", r)
+	}
+	root := []byte(r[0][4:])
+	if root[0]>>6 != ctfKeccak(id, number(1))[0]>>7 {
+		t.Fatal("root parity")
+	}
+	root[0] ^= 0x40
+	child.ApplicationArgs[1] = root
+	sameLogs(t, w.must("inverse parent", child), zero)
+	t.Logf("%d additional controls passed", len(w.records)-start)
+}
+
+// A separate ledger replays the historical address bytes before any
+// registry substitution. Only the transaction status is recorded here.
+// Check event contents and condition IDs independently using Go Keccak.
+func TestConditionalHistory(t *testing.T) {
+	var history struct {
+		Txns []struct {
+			Input, From, Hash string
+			Value             uint64
+			OK                bool `json:"hist_ok"`
+		}
+	}
+	var data struct{ Calls []ctfCall }
+	ctfRead(t, "case", &history)
+	ctfRead(t, "calls", &data)
+	addresses := ctfAddresses(t)
+	if len(history.Txns) != 33 || len(data.Calls) != 33 {
+		t.Fatal("missing Polygon transactions")
+	}
+	fixture(t, "conditional", func(w *world, c *compiled) {
+		create := w.create(0, 0, 0, 0, "")
+		create.ExtraProgramPages = 2
+		w.ends(c, "approve", "", create)
+		w.must("fund", w.pay(0, 2_000_000))
+		changed := 0
+		for i, raw := range history.Txns {
+			call := data.Calls[i]
+			in := unhex(strings.TrimPrefix(raw.Input, "0x"))
+			if raw.Hash != call.Hash || !raw.OK || raw.Value != 0 || len(in) != 100 || !bytes.Equal(in[:4], ctfKeccak([]byte(call.Sig))[:4]) || !bytes.Equal(in[4:16], make([]byte, 12)) {
+				t.Fatalf("historical calldata %d", i)
+			}
+			who := string(call.Sender.Address)
+			if !bytes.Equal(unhex(raw.From[2:]), addresses[who]) {
+				t.Fatalf("sender %d", i)
+			}
+			sender := map[string]int{`"C"`: 0, "0": 1}[who]
+			args := call.arguments(t, addresses)
+			if !bytes.Equal(in[36:68], args[1]) || !bytes.Equal(in[68:], args[2]) {
+				t.Fatalf("question/count %d", i)
+			}
+			if !bytes.Equal(in[16:36], args[0]) {
+				changed++
+			}
+			id := ctfKeccak(in[16:])
+			w.boxes = append(w.boxes, string(id))
+			a := ctfBox(w.app(sender, method(ctfPrepare), in[16:36], in[36:68], in[68:]), id)
+			sameLogs(t, w.must("historical input", a), string(unhex(method(ctfEvent)))+string(id)+string(in[16:]))
+			if !bytes.Equal(w.box(string(id)), word(2)) {
+				t.Fatalf("historical condition %d", i)
+			}
+		}
+		if changed != 32 {
+			t.Fatalf("unexpected oracle substitutions: %d", changed)
+		}
+		t.Log("33/33 historical inputs approved, 32 with original oracle restored")
+	})
+}

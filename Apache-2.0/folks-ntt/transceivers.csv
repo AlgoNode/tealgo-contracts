@@ -1,0 +1,418 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quotes the NTT and executor contracts of Folks Finance, Copyright 2025 Folks
+# Finance Private Foundation.
+# License: Apache-2.0, see the files LICENSE and LICENSE.apache. The packages
+# folks, limits, roles and upgrade are under the MIT License, see LICENSE.library.
+family,pc,site,why
+ntttransceivers,156,most = 32,
+ntttransceivers,165,action,
+ntttransceivers,168,create,
+ntttransceivers,291,-,the selector has been read
+ntttransceivers,344,method,
+ntttransceivers,345,txn.ApplicationArgs[i],
+ntttransceivers,353,argument width,
+ntttransceivers,360,-,all parts are short
+ntttransceivers,361,-,few and short logs
+ntttransceivers,364,txn.ApplicationArgs[i],
+ntttransceivers,372,argument width,
+ntttransceivers,373,txn.ApplicationArgs[i],
+ntttransceivers,381,argument width,
+ntttransceivers,388,-,all parts are short
+ntttransceivers,389,-,few and short logs
+ntttransceivers,414,-,few and short logs
+ntttransceivers,417,txn.ApplicationArgs[i],
+ntttransceivers,425,argument width,
+ntttransceivers,435,txn.ApplicationArgs[i],
+ntttransceivers,443,argument width,
+ntttransceivers,444,txn.ApplicationArgs[i],
+ntttransceivers,452,argument width,
+ntttransceivers,470,txn.ApplicationArgs[i],
+ntttransceivers,478,argument width,
+ntttransceivers,479,txn.ApplicationArgs[i],
+ntttransceivers,487,argument width,
+ntttransceivers,505,txn.ApplicationArgs[i],
+ntttransceivers,512,argument width,
+ntttransceivers,513,-,eight bytes
+ntttransceivers,514,txn.ApplicationArgs[i],
+ntttransceivers,521,argument width,
+ntttransceivers,522,-,eight bytes
+ntttransceivers,528,-,all parts are short
+ntttransceivers,529,-,few and short logs
+ntttransceivers,532,txn.ApplicationArgs[i],
+ntttransceivers,539,argument width,
+ntttransceivers,540,-,eight bytes
+ntttransceivers,546,-,all parts are short
+ntttransceivers,547,-,few and short logs
+ntttransceivers,550,txn.ApplicationArgs[i],
+ntttransceivers,557,argument width,
+ntttransceivers,558,-,eight bytes
+ntttransceivers,564,-,all parts are short
+ntttransceivers,565,-,few and short logs
+ntttransceivers,568,txn.ApplicationArgs[i],
+ntttransceivers,575,argument width,
+ntttransceivers,576,-,eight bytes
+ntttransceivers,582,-,all parts are short
+ntttransceivers,583,-,few and short logs
+ntttransceivers,586,txn.ApplicationArgs[i],
+ntttransceivers,593,argument width,
+ntttransceivers,594,-,eight bytes
+ntttransceivers,600,-,all parts are short
+ntttransceivers,601,-,few and short logs
+ntttransceivers,604,txn.ApplicationArgs[i],
+ntttransceivers,611,argument width,
+ntttransceivers,612,-,eight bytes
+ntttransceivers,618,-,all parts are short
+ntttransceivers,619,-,few and short logs
+ntttransceivers,622,txn.ApplicationArgs[1],
+ntttransceivers,631,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,636,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,642,-,the head has 132 bytes and the tail starts there
+ntttransceivers,645,-,"the tail has its two bytes, which were read"
+ntttransceivers,648,-,two numbers of two bytes
+ntttransceivers,652,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,655,-,the message has at least 134 bytes
+ntttransceivers,660,-,the message has at least 134 bytes
+ntttransceivers,665,-,the message has at least 134 bytes
+ntttransceivers,670,-,the message has at least 134 bytes
+ntttransceivers,675,-,the message has at least 134 bytes
+ntttransceivers,682,-,all parts are short
+ntttransceivers,685,-,all parts are short
+ntttransceivers,688,-,all parts are short
+ntttransceivers,690,-,all parts are short
+ntttransceivers,692,-,all parts are short
+ntttransceivers,696,-,all parts are short
+ntttransceivers,697,-,few and short logs
+ntttransceivers,700,txn.ApplicationArgs[i],
+ntttransceivers,708,argument width,
+ntttransceivers,709,txn.ApplicationArgs[i],
+ntttransceivers,716,argument width,
+ntttransceivers,717,-,eight bytes
+ntttransceivers,724,-,all parts are short
+ntttransceivers,725,-,few and short logs
+ntttransceivers,728,txn.ApplicationArgs[i],
+ntttransceivers,736,argument width,
+ntttransceivers,744,-,all parts are short
+ntttransceivers,745,-,few and short logs
+ntttransceivers,748,txn.ApplicationArgs[1],
+ntttransceivers,757,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,762,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,768,-,the head has 132 bytes and the tail starts there
+ntttransceivers,771,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,774,-,two numbers of two bytes
+ntttransceivers,778,Decode[received](txn.ApplicationArgs[1]),
+ntttransceivers,781,-,the message has at least 134 bytes
+ntttransceivers,786,-,the message has at least 134 bytes
+ntttransceivers,791,-,the message has at least 134 bytes
+ntttransceivers,796,-,the message has at least 134 bytes
+ntttransceivers,801,-,the message has at least 134 bytes
+ntttransceivers,807,Caller must be an application,
+ntttransceivers,810,-,32 bytes
+ntttransceivers,817,Unsafe conversion of bytes32 to uint64,
+ntttransceivers,822,-,32 bytes
+ntttransceivers,831,Transceiver not configured,
+ntttransceivers,838,Message handler is paused,
+ntttransceivers,843,-,all parts are short
+ntttransceivers,846,-,all parts are short
+ntttransceivers,849,-,all parts are short
+ntttransceivers,852,-,all parts are short
+ntttransceivers,855,-,all parts are short
+ntttransceivers,868,Attestation already received,
+ntttransceivers,875,-,all parts are short
+ntttransceivers,879,-,all parts are short
+ntttransceivers,881,-,the box was read before and is short
+ntttransceivers,884,count++,
+ntttransceivers,889,-,all parts are short
+ntttransceivers,895,-,the box was read before and is short
+ntttransceivers,903,-,all parts are short
+ntttransceivers,906,-,all parts are short
+ntttransceivers,908,-,all parts are short
+ntttransceivers,911,-,all parts are short
+ntttransceivers,913,-,all parts are short
+ntttransceivers,921,-,all parts are short
+ntttransceivers,922,-,few and short logs
+ntttransceivers,928,txn.GroupIndex - 1,
+ntttransceivers,932,-,the index was checked with the type
+ntttransceivers,936,transaction type,
+ntttransceivers,937,txn.ApplicationArgs[1],
+ntttransceivers,946,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,951,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,957,-,the head has 132 bytes and the tail starts there
+ntttransceivers,962,-,"the tail has its two bytes, which were read"
+ntttransceivers,965,-,two numbers of two bytes
+ntttransceivers,967,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,969,-,the message has at least 134 bytes
+ntttransceivers,975,-,the message has at least 134 bytes
+ntttransceivers,981,-,the message has at least 134 bytes
+ntttransceivers,987,-,the message has at least 134 bytes
+ntttransceivers,992,-,the message has at least 134 bytes
+ntttransceivers,997,txn.ApplicationArgs[2],
+ntttransceivers,1005,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1017,-,two bytes were read
+ntttransceivers,1043,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1051,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1055,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1061,-,the part has at least ten bytes
+ntttransceivers,1066,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1068,-,the list of places was checked to lie before the parts
+ntttransceivers,1070,-,the part has at least ten bytes
+ntttransceivers,1073,-,at most 2048 bytes of arguments
+ntttransceivers,1074,-,at most 2048 bytes of arguments
+ntttransceivers,1078,-,at most 2048 bytes of arguments
+ntttransceivers,1087,-,at most 2048 bytes of arguments
+ntttransceivers,1091,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1095,Caller must be an application,
+ntttransceivers,1102,Message handler unknown,
+ntttransceivers,1109,Message handler is paused,
+ntttransceivers,1116,-,24 zeros and eight more bytes
+ntttransceivers,1124,Caller must be message source address,
+ntttransceivers,1149,-,the index was checked with the type
+ntttransceivers,1154,Unknown fee payment receiver,
+ntttransceivers,1155,-,the index was checked with the type
+ntttransceivers,1158,Incorrect fee payment amount,
+ntttransceivers,1161,txn.ApplicationArgs[i],
+ntttransceivers,1168,argument width,
+ntttransceivers,1169,-,eight bytes
+ntttransceivers,1172,txn.ApplicationArgs[2],
+ntttransceivers,1181,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,1186,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,1192,-,the head has 132 bytes and the tail starts there
+ntttransceivers,1197,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,1200,-,two numbers of two bytes
+ntttransceivers,1202,Decode[sending](txn.ApplicationArgs[2]),
+ntttransceivers,1204,-,the message has at least 134 bytes
+ntttransceivers,1210,-,the message has at least 134 bytes
+ntttransceivers,1216,-,the message has at least 134 bytes
+ntttransceivers,1222,-,the message has at least 134 bytes
+ntttransceivers,1227,-,the message has at least 134 bytes
+ntttransceivers,1232,txn.ApplicationArgs[3],
+ntttransceivers,1240,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1252,-,two bytes were read
+ntttransceivers,1278,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1286,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1290,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1296,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1301,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1303,-,the list of places was checked to lie before the parts
+ntttransceivers,1305,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1308,-,at most 2048 bytes of arguments
+ntttransceivers,1309,-,at most 2048 bytes of arguments
+ntttransceivers,1313,-,at most 2048 bytes of arguments
+ntttransceivers,1322,-,at most 2048 bytes of arguments
+ntttransceivers,1326,"not a list of instructions|ExtractUint16(list, 0)|ExtractUint16(list, at)|ExtractUint16(list, next+8)|ExtractUint16(list, next+10)",
+ntttransceivers,1335,Message handler unknown,
+ntttransceivers,1359,-,all parts are short
+ntttransceivers,1360,-,few and short logs
+ntttransceivers,1363,txn.ApplicationArgs[i],
+ntttransceivers,1370,argument width,
+ntttransceivers,1371,-,eight bytes
+ntttransceivers,1378,Message handler unknown,
+ntttransceivers,1382,-,all parts are short
+ntttransceivers,1383,-,"its handler is known, so it has a box"
+ntttransceivers,1384,-,"its handler is known, so it has a box"
+ntttransceivers,1387,-,all parts are short
+ntttransceivers,1388,-,few and short logs
+ntttransceivers,1391,txn.ApplicationArgs[i],
+ntttransceivers,1401,argument width,
+ntttransceivers,1402,-,eight bytes
+ntttransceivers,1403,txn.ApplicationArgs[i],
+ntttransceivers,1413,argument width,
+ntttransceivers,1414,-,eight bytes
+ntttransceivers,1423,Message handler unknown,
+ntttransceivers,1435,-,all parts are short
+ntttransceivers,1440,-,"its handler is known, so it has a box"
+ntttransceivers,1444,-,"its handler is known, so it has a box"
+ntttransceivers,1447,-,the list has a length
+ntttransceivers,1448,-,at most eight bytes
+ntttransceivers,1458,Unknown transceiver,
+ntttransceivers,1462,-,the box was read before and is short
+ntttransceivers,1465,-,the box was read before and is short
+ntttransceivers,1470,-,all parts are short
+ntttransceivers,1478,-,all parts are short
+ntttransceivers,1479,-,few and short logs
+ntttransceivers,1486,-,the list has a length
+ntttransceivers,1487,-,at most eight bytes
+ntttransceivers,1492,-,at most 32 elements in the list
+ntttransceivers,1514,-,at most 32 elements in the list
+ntttransceivers,1519,-,at most 32 elements in the list
+ntttransceivers,1520,-,at most eight bytes
+ntttransceivers,1531,-,the list has a length
+ntttransceivers,1533,-,at most 32 elements in the list
+ntttransceivers,1535,-,eight bytes of itob
+ntttransceivers,1538,-,the list has two bytes in front
+ntttransceivers,1543,-,at most 32 elements in the list
+ntttransceivers,1546,-,at most 32 elements in the list
+ntttransceivers,1551,-,at most 32 elements in the list
+ntttransceivers,1568,-,at most 32 elements in the list
+ntttransceivers,1571,-,at most 32 elements in the list
+ntttransceivers,1578,-,at most 32 elements in the list
+ntttransceivers,1590,txn.ApplicationArgs[i],
+ntttransceivers,1600,argument width,
+ntttransceivers,1601,-,eight bytes
+ntttransceivers,1602,txn.ApplicationArgs[i],
+ntttransceivers,1612,argument width,
+ntttransceivers,1613,-,eight bytes
+ntttransceivers,1622,Message handler unknown,
+ntttransceivers,1634,-,all parts are short
+ntttransceivers,1639,-,"its handler is known, so it has a box"
+ntttransceivers,1643,-,"its handler is known, so it has a box"
+ntttransceivers,1646,-,the list has a length
+ntttransceivers,1647,-,at most eight bytes
+ntttransceivers,1654,-,its own state
+ntttransceivers,1655,most,
+ntttransceivers,1656,most,
+ntttransceivers,1657,Maximum transceivers exceeded,
+ntttransceivers,1674,-,at most 32 elements in the list
+ntttransceivers,1679,-,at most 32 elements in the list
+ntttransceivers,1680,-,at most eight bytes
+ntttransceivers,1693,Transceiver was already added,
+ntttransceivers,1697,-,the box was read before and is short
+ntttransceivers,1700,-,the box was read before and is short
+ntttransceivers,1705,-,all parts are short
+ntttransceivers,1713,-,all parts are short
+ntttransceivers,1714,-,few and short logs
+ntttransceivers,1720,-,at most 32 elements in the list
+ntttransceivers,1731,-,all parts are short
+ntttransceivers,1734,-,at most 32 elements in the list
+ntttransceivers,1736,-,at most 32 elements in the list
+ntttransceivers,1738,-,eight bytes of itob
+ntttransceivers,1741,-,the list has two bytes in front
+ntttransceivers,1748,txn.ApplicationArgs[i],
+ntttransceivers,1755,argument width,
+ntttransceivers,1757,-,eight bytes
+ntttransceivers,1772,Message handler is not paused,
+ntttransceivers,1777,-,all parts are short
+ntttransceivers,1779,-,the box was read before and is short
+ntttransceivers,1781,-,all parts are short
+ntttransceivers,1785,-,all parts are short
+ntttransceivers,1786,-,few and short logs
+ntttransceivers,1789,txn.ApplicationArgs[i],
+ntttransceivers,1796,argument width,
+ntttransceivers,1798,-,eight bytes
+ntttransceivers,1813,Message handler is paused,
+ntttransceivers,1818,-,all parts are short
+ntttransceivers,1820,-,the box was read before and is short
+ntttransceivers,1822,-,all parts are short
+ntttransceivers,1826,-,all parts are short
+ntttransceivers,1827,-,few and short logs
+ntttransceivers,1830,txn.ApplicationArgs[i],
+ntttransceivers,1840,argument width,
+ntttransceivers,1847,Caller must be an application,
+ntttransceivers,1863,-,all parts are short
+ntttransceivers,1864,-,few and short logs
+ntttransceivers,1915,-,all parts are short
+ntttransceivers,1917,-,the box was read before and is short
+ntttransceivers,1921,-,the box was read before and is short
+ntttransceivers,1923,-,all parts are short
+ntttransceivers,1931,-,all parts are short
+ntttransceivers,1932,-,few and short logs
+ntttransceivers,1944,action,
+ntttransceivers,1954,-,all parts are short
+ntttransceivers,1956,"counts.GetOr(digest, 0)",
+ntttransceivers,1964,-,it was checked to exist
+ntttransceivers,1965,-,it was checked to exist
+ntttransceivers,1966,-,"a box of eight bytes, which only this program writes"
+ntttransceivers,1985,-,all parts are short
+ntttransceivers,1989,-,all parts are short
+ntttransceivers,1991,-,the box was asked for before with the same reference
+ntttransceivers,1998,-,one bit of one byte
+ntttransceivers,2016,-,it was checked to exist
+ntttransceivers,2017,-,it was checked to exist
+ntttransceivers,2052,-,all parts are short
+ntttransceivers,2054,-,32 bytes of a digest
+ntttransceivers,2090,-,all parts are short
+ntttransceivers,2092,-,32 bytes of a digest
+ntttransceivers,2130,-,all parts are short
+ntttransceivers,2132,-,32 bytes of a digest
+ntttransceivers,2144,-,all parts are short
+ntttransceivers,2145,chosen.Exists(handler)|chosen[handler],
+ntttransceivers,2152,-,one bit of one byte
+ntttransceivers,2163,-,all parts are short
+ntttransceivers,2165,-,the box was asked for before with the same reference
+ntttransceivers,2172,-,one bit of one byte
+ntttransceivers,2186,-,it was checked to exist
+ntttransceivers,2187,-,it was checked to exist
+ntttransceivers,2201,Message handler unknown,
+ntttransceivers,2207,-,all parts are short
+ntttransceivers,2211,-,the list has a length
+ntttransceivers,2212,-,at most eight bytes
+ntttransceivers,2227,-,at most 32 elements in the list
+ntttransceivers,2232,-,at most 32 elements in the list
+ntttransceivers,2233,-,at most eight bytes
+ntttransceivers,2247,-,at most 32 elements in the list
+ntttransceivers,2274,-,all parts are short
+ntttransceivers,2278,-,the list has a length
+ntttransceivers,2279,-,at most eight bytes
+ntttransceivers,2281,Message handler has zero transceivers,
+ntttransceivers,2297,-,at most 32 elements in the list
+ntttransceivers,2302,-,at most 32 elements in the list
+ntttransceivers,2312,-,the list of instructions was checked
+ntttransceivers,2324,-,the list of instructions was checked
+ntttransceivers,2337,-,the list of instructions was checked
+ntttransceivers,2341,-,the list of instructions was checked
+ntttransceivers,2349,-,the list of instructions was checked
+ntttransceivers,2360,-,the list of instructions was checked
+ntttransceivers,2364,-,the list of instructions was checked
+ntttransceivers,2368,-,the list of instructions was checked
+ntttransceivers,2381,-,the list of instructions was checked
+ntttransceivers,2385,-,the list of instructions was checked
+ntttransceivers,2397,-,all parts are short
+ntttransceivers,2400,-,all parts are short
+ntttransceivers,2403,-,all parts are short
+ntttransceivers,2406,-,all parts are short
+ntttransceivers,2411,-,all parts are short
+ntttransceivers,2414,-,all parts are short
+ntttransceivers,2420,-,eight bytes
+ntttransceivers,2424,ApplicationID: id,
+ntttransceivers,2432,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2434,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2438,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2447,"transceiver{ApplicationID: id, Fee: 0}.Quote_delivery_price(message, data)",
+ntttransceivers,2451,quote_delivery_price returned no result,
+ntttransceivers,2458,Quote_delivery_price|quote_delivery_price returned no result,
+ntttransceivers,2460,-,four bytes were read behind them
+ntttransceivers,2465,quote_delivery_price returned no result,
+ntttransceivers,2466,-,eight bytes
+ntttransceivers,2472,total += price,
+ntttransceivers,2485,-,the first call reached the application
+ntttransceivers,2487,-,the first call reached the application
+ntttransceivers,2502,-,the first call reached the application
+ntttransceivers,2510,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2514,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2518,-,the arguments of the call together are shorter than those of the call here
+ntttransceivers,2527,"transceiver{ApplicationID: id, Fee: 0}.Send_message(itxn.Payment{Receiver: where, Amount: price, Fee: 0}, message, data)",
+ntttransceivers,2532,-,all parts are short
+ntttransceivers,2535,-,all parts are short
+ntttransceivers,2543,-,all parts are short
+ntttransceivers,2544,"Emit(MessageSent{Handler: handler, Transceiver: id, Message: message.ID})",
+ntttransceivers,2548,-,at most 32 elements in the list
+ntttransceivers,2557,-,the list of instructions was checked
+ntttransceivers,2561,Incorrect order or unknown transceiver in instructions,
+ntttransceivers,2598,-,all parts are short
+ntttransceivers,2602,-,all parts are short
+ntttransceivers,2604,"holders.Exists(holder{Role: what, Account: who})",
+ntttransceivers,2611,-,one bit of one byte
+ntttransceivers,2629,-,it was checked to exist
+ntttransceivers,2630,-,it was checked to exist
+ntttransceivers,2641,-,all parts are short
+ntttransceivers,2643,-,the box was asked for before with the same reference
+ntttransceivers,2659,-,it was checked to exist
+ntttransceivers,2660,-,it was checked to exist
+ntttransceivers,2680,-,all parts are short
+ntttransceivers,2683,-,the box was read before and is short
+ntttransceivers,2687,-,all parts are short
+ntttransceivers,2690,-,all parts are short
+ntttransceivers,2698,-,all parts are short
+ntttransceivers,2699,-,few and short logs
+ntttransceivers,2719,Access control unauthorised account,
+ntttransceivers,2744,-,all parts are short
+ntttransceivers,2749,-,all parts are short
+ntttransceivers,2751,-,the box was read before and is short
+ntttransceivers,2754,-,all parts are short
+ntttransceivers,2762,-,all parts are short
+ntttransceivers,2763,-,few and short logs
+ntttransceivers,2793,-,all parts are short
+ntttransceivers,2798,-,all parts are short
+ntttransceivers,2799,-,the box was read before and is short
+ntttransceivers,2803,-,all parts are short
+ntttransceivers,2811,-,all parts are short
+ntttransceivers,2812,-,few and short logs

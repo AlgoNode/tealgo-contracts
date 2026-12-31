@@ -1,0 +1,1623 @@
+# SPDX-License-Identifier: MIT
+# Quotes Réti, Copyright (c) 2024 Algorand Foundation.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+reti,336,action,
+reti,337,txn.ApplicationArgs[i],
+reti,340,Btoi(txn.ApplicationArgs[i]),
+reti,341,-,a later argument has been read
+reti,344,Btoi(txn.ApplicationArgs[i]),
+reti,345,-,a later argument has been read
+reti,348,Btoi(txn.ApplicationArgs[i]),
+reti,349,-,a later argument has been read
+reti,352,Btoi(txn.ApplicationArgs[i]),
+reti,372,validator of a template,
+reti,377,pool of a template,
+reti,385,no validator,
+reti,390,no pool,
+reti,398,staking pool must have minimum entry of 1 algo,
+reti,402,registry = by,
+reti,406,validator = of,
+reti,411,pool = n,
+reti,415,stakers = 0,
+reti,419,staked = 0,
+reti,424,minimum = least,
+reti,429,lastPayout = global.Round,
+reti,433,epoch = 0,
+reti,446,-,"a day has at least 3,456 rounds"
+reti,448,binStart = global.Round - global.Round%day,
+reti,453,stakeRounds = ZeroBytes(16),
+reti,457,rewards = 0,
+reti,462,average = ZeroBytes(16),
+reti,489,txn.GroupIndex - 1,
+reti,495,payment,
+reti,508,"BoxLen(""stakers"")",
+reti,512,staking pool already initialized,
+reti,523,"InnerSet(ApplicationID, registry)",
+reti,533,InnerSubmit(),
+reti,537,len(data)-n,
+reti,540,len(data)-n,
+reti,547,"Extract(answer, at, 8)",
+reti,599,payment receiver,
+reti,607,payment amount,
+reti,612,"BoxCreate(""stakers"", seats*rowSize)",
+reti,640,Asset: token,
+reti,644,-,the application itself is available
+reti,652,"itxn.Submit(itxn.AssetTransfer{Asset: token, Receiver: to, Amount: amount, Fee: 0})",
+reti,656,txn.ApplicationArgs[1],
+reti,664,address width,
+reti,668,txn.GroupIndex - 1,
+reti,674,payment,
+reti,690,"BoxLen(""stakers"")",
+reti,693,staking pool must be initialized first,
+reti,698,"AppParamRaw(id, AppAddress)",
+reti,701,CellBytes(who),
+reti,702,stake can only be added via the validator contract,
+reti,708,zero address,
+reti,718,-,the sender check has read it
+reti,722,payment sender,
+reti,730,payment receiver,
+reti,740,-,compares the amount with itself
+reti,746,-,rounds are far from the limit
+reti,759,staked += amount,
+reti,770,-,the bin is open
+reti,773,-,the bin is open
+reti,789,-,two 16-byte numbers
+reti,795,Narrow[uint128](n),
+reti,845,InnerSubmit(),
+reti,854,-,an earlier access of the box needs as much
+reti,882,row.Balance += amount,
+reti,906,-,an earlier access of the box needs as much
+reti,935,-,200 rows
+reti,954,staking pool full,
+reti,963,must stake at least the minimum for this pool,
+reti,967,-,there is a free row
+reti,977,-,an earlier access of the box needs as much
+reti,981,-,the loop has seen a free row
+reti,985,-,there is a free row
+reti,1009,-,an earlier access of the box needs as much
+reti,1014,-,200 rows
+reti,1026,txn.ApplicationArgs[i],
+reti,1029,Btoi(txn.ApplicationArgs[i]),
+reti,1030,-,a later argument has been read
+reti,1038,address width,
+reti,1061,owner or manager only,
+reti,1102,InnerSubmit(),
+reti,1111,"BoxExtract(""stakers"", i*rowSize, 32)",
+reti,1152,Insufficient balance,
+reti,1165,-,compared before
+reti,1175,staked -= amount,
+reti,1212,"InnerSet(ApplicationID, registry)",
+reti,1222,InnerSubmit(),
+reti,1226,len(data)-n,
+reti,1229,len(data)-n,
+reti,1241,"Extract(answer, at, 8)",
+reti,1245,Asset: token,
+reti,1249,Receiver: to,
+reti,1262,"itxn.Submit(itxn.AssetTransfer{Asset: token, Receiver: to, Amount: amount, Fee: 0})",
+reti,1321,cannot reduce balance below minimum allowed stake unless all is removed,
+reti,1332,Receiver: to,
+reti,1349,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Note: note, Fee: 0})",
+reti,1368,stakers--,
+reti,1409,-,an earlier access of the box needs as much
+reti,1416,-,the bin is open
+reti,1419,-,the bin is open
+reti,1428,-,numbers of 16 bytes stay in range
+reti,1434,-,two 64-bit numbers
+reti,1454,BigBytes(stakeRounds) - timesRest(amount)|LegacyBytes(stakeRounds) - timesRest(amount),
+reti,1460,-,a smaller number
+reti,1483,"InnerSet(ApplicationID, registry)",
+reti,1527,InnerSubmit(),
+reti,1538,Trap(),
+reti,1592,InnerSubmit(),
+reti,1601,"BoxExtract(""stakers"", i*rowSize, 32)",
+reti,1648,"InnerSet(ApplicationID, registry)",
+reti,1658,InnerSubmit(),
+reti,1662,len(data)-n,
+reti,1665,len(data)-n,
+reti,1677,"Extract(answer, at, 8)",
+reti,1681,Asset: token,
+reti,1685,-,the sender is available
+reti,1698,"itxn.Submit(itxn.AssetTransfer{Asset: token, Receiver: to, Amount: amount, Fee: 0})",
+reti,1743,-,an earlier access of the box needs as much
+reti,1754,"InnerSet(ApplicationID, registry)",
+reti,1796,InnerSubmit(),
+reti,1807,Trap(),
+reti,1811,txn.ApplicationArgs[1],
+reti,1819,address width,
+reti,1868,InnerSubmit(),
+reti,1880,"BoxExtract(""stakers"", i*rowSize, 32)",
+reti,1895,-,an earlier access of the box needs as much
+reti,1908,Trap(),
+reti,1912,txn.ApplicationArgs[i],
+reti,1915,Btoi(txn.ApplicationArgs[i]),
+reti,1916,-,a later argument has been read
+reti,1919,Btoi(txn.ApplicationArgs[i]),
+reti,1920,-,a later argument has been read
+reti,1928,address width,
+reti,1941,"AppParamRaw(id, AppAddress)",
+reti,1944,CellBytes(who),
+reti,1945,this can only be called via the validator contract,
+reti,1951,must be pool 1 in order to be called to pay out token rewards,
+reti,1956,can only claim token rewards from validator that has them,
+reti,1964,Asset: token,
+reti,1968,Receiver: to,
+reti,1977,"itxn.Submit(itxn.AssetTransfer{Asset: token, Receiver: to, Amount: amount, Fee: 0})",
+reti,1979,txn.ApplicationArgs[i],
+reti,1982,len(data)-n,
+reti,1996,owner or manager only,
+reti,2009,nodeVersion = text,
+reti,2032,"InnerSet(ApplicationID, registry)",
+reti,2042,InnerSubmit(),
+reti,2046,len(data)-n,
+reti,2049,len(data)-n,
+reti,2056,"Extract(answer, at, 4)",
+reti,2072,global.Round%length,
+reti,2073,-,a remainder is not greater
+reti,2084,-,the length is not zero
+reti,2085,-,a remainder is not greater
+reti,2093,can't call epochBalanceUpdate in same epoch as prior call,
+reti,2106,-,one per round
+reti,2113,-,a longer part has been read
+reti,2153,-,the first call has used it
+reti,2175,InnerSubmit(),
+reti,2179,len(data)-n,
+reti,2182,len(data)-n,
+reti,2185,"Btoi(after(InnerField(0, LastLog), 4))",
+reti,2190,"AppParam(one, AppAddress)",
+reti,2213,-,the first call has used it
+reti,2223,InnerSubmit(),
+reti,2227,len(data)-n,
+reti,2230,len(data)-n,
+reti,2248,"InnerSet(ApplicationID, one)",
+reti,2268,InnerSubmit(),
+reti,2272,len(data)-n,
+reti,2275,len(data)-n,
+reti,2294,-,the first call has used it
+reti,2304,InnerSubmit(),
+reti,2308,len(data)-n,
+reti,2311,len(data)-n,
+reti,2318,"Extract(answer, at, 8)",
+reti,2332,Balance(app.Address) - staked,
+reti,2338,Balance(app.Address) - staked - MinBalance(app.Address),
+reti,2351,-,a longer part has been read
+reti,2389,"Holding(holder, token, AssetBalance)",
+reti,2394,held - heldBack,
+reti,2401,-,a longer part has been read
+reti,2416,pool-1,
+reti,2419,(pool-1)*8,
+reti,2420,-,adds zero
+reti,2423,"Extract(ratio, (pool-1)*8, 8)",
+reti,2429,-,a longer part has been read
+reti,2444,"MulDiv(payout, Btoi(Extract(ratio, (pool-1)*8, 8)), 1_000_000)",
+reti,2497,"Extract(answer, at, 4)",
+reti,2510,"MulDiv(reward, half(config, configCommission), 1_000_000)",
+reti,2521,-,a longer part has been read
+reti,2529,-,the divisor is above the limit
+reti,2530,-,the divisor is above the limit
+reti,2539,reward-usual,
+reti,2548,-,computed before
+reti,2555,-,at most the reward
+reti,2569,-,the last block is always available
+reti,2570,-,the last block is always available
+reti,2572,Receiver: to,
+reti,2615,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Note: note, Fee: 0})",
+reti,2625,"Extract(answer, at, 4)",
+reti,2638,-,a longer part has been read
+reti,2651,"MulDiv(reward, half(config, configCommission), 1_000_000)",
+reti,2658,reward -= commission,
+reti,2673,-,a longer part has been read
+reti,2678,"Extract(config, configPayee, 32)",
+reti,2688,-,a longer part has been read
+reti,2691,Balance(manager),
+reti,2696,-,a longer part has been read
+reti,2699,-,the balance has been read
+reti,2702,Balance(manager)-MinBalance(manager),
+reti,2737,-,a longer part has been read
+reti,2740,-,the balance has been read
+reti,2802,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Note: note, Fee: 0})",
+reti,2807,-,at most the commission
+reti,2821,-,at most the commission
+reti,2826,-,a longer part has been read
+reti,2829,Receiver: to,
+reti,2854,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Note: note, Fee: 0})",
+reti,2922,InnerSubmit(),
+reti,2931,-,an earlier access of the box needs as much
+reti,2965,late += row.Balance,
+reti,2979,-,compared before
+reti,2998,late += row.Balance,
+reti,3005,-,rounds are far from the limit
+reti,3008,-,the length is not zero
+reti,3033,high*thousandths,
+reti,3039,high*thousandths + carry,
+reti,3047,"DivModWide(top, least, stakeHigh, stakeLow)",
+reti,3052,share,
+reti,3059,restTokens -= got,
+reti,3074,row.Tokens += got,
+reti,3083,-,at most the tokens
+reti,3101,-,a reward is below 2**54
+reti,3107,-,a reward is below 2**54
+reti,3115,"DivModWide(top, least, stakeHigh, stakeLow)",
+reti,3120,share,
+reti,3127,restReward -= share,
+reti,3142,-,with such a balance the share is more than the reward
+reti,3159,row.Rewarded += share,
+reti,3168,-,at most the reward
+reti,3180,-,an earlier access of the box needs as much
+reti,3195,staked - late,
+reti,3242,InnerSubmit(),
+reti,3251,-,an earlier access of the box needs as much
+reti,3287,-,compared before
+reti,3317,-,the divisor is not zero
+reti,3322,"MulDiv(row.Balance, restTokens, full)",
+reti,3337,row.Tokens += got,
+reti,3346,reserved += got,
+reti,3368,-,the divisor is not zero
+reti,3373,"MulDiv(row.Balance, restReward, full)",
+reti,3388,row.Balance += share,
+reti,3405,row.Rewarded += share,
+reti,3414,added += share,
+reti,3426,-,an earlier access of the box needs as much
+reti,3442,-,the bin is open
+reti,3445,-,the bin is open
+reti,3453,staked += added,
+reti,3469,-,two 16-byte numbers
+reti,3475,Narrow[uint128](n),
+reti,3494,rewards += added,
+reti,3510,-,the first call has used it
+reti,3550,InnerSubmit(),
+reti,3552,txn.ApplicationArgs[i],
+reti,3555,Btoi(txn.ApplicationArgs[i]),
+reti,3556,-,a later argument has been read
+reti,3559,Btoi(txn.ApplicationArgs[i]),
+reti,3560,-,a later argument has been read
+reti,3563,Btoi(txn.ApplicationArgs[i]),
+reti,3564,-,a later argument has been read
+reti,3567,len(data)-n,
+reti,3570,-,a later argument has been read
+reti,3573,len(data)-n,
+reti,3576,-,a later argument has been read
+reti,3579,len(data)-n,
+reti,3585,txn.GroupIndex - 1,
+reti,3591,payment,
+reti,3604,owner or manager only,
+reti,3617,payment receiver,
+reti,3625,payment amount,
+reti,3633,"InnerSet(VotePK, vote)",
+reti,3637,"InnerSet(SelectionPK, selection)",
+reti,3641,"InnerSet(StateProofPK, proof)",
+reti,3659,InnerSubmit(),
+reti,3673,"AppParamRaw(id, AppAddress)",
+reti,3676,CellBytes(who),
+reti,3683,owner or manager only,
+reti,3692,InnerSubmit(),
+reti,3694,txn.ApplicationArgs[i],
+reti,3697,len(data)-n,
+reti,3700,-,a later argument has been read
+reti,3703,Btoi(txn.ApplicationArgs[i]),
+reti,3715,owner or manager only,
+reti,3722,"InnerSet(ApplicationID, nfdRegistry)",
+reti,3745,-,"a value has at most 4,096 bytes"
+reti,3758,"InnerAppend(Applications, id)",
+reti,3763,InnerSubmit(),
+reti,3767,txn.ApplicationArgs[1],
+reti,3775,pool key width,
+reti,3796,caller must be part of same validator set!,
+reti,3802,callee must be pool 1,
+reti,3811,caller must NOT be pool 1,
+reti,3822,"InnerSet(ApplicationID, registry)",
+reti,3845,InnerSubmit(),
+reti,3849,len(data)-n,
+reti,3852,len(data)-n,
+reti,3855,"Btoi(after(InnerField(0, LastLog), 4))",
+reti,3867,pool application,
+reti,3876,"AppParamRaw(id, AppAddress)",
+reti,3879,CellBytes(who),
+reti,3880,pool caller,
+reti,3891,-,the first call has used it
+reti,3901,InnerSubmit(),
+reti,3905,len(data)-n,
+reti,3908,len(data)-n,
+reti,3932,"InnerSet(ApplicationID, registry)",
+reti,3942,InnerSubmit(),
+reti,3946,len(data)-n,
+reti,3949,len(data)-n,
+reti,3958,"Extract(both, 0, 32)",
+reti,3970,"Extract(both, 32, 32)",
+reti,4049,-,numbers of 16 bytes stay in range
+reti,4070,binStart+rounds,
+reti,4101,InnerSubmit(),
+reti,4128,-,numbers of 16 bytes stay in range
+reti,4147,-,"a day has at least 3,456 rounds"
+reti,4153,-,numbers of 16 bytes stay in range
+reti,4200,-,the stake is not zero
+reti,4205,-,"a day has at least 3,456 rounds"
+reti,4215,-,numbers of 16 bytes stay in range
+reti,4318,-,the weight is 10 or 90
+reti,4337,-,numbers of 16 bytes stay in range
+reti,4369,-,numbers of 16 bytes stay in range
+reti,4395,-,"a day has at least 3,456 rounds"
+reti,4415,day = rounds,
+reti,4421,-,the last block is always available
+reti,4428,"Block(first-11, BlkTimestamp)",
+reti,4430,-,time does not go back
+reti,4444,day = rounds,
+reti,4454,-,"at most 864,000 rounds"
+reti,4455,day = rounds,
+reti,4463,txn.ApplicationArgs[0],
+reti,4470,create.selector,
+reti,4545,txn.ApplicationArgs[0],
+reti,4576,Trap(),
+retiregistry,181,-,too small to overflow
+retiregistry,184,-,too small to overflow
+retiregistry,211,action,
+retiregistry,228,-,its length is known
+retiregistry,229,"ready = ""\x00""",
+retiregistry,233,validatorsMade = 0,
+retiregistry,237,stakersSeen = 0,
+retiregistry,241,staked = 0,
+retiregistry,243,txn.ApplicationArgs[i],
+retiregistry,246,Btoi(txn.ApplicationArgs[i]),
+retiregistry,259,"BoxCreate(poolProgram, number(1))",
+retiregistry,262,txn.ApplicationArgs[i],
+retiregistry,265,len(data)-n,
+retiregistry,268,-,read before
+retiregistry,271,Btoi(txn.ApplicationArgs[i]),
+retiregistry,282,-,its own state
+retiregistry,284,-,its length is known
+retiregistry,286,the program is final,
+retiregistry,293,"BoxReplace(poolProgram, offset, data)",
+retiregistry,311,-,its length is known
+retiregistry,312,-,the schema has room
+retiregistry,327,-,short
+retiregistry,328,-,short
+retiregistry,355,-,short
+retiregistry,364,-,too small to overflow
+retiregistry,366,-,short
+retiregistry,374,-,short
+retiregistry,380,-,short
+retiregistry,381,-,short
+retiregistry,433,-,short
+retiregistry,438,-,short
+retiregistry,443,-,short
+retiregistry,454,-,short
+retiregistry,465,-,short
+retiregistry,476,-,short
+retiregistry,483,-,short
+retiregistry,484,-,short
+retiregistry,492,-,its own state
+retiregistry,495,txn.ApplicationArgs[i],
+retiregistry,498,Btoi(txn.ApplicationArgs[i]),
+retiregistry,502,-,short
+retiregistry,503,-,short
+retiregistry,516,-,short
+retiregistry,519,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,522,txn.ApplicationArgs[i],
+retiregistry,525,Btoi(txn.ApplicationArgs[i]),
+retiregistry,529,-,short
+retiregistry,530,-,short
+retiregistry,544,-,short
+retiregistry,547,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,550,txn.ApplicationArgs[i],
+retiregistry,553,Btoi(txn.ApplicationArgs[i]),
+retiregistry,557,-,short
+retiregistry,558,-,short
+retiregistry,571,-,short
+retiregistry,574,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,583,-,short
+retiregistry,586,-,read before
+retiregistry,587,-,short
+retiregistry,590,txn.ApplicationArgs[i],
+retiregistry,593,Btoi(txn.ApplicationArgs[i]),
+retiregistry,601,-,divided by a constant
+retiregistry,603,-,its length is known
+retiregistry,607,-,short
+retiregistry,608,-,short
+retiregistry,609,-,short
+retiregistry,629,-,short
+retiregistry,632,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,651,-,too small to overflow
+retiregistry,653,-,too small to overflow
+retiregistry,655,-,its length is known
+retiregistry,656,-,it has at most 8 bytes
+retiregistry,673,-,too small to overflow
+retiregistry,676,-,its length is known
+retiregistry,677,-,short
+retiregistry,683,-,too small to overflow
+retiregistry,697,txn.ApplicationArgs[i],
+retiregistry,700,Btoi(txn.ApplicationArgs[i]),
+retiregistry,701,-,read before
+retiregistry,704,Btoi(txn.ApplicationArgs[i]),
+retiregistry,709,-,short
+retiregistry,710,-,short
+retiregistry,729,pool id must be between 1 and number of pools for this validator,
+retiregistry,735,-,the first is never smaller
+retiregistry,738,-,too small to overflow
+retiregistry,739,-,too small to overflow
+retiregistry,741,-,too small to overflow
+retiregistry,747,-,short
+retiregistry,750,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,751,-,it has at most 8 bytes
+retiregistry,754,txn.ApplicationArgs[1],
+retiregistry,761,pool key width,
+retiregistry,765,-,short
+retiregistry,766,-,short
+retiregistry,776,-,its length is known
+retiregistry,779,-,it has at most 8 bytes
+retiregistry,781,n-1,
+retiregistry,784,(n-1)*poolSize,
+retiregistry,785,pools + (n-1)*poolSize,
+retiregistry,791,-,its length is known
+retiregistry,794,-,it has at most 8 bytes
+retiregistry,796,-,short
+retiregistry,799,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,802,txn.ApplicationArgs[i],
+retiregistry,805,Btoi(txn.ApplicationArgs[i]),
+retiregistry,810,-,short
+retiregistry,811,-,short
+retiregistry,828,-,short
+retiregistry,831,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,832,-,it has at most 8 bytes
+retiregistry,840,mostStake() / countPools(of),
+retiregistry,851,-,short
+retiregistry,854,-,read before
+retiregistry,855,-,it has at most 8 bytes
+retiregistry,890,txn.ApplicationArgs[i],
+retiregistry,898,address width,
+retiregistry,907,-,its length is known
+retiregistry,908,-,short
+retiregistry,909,-,short
+retiregistry,918,-,short
+retiregistry,919,BoxLen(stakers + staker),
+retiregistry,925,txn.ApplicationArgs[i],
+retiregistry,933,address width,
+retiregistry,940,-,divided by a constant
+retiregistry,942,-,its length is known
+retiregistry,946,-,short
+retiregistry,947,-,short
+retiregistry,948,-,short
+retiregistry,960,-,short
+retiregistry,961,BoxLen(stakers + staker),
+retiregistry,978,-,short
+retiregistry,979,-,read before
+retiregistry,980,-,it is certain here
+retiregistry,999,-,too small to overflow
+retiregistry,1001,-,too small to overflow
+retiregistry,1003,-,its length is known
+retiregistry,1004,-,it has at most 8 bytes
+retiregistry,1017,-,too small to overflow
+retiregistry,1019,-,its length is known
+retiregistry,1020,-,short
+retiregistry,1026,-,too small to overflow
+retiregistry,1040,txn.ApplicationArgs[i],
+retiregistry,1043,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1047,-,short
+retiregistry,1048,-,short
+retiregistry,1062,-,short
+retiregistry,1065,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,1068,txn.ApplicationArgs[i],
+retiregistry,1071,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1075,-,short
+retiregistry,1076,-,short
+retiregistry,1086,-,short
+retiregistry,1087,BoxLen(validators + Itob(of)),
+retiregistry,1090,the specified validator id doesn't exist,
+retiregistry,1099,-,short
+retiregistry,1102,-,read before
+retiregistry,1109,-,short
+retiregistry,1110,-,short
+retiregistry,1120,txn.ApplicationArgs[2],
+retiregistry,1128,settings width,
+retiregistry,1129,-,read before
+retiregistry,1132,len(data)-n,
+retiregistry,1138,txn.GroupIndex - 1,
+retiregistry,1140,-,the group has it
+retiregistry,1144,payment,
+retiregistry,1149,-,short
+retiregistry,1150,-,short
+retiregistry,1164,-,the group has it
+retiregistry,1169,payment receiver,
+retiregistry,1172,-,the group has it
+retiregistry,1177,-,its length is known
+retiregistry,1180,-,it has at most 8 bytes
+retiregistry,1182,payment amount,
+retiregistry,1185,-,the group has it
+retiregistry,1193,fee must be 10 ALGO or more to prevent spamming of validators,
+retiregistry,1196,-,its own state
+retiregistry,1198,validatorsMade + 1,
+retiregistry,1205,-,the schema has room
+retiregistry,1210,-,short
+retiregistry,1214,"BoxCreate(validators+Itob(of), boxSize)",
+retiregistry,1223,-,short
+retiregistry,1226,-,the same box was written before
+retiregistry,1235,-,short
+retiregistry,1238,-,the same box was written before
+retiregistry,1241,-,its length is known
+retiregistry,1244,-,it has at most 8 bytes
+retiregistry,1252,-,its length is known
+retiregistry,1255,-,it has at most 8 bytes
+retiregistry,1259,provided NFD must be valid,
+retiregistry,1264,-,its length is known
+retiregistry,1267,-,it has at most 8 bytes
+retiregistry,1270,-,read before
+retiregistry,1271,NFD without an owner,
+retiregistry,1272,CellBytes(who),
+retiregistry,1273,NFD of somebody else,
+retiregistry,1276,-,its length is known
+retiregistry,1279,-,it has at most 8 bytes
+retiregistry,1289,-,its length is known
+retiregistry,1292,-,it has at most 8 bytes
+retiregistry,1302,-,its length is known
+retiregistry,1305,-,it has at most 8 bytes
+retiregistry,1309,provided NFD App id for gating must be valid NFD,
+retiregistry,1321,-,its length is known
+retiregistry,1324,-,short
+retiregistry,1327,-,its length is known
+retiregistry,1330,-,short
+retiregistry,1331,-,short
+retiregistry,1332,-,short
+retiregistry,1338,txn.ApplicationArgs[i],
+retiregistry,1346,address width,
+retiregistry,1347,-,read before
+retiregistry,1350,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1369,needs to at least be valid address,
+retiregistry,1378,-,short
+retiregistry,1381,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1383,txn.ApplicationArgs[i],
+retiregistry,1386,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1387,-,read before
+retiregistry,1390,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1391,-,read before
+retiregistry,1394,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1417,-,short
+retiregistry,1420,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1431,-,short
+retiregistry,1434,-,the same box was written before
+retiregistry,1436,txn.ApplicationArgs[i],
+retiregistry,1439,len(data)-n,
+retiregistry,1442,-,read before
+retiregistry,1445,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1446,-,read before
+retiregistry,1449,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1468,provided NFD must be valid,
+retiregistry,1475,-,read before
+retiregistry,1476,NFD without an owner,
+retiregistry,1477,CellBytes(who),
+retiregistry,1478,NFD of somebody else,
+retiregistry,1488,-,short
+retiregistry,1491,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1493,txn.ApplicationArgs[i],
+retiregistry,1501,address width,
+retiregistry,1502,-,read before
+retiregistry,1505,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1524,zero address,
+retiregistry,1534,-,short
+retiregistry,1537,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1539,txn.ApplicationArgs[i],
+retiregistry,1542,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1543,-,read before
+retiregistry,1546,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1547,-,read before
+retiregistry,1555,address width,
+retiregistry,1556,-,read before
+retiregistry,1564,address width,
+retiregistry,1565,-,read before
+retiregistry,1572,uint8 width,
+retiregistry,1573,-,it has at most 8 bytes
+retiregistry,1574,-,read before
+retiregistry,1577,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1605,invalid Entry gating type,
+retiregistry,1618,no creator,
+retiregistry,1639,-,its length is known
+retiregistry,1642,-,it has at most 8 bytes
+retiregistry,1646,provided NFD App id for gating must be valid NFD,
+retiregistry,1652,-,its length is known
+retiregistry,1659,-,short
+retiregistry,1662,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1671,-,short
+retiregistry,1674,-,the same box was written before
+retiregistry,1683,-,short
+retiregistry,1686,-,the same box was written before
+retiregistry,1696,-,short
+retiregistry,1699,-,the same box was written before
+retiregistry,1710,-,short
+retiregistry,1713,-,the same box was written before
+retiregistry,1716,txn.ApplicationArgs[i],
+retiregistry,1719,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1720,-,read before
+retiregistry,1723,Btoi(txn.ApplicationArgs[i]),
+retiregistry,1727,txn.GroupIndex - 1,
+retiregistry,1729,-,the group has it
+retiregistry,1733,payment,
+retiregistry,1737,-,short
+retiregistry,1738,-,short
+retiregistry,1753,-,the group has it
+retiregistry,1758,payment receiver,
+retiregistry,1761,-,the group has it
+retiregistry,1766,-,its length is known
+retiregistry,1769,-,it has at most 8 bytes
+retiregistry,1771,payment amount,
+retiregistry,1776,-,short
+retiregistry,1777,-,read before
+retiregistry,1780,-,it is certain here
+retiregistry,1789,-,short
+retiregistry,1792,-,read before
+retiregistry,1793,-,it has at most 8 bytes
+retiregistry,1803,already at max pool size,
+retiregistry,1807,-,too small to overflow
+retiregistry,1823,"BoxExtract(poolProgram, 0, 4096)",
+retiregistry,1824,-,"at most 4,096 bytes"
+retiregistry,1832,-,read before
+retiregistry,1833,-,it is certain here
+retiregistry,1836,-,the first is never smaller
+retiregistry,1837,"BoxExtract(poolProgram, 4096, size-4096)",
+retiregistry,1838,-,"at most 4,096 bytes"
+retiregistry,1843,-,a value that always fits
+retiregistry,1847,-,a value that always fits
+retiregistry,1851,-,a value that always fits
+retiregistry,1855,-,a value that always fits
+retiregistry,1863,-,a value that always fits
+retiregistry,1865,-,read before
+retiregistry,1869,-,a value that always fits
+retiregistry,1874,-,a value that always fits
+retiregistry,1879,-,a value that always fits
+retiregistry,1888,-,short
+retiregistry,1891,-,read before
+retiregistry,1892,-,it has at most 8 bytes
+retiregistry,1894,-,a value that always fits
+retiregistry,1899,InnerSubmit(),
+retiregistry,1905,-,its length is known
+retiregistry,1912,-,short
+retiregistry,1915,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,1925,-,the first is never smaller
+retiregistry,1928,-,too small to overflow
+retiregistry,1929,-,too small to overflow
+retiregistry,1931,-,too small to overflow
+retiregistry,1939,-,short
+retiregistry,1942,-,the same box was written before
+retiregistry,1969,-,it is certain here
+retiregistry,1970,-,its length is known
+retiregistry,1973,-,short
+retiregistry,1977,-,short
+retiregistry,1978,-,short
+retiregistry,1979,-,short
+retiregistry,1986,-,short
+retiregistry,1990,-,short
+retiregistry,1997,txn.ApplicationArgs[i],
+retiregistry,2000,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2001,-,read before
+retiregistry,2004,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2008,txn.GroupIndex - 1,
+retiregistry,2010,-,the group has it
+retiregistry,2014,payment,
+retiregistry,2018,-,short
+retiregistry,2019,-,short
+retiregistry,2032,-,short
+retiregistry,2033,BoxLen(validators + Itob(of)),
+retiregistry,2036,the specified validator id doesn't exist,
+retiregistry,2044,-,short
+retiregistry,2047,-,read before
+retiregistry,2048,-,it has at most 8 bytes
+retiregistry,2061,-,short
+retiregistry,2064,-,read before
+retiregistry,2065,-,it has at most 8 bytes
+retiregistry,2069,can't stake with a validator that is past its sunsetting time,
+retiregistry,2076,-,the group has it
+retiregistry,2081,payment sender,
+retiregistry,2084,-,the group has it
+retiregistry,2089,payment receiver,
+retiregistry,2099,-,the group has it
+retiregistry,2117,-,its length is known
+retiregistry,2120,-,it has at most 8 bytes
+retiregistry,2127,amount -= forStaker,
+retiregistry,2133,-,short
+retiregistry,2137,"BoxCreate(stakers+staker, places*keySize)",
+retiregistry,2146,-,short
+retiregistry,2149,-,read before
+retiregistry,2150,-,it has at most 8 bytes
+retiregistry,2153,"value(of, stakeTotal)+amount",
+retiregistry,2158,total staked for all of a validators pools may not exceed hard cap,
+retiregistry,2178,-,its length is known
+retiregistry,2190,-,its length is known
+retiregistry,2199,-,its length is known
+retiregistry,2202,-,it has at most 8 bytes
+retiregistry,2208,No pool available with free stake.  Validator needs to add another pool,
+retiregistry,2215,-,its length is known
+retiregistry,2235,-,its length is known
+retiregistry,2258,-,its length is known
+retiregistry,2261,-,it has at most 8 bytes
+retiregistry,2268,-,it is certain here
+retiregistry,2269,-,its length is known
+retiregistry,2272,-,short
+retiregistry,2279,-,its length is known
+retiregistry,2282,-,it has at most 8 bytes
+retiregistry,2284,-,short
+retiregistry,2287,-,short
+retiregistry,2291,-,short
+retiregistry,2292,-,short
+retiregistry,2293,-,short
+retiregistry,2300,-,its length is known
+retiregistry,2309,txn.ApplicationArgs[i],
+retiregistry,2312,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2316,-,short
+retiregistry,2317,-,short
+retiregistry,2333,-,short
+retiregistry,2336,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,2337,-,it has at most 8 bytes
+retiregistry,2344,no pool,
+retiregistry,2349,"AppParamRaw(id, AppAddress)",
+retiregistry,2364,-,short
+retiregistry,2367,-,read before
+retiregistry,2382,-,short
+retiregistry,2385,-,read before
+retiregistry,2386,-,it has at most 8 bytes
+retiregistry,2410,-,read before
+retiregistry,2411,no such state,
+retiregistry,2426,-,short
+retiregistry,2429,-,read before
+retiregistry,2442,-,short
+retiregistry,2445,-,read before
+retiregistry,2446,-,it has at most 8 bytes
+retiregistry,2455,last%length,
+retiregistry,2456,-,the first is never smaller
+retiregistry,2465,-,the same division before
+retiregistry,2466,-,the first is never smaller
+retiregistry,2481,-,short
+retiregistry,2484,-,read before
+retiregistry,2497,-,short
+retiregistry,2500,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,2509,-,short
+retiregistry,2512,-,read before
+retiregistry,2513,-,it has at most 8 bytes
+retiregistry,2523,-,short
+retiregistry,2526,-,read before
+retiregistry,2527,-,it has at most 8 bytes
+retiregistry,2547,-,too small to overflow
+retiregistry,2548,-,too small to overflow
+retiregistry,2551,-,too small to overflow
+retiregistry,2557,-,short
+retiregistry,2560,-,read before
+retiregistry,2561,-,it has at most 8 bytes
+retiregistry,2570,"MulDiv(value(of, pools+i*poolSize+inPoolStake), 1_000_000, total)",
+retiregistry,2575,"MulDiv(value(of, pools+i*poolSize+inPoolStake), 1_000_000, total)",
+retiregistry,2583,-,too small to overflow
+retiregistry,2584,-,too small to overflow
+retiregistry,2592,-,short
+retiregistry,2595,-,the same box was written before
+retiregistry,2599,-,too small to overflow
+retiregistry,2613,-,short
+retiregistry,2616,-,read before
+retiregistry,2622,txn.ApplicationArgs[i],
+retiregistry,2625,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2626,-,read before
+retiregistry,2629,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2630,-,read before
+retiregistry,2633,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2634,-,read before
+retiregistry,2637,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2638,-,read before
+retiregistry,2645,pool key width,
+retiregistry,2663,-,its length is known
+retiregistry,2666,-,it has at most 8 bytes
+retiregistry,2668,-,the first is never smaller
+retiregistry,2671,-,too small to overflow
+retiregistry,2672,-,too small to overflow
+retiregistry,2675,-,too small to overflow
+retiregistry,2680,-,its length is known
+retiregistry,2683,-,it has at most 8 bytes
+retiregistry,2685,-,the first is never smaller
+retiregistry,2688,-,too small to overflow
+retiregistry,2689,-,too small to overflow
+retiregistry,2692,-,too small to overflow
+retiregistry,2697,-,its length is known
+retiregistry,2700,-,it has at most 8 bytes
+retiregistry,2702,-,short
+retiregistry,2705,-,read before
+retiregistry,2706,-,it has at most 8 bytes
+retiregistry,2709,"value(of, at)+by",
+retiregistry,2714,-,its length is known
+retiregistry,2717,-,it has at most 8 bytes
+retiregistry,2719,-,short
+retiregistry,2722,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,2730,-,its length is known
+retiregistry,2733,-,it has at most 8 bytes
+retiregistry,2735,-,short
+retiregistry,2738,-,read before
+retiregistry,2739,-,it has at most 8 bytes
+retiregistry,2742,"value(of, at)+by",
+retiregistry,2747,-,its length is known
+retiregistry,2750,-,it has at most 8 bytes
+retiregistry,2752,-,short
+retiregistry,2755,-,the same box was written before
+retiregistry,2763,-,its length is known
+retiregistry,2766,-,it has at most 8 bytes
+retiregistry,2768,-,short
+retiregistry,2771,-,read before
+retiregistry,2772,-,it has at most 8 bytes
+retiregistry,2775,"value(of, at)+by",
+retiregistry,2780,-,its length is known
+retiregistry,2783,-,it has at most 8 bytes
+retiregistry,2785,-,short
+retiregistry,2788,-,the same box was written before
+retiregistry,2791,-,its own state
+retiregistry,2794,staked += added,
+retiregistry,2798,-,the schema has room
+retiregistry,2801,-,its length is known
+retiregistry,2804,-,it has at most 8 bytes
+retiregistry,2816,-,its length is known
+retiregistry,2819,-,it has at most 8 bytes
+retiregistry,2823,-,its length is known
+retiregistry,2826,-,it has at most 8 bytes
+retiregistry,2833,-,it is certain here
+retiregistry,2834,-,its length is known
+retiregistry,2837,-,short
+retiregistry,2840,-,its length is known
+retiregistry,2843,-,it has at most 8 bytes
+retiregistry,2845,-,short
+retiregistry,2849,-,short
+retiregistry,2853,-,short
+retiregistry,2857,-,short
+retiregistry,2861,-,short
+retiregistry,2862,-,short
+retiregistry,2863,-,short
+retiregistry,2865,txn.ApplicationArgs[5],
+retiregistry,2872,bool width,
+retiregistry,2874,-,its length is known
+retiregistry,2875,-,read before
+retiregistry,2878,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2879,-,read before
+retiregistry,2882,Btoi(txn.ApplicationArgs[i]),
+retiregistry,2883,-,read before
+retiregistry,2891,address width,
+retiregistry,2892,-,read before
+retiregistry,2899,pool key width,
+retiregistry,2930,-,a value that always fits
+retiregistry,2932,-,a value that always fits
+retiregistry,2938,InnerSubmit(),
+retiregistry,2957,should only be called if algo or reward was removed,
+retiregistry,2962,-,its length is known
+retiregistry,2965,-,it has at most 8 bytes
+retiregistry,2967,-,the first is never smaller
+retiregistry,2970,-,too small to overflow
+retiregistry,2971,-,too small to overflow
+retiregistry,2974,-,too small to overflow
+retiregistry,2979,-,its length is known
+retiregistry,2982,-,it has at most 8 bytes
+retiregistry,2984,-,the first is never smaller
+retiregistry,2987,-,too small to overflow
+retiregistry,2988,-,too small to overflow
+retiregistry,2991,-,too small to overflow
+retiregistry,2996,-,its length is known
+retiregistry,2999,-,it has at most 8 bytes
+retiregistry,3001,-,short
+retiregistry,3004,-,read before
+retiregistry,3005,-,it has at most 8 bytes
+retiregistry,3008,"value(of, at)-by",
+retiregistry,3013,-,its length is known
+retiregistry,3016,-,it has at most 8 bytes
+retiregistry,3018,-,short
+retiregistry,3021,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,3029,-,its length is known
+retiregistry,3032,-,it has at most 8 bytes
+retiregistry,3034,-,short
+retiregistry,3037,-,read before
+retiregistry,3038,-,it has at most 8 bytes
+retiregistry,3041,"value(of, at)-by",
+retiregistry,3046,-,its length is known
+retiregistry,3049,-,it has at most 8 bytes
+retiregistry,3051,-,short
+retiregistry,3054,-,the same box was written before
+retiregistry,3057,-,its own state
+retiregistry,3060,staked -= amount,
+retiregistry,3064,-,the schema has room
+retiregistry,3078,-,its length is known
+retiregistry,3081,-,it has at most 8 bytes
+retiregistry,3083,-,short
+retiregistry,3086,-,read before
+retiregistry,3087,-,it has at most 8 bytes
+retiregistry,3094,rewardRemoved can't be set if validator doesn't have reward token!,
+retiregistry,3101,-,its length is known
+retiregistry,3104,-,it has at most 8 bytes
+retiregistry,3106,-,short
+retiregistry,3109,-,read before
+retiregistry,3110,-,it has at most 8 bytes
+retiregistry,3114,reward being removed must be covered by hold back amount,
+retiregistry,3122,-,its length is known
+retiregistry,3125,-,it has at most 8 bytes
+retiregistry,3127,-,short
+retiregistry,3130,-,read before
+retiregistry,3131,-,it has at most 8 bytes
+retiregistry,3134,-,the first is never smaller
+retiregistry,3139,-,its length is known
+retiregistry,3142,-,it has at most 8 bytes
+retiregistry,3144,-,short
+retiregistry,3147,-,the same box was written before
+retiregistry,3150,-,its length is known
+retiregistry,3153,-,it has at most 8 bytes
+retiregistry,3166,-,a value that always fits
+retiregistry,3174,-,its length is known
+retiregistry,3177,-,it has at most 8 bytes
+retiregistry,3179,-,short
+retiregistry,3182,-,read before
+retiregistry,3183,-,it has at most 8 bytes
+retiregistry,3184,"InnerSet(ApplicationID, one)",
+retiregistry,3188,-,a value that always fits
+retiregistry,3193,-,a value that always fits
+retiregistry,3198,-,a value that always fits
+retiregistry,3203,InnerSubmit(),
+retiregistry,3208,-,its length is known
+retiregistry,3211,-,it has at most 8 bytes
+retiregistry,3215,-,its length is known
+retiregistry,3218,-,it has at most 8 bytes
+retiregistry,3225,-,it is certain here
+retiregistry,3226,-,its length is known
+retiregistry,3229,-,short
+retiregistry,3232,-,its length is known
+retiregistry,3235,-,it has at most 8 bytes
+retiregistry,3237,-,short
+retiregistry,3240,-,short
+retiregistry,3244,-,short
+retiregistry,3248,-,short
+retiregistry,3252,-,short
+retiregistry,3253,-,short
+retiregistry,3254,-,short
+retiregistry,3262,-,its length is known
+retiregistry,3265,-,it has at most 8 bytes
+retiregistry,3269,-,its length is known
+retiregistry,3272,-,it has at most 8 bytes
+retiregistry,3279,-,it is certain here
+retiregistry,3280,-,its length is known
+retiregistry,3283,-,short
+retiregistry,3286,-,its length is known
+retiregistry,3289,-,it has at most 8 bytes
+retiregistry,3291,-,short
+retiregistry,3294,-,short
+retiregistry,3298,-,short
+retiregistry,3301,-,short
+retiregistry,3304,-,short
+retiregistry,3305,-,short
+retiregistry,3306,-,short
+retiregistry,3316,-,its length is known
+retiregistry,3319,-,it has at most 8 bytes
+retiregistry,3321,-,the first is never smaller
+retiregistry,3324,-,too small to overflow
+retiregistry,3325,-,too small to overflow
+retiregistry,3327,-,too small to overflow
+retiregistry,3332,-,its length is known
+retiregistry,3335,-,it has at most 8 bytes
+retiregistry,3337,-,the first is never smaller
+retiregistry,3340,-,too small to overflow
+retiregistry,3341,-,too small to overflow
+retiregistry,3343,-,too small to overflow
+retiregistry,3349,-,its length is known
+retiregistry,3352,-,it has at most 8 bytes
+retiregistry,3354,-,short
+retiregistry,3357,-,read before
+retiregistry,3358,-,it has at most 8 bytes
+retiregistry,3360,"Btoi(part(of, at+inPoolStakers, 2))-1",
+retiregistry,3362,-,its length is known
+retiregistry,3368,-,its length is known
+retiregistry,3371,-,it has at most 8 bytes
+retiregistry,3373,-,short
+retiregistry,3376,-,the same box was written before
+retiregistry,3379,-,its length is known
+retiregistry,3382,-,it has at most 8 bytes
+retiregistry,3386,-,its length is known
+retiregistry,3389,-,it has at most 8 bytes
+retiregistry,3391,-,short
+retiregistry,3394,-,its length is known
+retiregistry,3397,-,it has at most 8 bytes
+retiregistry,3399,-,short
+retiregistry,3414,-,its length is known
+retiregistry,3424,-,its length is known
+retiregistry,3439,-,its length is known
+retiregistry,3442,-,it has at most 8 bytes
+retiregistry,3444,-,short
+retiregistry,3447,-,read before
+retiregistry,3448,-,it has at most 8 bytes
+retiregistry,3450,"value(of, at)-by",
+retiregistry,3455,-,its length is known
+retiregistry,3458,-,it has at most 8 bytes
+retiregistry,3460,-,short
+retiregistry,3463,-,the same box was written before
+retiregistry,3471,-,never executed
+retiregistry,3473,-,never executed
+retiregistry,3477,-,never executed
+retiregistry,3480,txn.ApplicationArgs[i],
+retiregistry,3483,Btoi(txn.ApplicationArgs[i]),
+retiregistry,3484,-,read before
+retiregistry,3492,address width,
+retiregistry,3493,-,read before
+retiregistry,3496,Btoi(txn.ApplicationArgs[i]),
+retiregistry,3500,-,short
+retiregistry,3501,-,short
+retiregistry,3526,-,short
+retiregistry,3527,BoxLen(stakers + staker),
+retiregistry,3536,-,short
+retiregistry,3537,-,read before
+retiregistry,3538,-,it is certain here
+retiregistry,3545,-,it is certain here
+retiregistry,3576,-,a value that always fits
+retiregistry,3578,-,a value that always fits
+retiregistry,3584,InnerSubmit(),
+retiregistry,3590,-,too small to overflow
+retiregistry,3592,-,too small to overflow
+retiregistry,3594,-,its length is known
+retiregistry,3595,-,it has at most 8 bytes
+retiregistry,3612,-,too small to overflow
+retiregistry,3614,-,too small to overflow
+retiregistry,3616,-,its length is known
+retiregistry,3617,-,it has at most 8 bytes
+retiregistry,3634,-,too small to overflow
+retiregistry,3636,-,too small to overflow
+retiregistry,3638,-,its length is known
+retiregistry,3639,-,it has at most 8 bytes
+retiregistry,3641,n-1,
+retiregistry,3644,-,too small to overflow
+retiregistry,3645,-,too small to overflow
+retiregistry,3648,-,too small to overflow
+retiregistry,3654,-,short
+retiregistry,3657,-,a key names a pool that exists
+retiregistry,3658,-,it has at most 8 bytes
+retiregistry,3661,"value(of, pool(word(key, 8))+inPoolStake)+amount",
+retiregistry,3673,-,too small to overflow
+retiregistry,3675,-,its length is known
+retiregistry,3681,-,its length is known
+retiregistry,3685,-,its length is known
+retiregistry,3686,-,short
+retiregistry,3693,-,too small to overflow
+retiregistry,3708,-,short
+retiregistry,3711,-,read before
+retiregistry,3712,-,it has at most 8 bytes
+retiregistry,3714,must stake at least the minimum for this pool,
+retiregistry,3723,-,short
+retiregistry,3726,-,read before
+retiregistry,3737,-,short
+retiregistry,3740,-,read before
+retiregistry,3741,-,it has at most 8 bytes
+retiregistry,3761,-,too small to overflow
+retiregistry,3764,-,too small to overflow
+retiregistry,3766,-,its length is known
+retiregistry,3767,-,it has at most 8 bytes
+retiregistry,3770,"word(all, i*poolSize+inPoolStake)+amount",
+retiregistry,3783,-,too small to overflow
+retiregistry,3785,-,short
+retiregistry,3792,-,too small to overflow
+retiregistry,3794,-,too small to overflow
+retiregistry,3796,-,its length is known
+retiregistry,3797,-,it has at most 8 bytes
+retiregistry,3799,-,short
+retiregistry,3805,-,its length is known
+retiregistry,3809,-,its length is known
+retiregistry,3810,-,short
+retiregistry,3817,-,too small to overflow
+retiregistry,3828,-,short
+retiregistry,3831,-,short
+retiregistry,3837,-,its length is known
+retiregistry,3841,-,its length is known
+retiregistry,3842,-,short
+retiregistry,3848,txn.ApplicationArgs[i],
+retiregistry,3851,Btoi(txn.ApplicationArgs[i]),
+retiregistry,3852,-,read before
+retiregistry,3855,Btoi(txn.ApplicationArgs[i]),
+retiregistry,3856,-,read before
+retiregistry,3859,Btoi(txn.ApplicationArgs[i]),
+retiregistry,3884,-,short
+retiregistry,3887,-,read before
+retiregistry,3903,node number out of allowable range,
+retiregistry,3931,-,too small to overflow
+retiregistry,3932,-,too small to overflow
+retiregistry,3934,-,too small to overflow
+retiregistry,3938,-,too small to overflow
+retiregistry,3939,-,too small to overflow
+retiregistry,3941,-,its length is known
+retiregistry,3942,-,it has at most 8 bytes
+retiregistry,3952,-,the first is never smaller
+retiregistry,3956,can't move to same node,
+retiregistry,3962,-,too small to overflow
+retiregistry,3963,-,too small to overflow
+retiregistry,3965,-,too small to overflow
+retiregistry,3969,-,too small to overflow
+retiregistry,3970,-,too small to overflow
+retiregistry,3977,-,short
+retiregistry,3980,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,3992,-,a value that always fits
+retiregistry,3996,"InnerSet(ApplicationID, id)",
+retiregistry,4001,InnerSubmit(),
+retiregistry,4015,-,too small to overflow
+retiregistry,4024,-,too small to overflow
+retiregistry,4030,Trap(),
+retiregistry,4033,txn.ApplicationArgs[i],
+retiregistry,4041,address width,
+retiregistry,4042,-,read before
+retiregistry,4045,Btoi(txn.ApplicationArgs[i]),
+retiregistry,4050,-,short
+retiregistry,4051,-,short
+retiregistry,4072,-,short
+retiregistry,4075,-,read before
+retiregistry,4076,-,it has at most 8 bytes
+retiregistry,4086,-,short
+retiregistry,4089,-,read before
+retiregistry,4090,-,it has at most 8 bytes
+retiregistry,4097,this validator doesn't have a reward token defined,
+retiregistry,4105,-,short
+retiregistry,4108,-,read before
+retiregistry,4109,-,it has at most 8 bytes
+retiregistry,4114,"AppParamRaw(id, AppAddress)",
+retiregistry,4119,"Holding(AsAddress(addressOf(one)), token, AssetBalance)",
+retiregistry,4124,"tokensOf(one, token) - reserved",
+retiregistry,4134,-,a value that always fits
+retiregistry,4138,"InnerSet(ApplicationID, one)",
+retiregistry,4142,-,a value that always fits
+retiregistry,4147,-,a value that always fits
+retiregistry,4152,-,a value that always fits
+retiregistry,4157,InnerSubmit(),
+retiregistry,4160,-,read before
+retiregistry,4165,-,read before
+retiregistry,4171,balance of remaining reward tokens should match the held back amount,
+retiregistry,4191,-,short
+retiregistry,4194,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,4196,can only be called by validator owner,
+retiregistry,4210,-,short
+retiregistry,4213,"BoxExtract(validators+Itob(of), at, size)",
+retiregistry,4229,-,short
+retiregistry,4232,-,read before
+retiregistry,4235,can only be called by owner or manager of validator,
+retiregistry,4243,-,its length is known
+retiregistry,4246,-,it has at most 8 bytes
+retiregistry,4248,-,short
+retiregistry,4249,BoxLen(validators + Itob(of)),
+retiregistry,4252,the specified validator id isn't valid,
+retiregistry,4255,-,its length is known
+retiregistry,4258,-,it has at most 8 bytes
+retiregistry,4261,pool id not in valid range,
+retiregistry,4264,-,its length is known
+retiregistry,4267,-,it has at most 8 bytes
+retiregistry,4276,-,its length is known
+retiregistry,4279,-,it has at most 8 bytes
+retiregistry,4287,-,its length is known
+retiregistry,4290,-,it has at most 8 bytes
+retiregistry,4292,-,short
+retiregistry,4295,-,read before
+retiregistry,4296,-,it has at most 8 bytes
+retiregistry,4299,pool id outside of range of pools created for this validator,
+retiregistry,4302,-,its length is known
+retiregistry,4305,-,it has at most 8 bytes
+retiregistry,4310,-,its length is known
+retiregistry,4313,-,it has at most 8 bytes
+retiregistry,4315,-,the first is never smaller
+retiregistry,4318,-,too small to overflow
+retiregistry,4319,-,too small to overflow
+retiregistry,4321,-,too small to overflow
+retiregistry,4326,-,its length is known
+retiregistry,4329,-,it has at most 8 bytes
+retiregistry,4331,-,short
+retiregistry,4334,-,read before
+retiregistry,4335,-,it has at most 8 bytes
+retiregistry,4337,The passed in app id doesn't match the passed in ids,
+retiregistry,4342,-,its length is known
+retiregistry,4345,-,it has at most 8 bytes
+retiregistry,4346,"AppParamRaw(id, AppAddress)",
+retiregistry,4350,pool caller,
+retiregistry,4353,-,its length is known
+retiregistry,4356,-,it has at most 8 bytes
+retiregistry,4359,-,its length is known
+retiregistry,4362,-,it has at most 8 bytes
+retiregistry,4376,-,read before
+retiregistry,4377,no such state,
+retiregistry,4379,pool of another validator,
+retiregistry,4382,-,its length is known
+retiregistry,4385,-,it has at most 8 bytes
+retiregistry,4388,-,its length is known
+retiregistry,4391,-,it has at most 8 bytes
+retiregistry,4400,-,read before
+retiregistry,4401,no such state,
+retiregistry,4403,pool with another number,
+retiregistry,4414,-,short
+retiregistry,4424,-,short
+retiregistry,4427,-,read before
+retiregistry,4428,-,it has at most 8 bytes
+retiregistry,4441,-,short
+retiregistry,4444,-,read before
+retiregistry,4445,-,it has at most 8 bytes
+retiregistry,4448,"OtherGlobalRaw(id, ""i.owner.a"")",
+retiregistry,4449,NFD without an owner,
+retiregistry,4459,-,short
+retiregistry,4462,-,read before
+retiregistry,4465,CellBytes(who),
+retiregistry,4478,-,short
+retiregistry,4481,-,read before
+retiregistry,4497,-,short
+retiregistry,4500,-,the same box was written before
+retiregistry,4507,-,its length is known
+retiregistry,4513,no owner,
+retiregistry,4516,-,its length is known
+retiregistry,4522,no manager,
+retiregistry,4527,-,its length is known
+retiregistry,4531,sender must be owner to add new validator,
+retiregistry,4534,-,its length is known
+retiregistry,4537,-,it has at most 8 bytes
+retiregistry,4546,-,its length is known
+retiregistry,4549,-,it has at most 8 bytes
+retiregistry,4554,gating type not valid,
+retiregistry,4557,-,its length is known
+retiregistry,4560,-,it has at most 8 bytes
+retiregistry,4569,-,its length is known
+retiregistry,4572,-,it has at most 8 bytes
+retiregistry,4577,epoch length not in allowable range,
+retiregistry,4580,-,its length is known
+retiregistry,4583,-,it has at most 8 bytes
+retiregistry,4592,-,its length is known
+retiregistry,4595,-,it has at most 8 bytes
+retiregistry,4600,commission percentage not valid,
+retiregistry,4603,-,its length is known
+retiregistry,4606,-,it has at most 8 bytes
+retiregistry,4614,-,its length is known
+retiregistry,4620,validatorCommissionAddress must be set if percent to validator is not 0,
+retiregistry,4623,-,its length is known
+retiregistry,4626,-,it has at most 8 bytes
+retiregistry,4630,staking pool must have minimum entry of 1 algo,
+retiregistry,4633,-,its length is known
+retiregistry,4636,-,it has at most 8 bytes
+retiregistry,4645,-,its length is known
+retiregistry,4648,-,it has at most 8 bytes
+retiregistry,4653,number of pools per node must be be between 1 and the maximum allowed number,
+retiregistry,4656,-,its length is known
+retiregistry,4659,-,it has at most 8 bytes
+retiregistry,4667,-,its length is known
+retiregistry,4670,-,it has at most 8 bytes
+retiregistry,4674,sunsettingOn must be later than now if set,
+retiregistry,4686,-,its length is known
+retiregistry,4689,-,it has at most 8 bytes
+retiregistry,4691,-,the first is never smaller
+retiregistry,4694,-,too small to overflow
+retiregistry,4695,-,too small to overflow
+retiregistry,4697,-,too small to overflow
+retiregistry,4702,-,its length is known
+retiregistry,4705,-,it has at most 8 bytes
+retiregistry,4707,-,short
+retiregistry,4710,-,read before
+retiregistry,4711,-,it has at most 8 bytes
+retiregistry,4720,-,the group has it
+retiregistry,4724,-,the first is never smaller
+retiregistry,4725,-,a value that always fits
+retiregistry,4729,"AppParamRaw(id, AppAddress)",
+retiregistry,4732,-,a value that always fits
+retiregistry,4737,-,two calls
+retiregistry,4748,-,a value that always fits
+retiregistry,4752,-,read before
+retiregistry,4756,-,the group has it
+retiregistry,4758,-,a value that always fits
+retiregistry,4763,InnerSubmit(),
+retiregistry,4767,len(data)-n,
+retiregistry,4768,-,the log is there
+retiregistry,4770,len(data)-n,
+retiregistry,4773,"Btoi(after(InnerField(1, LastLog), 4))",
+retiregistry,4794,-,a value that always fits
+retiregistry,4796,-,a value that always fits
+retiregistry,4802,InnerSubmit(),
+retiregistry,4807,-,read before
+retiregistry,4808,no such state,
+retiregistry,4815,-,read before
+retiregistry,4816,no such state,
+retiregistry,4823,-,its length is known
+retiregistry,4826,-,it has at most 8 bytes
+retiregistry,4828,-,the first is never smaller
+retiregistry,4831,-,too small to overflow
+retiregistry,4832,-,too small to overflow
+retiregistry,4834,-,too small to overflow
+retiregistry,4838,-,its length is known
+retiregistry,4844,-,its length is known
+retiregistry,4847,-,it has at most 8 bytes
+retiregistry,4849,-,short
+retiregistry,4852,"BoxReplace(validators+Itob(of), at, data)",
+retiregistry,4857,-,its length is known
+retiregistry,4860,-,it has at most 8 bytes
+retiregistry,4862,-,the first is never smaller
+retiregistry,4865,-,too small to overflow
+retiregistry,4866,-,too small to overflow
+retiregistry,4869,-,too small to overflow
+retiregistry,4876,-,its length is known
+retiregistry,4879,-,it has at most 8 bytes
+retiregistry,4881,-,short
+retiregistry,4884,-,the same box was written before
+retiregistry,4897,-,its length is known
+retiregistry,4900,-,it has at most 8 bytes
+retiregistry,4902,-,short
+retiregistry,4905,-,read before
+retiregistry,4906,-,it has at most 8 bytes
+retiregistry,4908,"value(of, at)+by",
+retiregistry,4913,-,its length is known
+retiregistry,4916,-,it has at most 8 bytes
+retiregistry,4918,-,short
+retiregistry,4921,-,the same box was written before
+retiregistry,4929,-,its own state
+retiregistry,4931,stakersSeen++,
+retiregistry,4935,-,the schema has room
+retiregistry,4943,-,its length is known
+retiregistry,4946,-,it has at most 8 bytes
+retiregistry,4948,-,short
+retiregistry,4951,-,read before
+retiregistry,4952,-,it has at most 8 bytes
+retiregistry,4955,-,the group has it
+retiregistry,4959,-,the first is never smaller
+retiregistry,4960,-,too small to overflow
+retiregistry,4965,-,its length is known
+retiregistry,4968,-,it has at most 8 bytes
+retiregistry,4970,-,short
+retiregistry,4973,-,the same box was written before
+retiregistry,4976,-,its own state
+retiregistry,4979,-,the group has it
+retiregistry,4983,-,the first is never smaller
+retiregistry,4984,staked += amount,
+retiregistry,4988,-,the schema has room
+retiregistry,4999,-,short
+retiregistry,5000,-,read before
+retiregistry,5003,-,it is certain here
+retiregistry,5007,-,short
+retiregistry,5008,-,read before
+retiregistry,5009,-,it is certain here
+retiregistry,5031,-,too small to overflow
+retiregistry,5033,-,its length is known
+retiregistry,5054,-,too small to overflow
+retiregistry,5056,-,too small to overflow
+retiregistry,5058,-,its length is known
+retiregistry,5059,-,it has at most 8 bytes
+retiregistry,5069,-,too small to overflow
+retiregistry,5075,-,too small to overflow
+retiregistry,5088,No empty slot available in the staker pool set,
+retiregistry,5092,-,the first is never smaller
+retiregistry,5094,-,too small to overflow
+retiregistry,5100,-,short
+retiregistry,5103,"BoxReplace(stakers+staker, free*keySize, key)",
+retiregistry,5123,-,short
+retiregistry,5124,BoxGet(stakers + staker),
+retiregistry,5125,staker without a pool,
+retiregistry,5144,-,too small to overflow
+retiregistry,5146,-,too small to overflow
+retiregistry,5148,-,its length is known
+retiregistry,5149,-,it has at most 8 bytes
+retiregistry,5161,-,too small to overflow
+retiregistry,5169,-,too small to overflow
+retiregistry,5171,-,too small to overflow
+retiregistry,5173,-,its length is known
+retiregistry,5174,-,it has at most 8 bytes
+retiregistry,5177,-,its length is known
+retiregistry,5180,-,it has at most 8 bytes
+retiregistry,5190,-,too small to overflow
+retiregistry,5192,-,its length is known
+retiregistry,5205,-,too small to overflow
+retiregistry,5235,-,short
+retiregistry,5238,"BoxReplace(stakers+staker, i*keySize, ZeroBytes(keySize))",
+retiregistry,5245,-,too small to overflow
+retiregistry,5251,-,too small to overflow
+retiregistry,5263,No matching slot found when told to remove a pool from the stakers set,
+retiregistry,5271,-,its length is known
+retiregistry,5277,-,its length is known
+retiregistry,5297,-,short
+retiregistry,5300,-,read before
+retiregistry,5311,-,short
+retiregistry,5314,-,read before
+retiregistry,5315,-,it has at most 8 bytes
+retiregistry,5331,node number not in valid range,
+retiregistry,5349,-,the first is never smaller
+retiregistry,5351,-,too small to overflow
+retiregistry,5352,-,too small to overflow
+retiregistry,5354,-,too small to overflow
+retiregistry,5358,-,too small to overflow
+retiregistry,5359,-,too small to overflow
+retiregistry,5361,-,its length is known
+retiregistry,5362,-,it has at most 8 bytes
+retiregistry,5373,-,the first is never smaller
+retiregistry,5375,-,too small to overflow
+retiregistry,5376,-,too small to overflow
+retiregistry,5378,-,too small to overflow
+retiregistry,5382,-,too small to overflow
+retiregistry,5383,-,too small to overflow
+retiregistry,5391,-,short
+retiregistry,5394,-,the same box was written before
+retiregistry,5399,-,too small to overflow
+retiregistry,5405,Trap(),
+retiregistry,5420,-,short
+retiregistry,5423,-,read before
+retiregistry,5424,-,it has at most 8 bytes
+retiregistry,5446,-,short
+retiregistry,5449,-,read before
+retiregistry,5483,no asset,
+retiregistry,5491,-,short
+retiregistry,5494,-,read before
+retiregistry,5495,-,it has at most 8 bytes
+retiregistry,5512,"Holding(txn.Sender, wanted, AssetBalance)",
+retiregistry,5518,must have required minimum balance of validator defined token to add stake,
+retiregistry,5528,-,read before
+retiregistry,5533,-,its length is known
+retiregistry,5537,specified asset must be created by creator that the validator defined as a requirement to stake,
+retiregistry,5551,-,its length is known
+retiregistry,5557,-,its length is known
+retiregistry,5560,-,it has at most 8 bytes
+retiregistry,5583,-,too small to overflow
+retiregistry,5598,-,its length is known
+retiregistry,5599,-,it has at most 8 bytes
+retiregistry,5607,specified asset must be identical to the asset id defined as a requirement to stake,
+retiregistry,5618,-,read before
+retiregistry,5623,-,its length is known
+retiregistry,5626,-,it has at most 8 bytes
+retiregistry,5630,specified asset must be created by creator that is one of the linked addresses in an nfd,
+retiregistry,5648,provided NFD must be valid,
+retiregistry,5653,-,read before
+retiregistry,5654,NFD without an owner,
+retiregistry,5657,CellBytes(who),
+retiregistry,5670,provided nfd for entry isn't owned or linked to the staker,
+retiregistry,5688,-,read before
+retiregistry,5689,NFD without a parent,
+retiregistry,5690,Btoi(CellBytes(parent))|CellBytes(parent),
+retiregistry,5693,-,its length is known
+retiregistry,5696,-,it has at most 8 bytes
+retiregistry,5698,specified nfd must be a segment of the nfd the validator specified as a requirement,
+retiregistry,5714,"OtherGlobalRaw(id, ""i.name"")",
+retiregistry,5715,NFD without a name,
+retiregistry,5729,-,a value that always fits
+retiregistry,5733,"InnerSet(ApplicationID, nfdRegistry)",
+retiregistry,5738,CellBytes(name),
+retiregistry,5740,-,its length is known
+retiregistry,5744,-,short
+retiregistry,5745,-,a value that always fits
+retiregistry,5750,-,a value that always fits
+retiregistry,5755,InnerSubmit(),
+retiregistry,5759,len(data)-n,
+retiregistry,5760,-,the log is there
+retiregistry,5762,len(data)-n,
+retiregistry,5766,"GetBit(after(InnerField(0, LastLog), 4), 0)",
+retiregistry,5783,"InnerSet(ApplicationID, id)",
+retiregistry,5800,-,a value that always fits
+retiregistry,5817,-,a value that always fits
+retiregistry,5822,InnerSubmit(),
+retiregistry,5845,"Extract(list, at, 32)",
+retiregistry,5874,-,too small to overflow
+retiregistry,5903,-,divided by a constant
+retiregistry,5908,-,it is certain here
+retiregistry,5930,-,divided by a constant
+retiregistry,5935,-,it is certain here
+retiregistry,5964,-,too small to overflow
+retiregistry,5965,-,too small to overflow
+retiregistry,5974,-,too small to overflow
+retiregistry,5975,-,too small to overflow
+retiregistry,5984,-,too small to overflow
+retiregistry,5985,-,too small to overflow
+retiregistry,5994,-,too small to overflow
+retiregistry,5995,-,too small to overflow
+retiregistry,6004,-,too small to overflow
+retiregistry,6005,-,too small to overflow
+retiregistry,6014,-,too small to overflow
+retiregistry,6015,-,too small to overflow
+retiregistry,6024,-,too small to overflow
+retiregistry,6025,-,too small to overflow
+retiregistry,6044,-,too small to overflow
+retiregistry,6045,-,too small to overflow
+retiregistry,6053,txn.ApplicationArgs[0],
+retiregistry,6060,create.selector,
+retiregistry,6259,txn.ApplicationArgs[0],
+retiregistry,6330,Trap(),
+reti,523,ApplicationID: registry,
+reti,533,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,537,"InnerField(0, LastLog)[4:]",
+reti,540,"InnerField(0, LastLog)[4:]",
+reti,547,"ExtractUint64(answer, at)",
+reti,640,Asset: id,
+reti,652,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+reti,664,Decode[address](txn.ApplicationArgs[1]),
+reti,845,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,1038,Decode[address](txn.ApplicationArgs[1]),
+reti,1102,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,1212,ApplicationID: registry,
+reti,1222,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,1226,"InnerField(0, LastLog)[4:]",
+reti,1229,"InnerField(0, LastLog)[4:]",
+reti,1241,"ExtractUint64(answer, at)",
+reti,1245,Asset: id,
+reti,1262,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+reti,1483,ApplicationID: registry,
+reti,1527,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{Selector(""stakeRemoved((uint64,uint64,uint64),address,uint64,uint64,bool)void""), key(), AddressBytes(staker), Itob(amount), Itob(tokens), Encode(leaves)}, Fee: 0})",
+reti,1592,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,1648,ApplicationID: registry,
+reti,1658,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,1662,"InnerField(0, LastLog)[4:]",
+reti,1665,"InnerField(0, LastLog)[4:]",
+reti,1677,"ExtractUint64(answer, at)",
+reti,1681,Asset: id,
+reti,1698,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+reti,1754,ApplicationID: registry,
+reti,1796,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{Selector(""stakeRemoved((uint64,uint64,uint64),address,uint64,uint64,bool)void""), key(), AddressBytes(staker), Itob(amount), Itob(tokens), Encode(leaves)}, Fee: 0})",
+reti,1819,Decode[address](txn.ApplicationArgs[1]),
+reti,1868,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,1928,Decode[address](txn.ApplicationArgs[1]),
+reti,1964,Asset: id,
+reti,1977,"itxn.Submit(itxn.AssetTransfer{Asset: id, Receiver: to, Amount: amount, Fee: fee})",
+reti,1982,txn.ApplicationArgs[i][2:],
+reti,2032,ApplicationID: registry,
+reti,2042,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,2046,"InnerField(0, LastLog)[4:]",
+reti,2049,"InnerField(0, LastLog)[4:]",
+reti,2056,"ExtractUint32(answer, at)",
+reti,2175,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{Selector(""getPoolAppId(uint64,uint64)uint64""), Itob(of), Itob(n)}, Fee: 0})",
+reti,2179,"InnerField(0, LastLog)[4:]",
+reti,2182,"InnerField(0, LastLog)[4:]",
+reti,2185,"Btoi(InnerField(0, LastLog)[4:])",
+reti,2223,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,2227,"InnerField(0, LastLog)[4:]",
+reti,2230,"InnerField(0, LastLog)[4:]",
+reti,2248,ApplicationID: one,
+reti,2268,"itxn.Submit(itxn.ApplicationCall{ApplicationID: one, ApplicationArgs: []bytes{Selector(""proxiedSetTokenPayoutRatio((uint64,uint64,uint64))(uint64[24],uint64)""), key()}, Fee: 0})",
+reti,2272,"InnerField(0, LastLog)[4:]",
+reti,2275,"InnerField(0, LastLog)[4:]",
+reti,2304,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,2308,"InnerField(0, LastLog)[4:]",
+reti,2311,"InnerField(0, LastLog)[4:]",
+reti,2318,"ExtractUint64(answer, at)",
+reti,2423,"ExtractUint64(ratio, (pool-1)*8)",
+reti,2444,"MulDiv(payout, ExtractUint64(ratio, (pool-1)*8), 1_000_000)",
+reti,2497,"ExtractUint32(answer, at)",
+reti,2625,"ExtractUint32(answer, at)",
+reti,2922,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,3242,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+reti,3550,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{Selector(""stakeUpdatedViaRewards((uint64,uint64,uint64),uint64,uint64,uint64,uint64)void""), key(), Itob(added), Itob(reserved), Itob(commission), Itob(excess)}, Fee: 0})",
+reti,3567,txn.ApplicationArgs[i][2:],
+reti,3573,txn.ApplicationArgs[i][2:],
+reti,3579,txn.ApplicationArgs[i][2:],
+reti,3633,VotePK: vote,
+reti,3637,SelectionPK: selection,
+reti,3641,StateProofPK: proof,
+reti,3659,"itxn.Submit(itxn.KeyRegistration{VotePK: vote, SelectionPK: selection, StateProofPK: proof, VoteFirst: first, VoteLast: last, VoteKeyDilution: dilution, Fee: fee})",
+reti,3692,itxn.Submit(itxn.KeyRegistration{Fee: 0}),
+reti,3697,txn.ApplicationArgs[i][2:],
+reti,3722,ApplicationID: nfdRegistry,
+reti,3758,id,
+reti,3763,"itxn.Submit(itxn.ApplicationCall{ApplicationID: nfdRegistry, ApplicationArgs: []bytes{""verify_nfd_addr"", name, Itob(id), AddressBytes(app.Address)}, Applications: []uint64{id}, Fee: 0})",
+reti,3822,ApplicationID: registry,
+reti,3845,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{Selector(""getPoolAppId(uint64,uint64)uint64""), Itob(of), Itob(n)}, Fee: 0})",
+reti,3849,"InnerField(0, LastLog)[4:]",
+reti,3852,"InnerField(0, LastLog)[4:]",
+reti,3855,"Btoi(InnerField(0, LastLog)[4:])",
+reti,3901,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,3905,"InnerField(0, LastLog)[4:]",
+reti,3908,"InnerField(0, LastLog)[4:]",
+reti,3932,ApplicationID: registry,
+reti,3942,"itxn.Submit(itxn.ApplicationCall{ApplicationID: registry, ApplicationArgs: []bytes{method, Itob(validator)}, Fee: 0})",
+reti,3946,"InnerField(0, LastLog)[4:]",
+reti,3949,"InnerField(0, LastLog)[4:]",
+reti,4101,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+retiregistry,265,txn.ApplicationArgs[i][2:],
+retiregistry,898,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,933,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,1132,txn.ApplicationArgs[i][2:],
+retiregistry,1346,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,1439,txn.ApplicationArgs[i][2:],
+retiregistry,1501,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,1555,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,1564,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,1899,"itxn.Submit(itxn.ApplicationCall{ExtraProgramPages: 3, GlobalNumUint: 11, GlobalNumByteSlice: 3, Fee: 0, ApprovalProgramPages: []bytes{first, BoxExtract(poolProgram, 4096, size-4096)}, ClearStateProgram: clearProgram, ApplicationArgs: []bytes{Selector(""createApplication(uint64,uint64,uint64,uint64)void""), Itob(app.ID), Itob(of), Itob(n), part(of, minimumEntry, 8)}})",
+retiregistry,2891,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,2938,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+retiregistry,3184,ApplicationID: one,
+retiregistry,3203,"itxn.Submit(itxn.ApplicationCall{ApplicationID: one, Fee: 0, ApplicationArgs: []bytes{Selector(""payTokenReward(address,uint64,uint64)void""), to, Itob(token), Itob(amount)}})",
+retiregistry,3492,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,3584,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+retiregistry,3996,ApplicationID: id,
+retiregistry,4001,"itxn.Submit(itxn.ApplicationCall{ApplicationID: id, ApplicationArgs: []bytes{Selector(""goOffline()void"")}, Fee: 0})",
+retiregistry,4041,Decode[address](txn.ApplicationArgs[i]),
+retiregistry,4138,ApplicationID: one,
+retiregistry,4157,"itxn.Submit(itxn.ApplicationCall{ApplicationID: one, Fee: 0, ApplicationArgs: []bytes{Selector(""payTokenReward(address,uint64,uint64)void""), to, Itob(token), Itob(amount)}})",
+retiregistry,4763,"itxn.Submit( itxn.Payment{Amount: amount, Receiver: AsAddress(addressOf(id)), Fee: 0}, itxn.ApplicationCall{ApplicationID: id, ApplicationArgs: []bytes{Selector(""addStake(pay,address)uint64""), staker}, Fee: 0}, )",
+retiregistry,4767,"InnerField(1, LastLog)[4:]",
+retiregistry,4770,"InnerField(1, LastLog)[4:]",
+retiregistry,4773,"Btoi(InnerField(1, LastLog)[4:])",
+retiregistry,4802,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApprovalProgram: ""\x0a\x81\x01"", ClearStateProgram: ""\x0a\x81\x01"", OnCompletion: tx.ActionDeleteApplication})",
+retiregistry,5733,ApplicationID: nfdRegistry,
+retiregistry,5755,"itxn.Submit(itxn.ApplicationCall{ApplicationID: nfdRegistry, Fee: 0, ApplicationArgs: []bytes{Selector(""isValidNfdAppId(string,uint64)bool""), short(len(text)) + text, Itob(id)}})",
+retiregistry,5759,"InnerField(0, LastLog)[4:]",
+retiregistry,5762,"InnerField(0, LastLog)[4:]",
+retiregistry,5766,"GetBit(InnerField(0, LastLog)[4:], 0)",
+retiregistry,5783,ApplicationID: id,
+retiregistry,5822,"itxn.Submit(itxn.ApplicationCall{ApplicationID: id, ApplicationArgs: []bytes{""read_property"", ""v.caAlgo.0.as""}, Fee: 0})",
+retiregistry,3770,"word(all, at+inPoolStake)+amount",
+retiregistry,5103,"BoxReplace(stakers+staker, free, key)",

@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1Biatec,missing from,a payment in an asset that the user or the pool does not hold
+TestM1Biatec,underflow on subtracting,a payment of more than the user has
+TestM1Pool0604,missing from,a payment in an asset that the user or the pool does not hold
+TestM1Pool0604,underflow on subtracting,a payment of more than the user has
+TestM1PoolProvider,read budget exceeded,a call with too few references for the boxes

@@ -1,0 +1,401 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+// Quotes the SP1 contracts and ProofApplication, see the README.
+// License: MIT, see LICENSE.
+
+package logic
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+	"golang.org/x/crypto/sha3"
+)
+
+type sp1Row struct {
+	Kind, Tx, Failure           string
+	Values, Seal, Result, State []byte
+	Hops                        int
+	Frozen                      bool
+}
+type sp1Campaign struct {
+	Creator, Verifier, Gateway, Consumer string
+	Key, Hash, Added, Frozen             []byte
+	Rows                                 []sp1Row
+}
+
+func sp1Run(w *world, a tx.Transaction, program *compiled, want string, depth int) simulation.TxnGroupResult {
+	w.t.Helper()
+	signed := w.sign([]tx.Transaction{a})
+	sim, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{signed}, TraceConfig: simulation.ExecTraceConfig{Enable: true, State: true}})
+	check(w.t, err)
+	r := sim.TxnGroups[0]
+	if want == "" {
+		if sim.Block == nil || r.FailureMessage != "" {
+			w.t.Fatalf("unexpected failure at %v: %s", r.FailedAt, r.FailureMessage)
+		}
+		check(w.t, w.l.AddValidatedBlock(*sim.Block, agreement.Certificate{}))
+	} else {
+		if sim.Block != nil || len(r.FailedAt) != depth+1 {
+			w.t.Fatalf("expected rejection %s at depth %d, got %v %s", want, depth, r.FailedAt, r.FailureMessage)
+		}
+		trace := r.Txns[0].Trace
+		for _, at := range r.FailedAt[1:] {
+			trace = &trace.InnerTraces[at]
+		}
+		ops := trace.ApprovalProgramTrace
+		if len(ops) == 0 || trace.ApprovalProgramHash != crypto.Hash(program.pair.approval) {
+			w.t.Fatalf("wrong failing program: %s", r.FailureMessage)
+		}
+		got := program.site(w.t, fmt.Sprint(ops[len(ops)-1].PC))
+		// Malformed uncompressed points trap inside the AVM pairing opcode.
+		// Solidity turns the failed precompile call into ProofInvalid().
+		if want == "ProofInvalid" && got == "CurvePairingCheck(BN254g2, b+delta+beta+gamma, g1)" && strings.Contains(r.FailureMessage, "point not on curve") {
+			return r
+		}
+		if got != want {
+			w.t.Fatalf("expected %s, got %s: %s", want, got, r.FailureMessage)
+		}
+	}
+	return r
+}
+
+// A rejected group must fail for the intended resource, before the
+// unmodified retry is accepted on the same ledger.
+func sp1Resources(w *world, a tx.Transaction) {
+	w.t.Helper()
+	reject := func(b tx.Transaction, why string) {
+		w.t.Helper()
+		sim, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign([]tx.Transaction{b})}})
+		check(w.t, err)
+		msg := sim.TxnGroups[0].FailureMessage
+		if sim.Block != nil || !strings.Contains(strings.ToLower(msg), why) {
+			w.t.Fatalf("want %s failure, got %s", why, msg)
+		}
+	}
+	low := a
+	low.Fee.Raw--
+	reject(low, "fee")
+	missing := a
+	missing.Boxes = nil
+	reject(missing, "box")
+}
+
+// Confirm that rollback is observable even when a call fails before the
+// verifier. Both state writes must precede the consumer's first inner call.
+func sp1Writes(t *testing.T, trace *simulation.TransactionTrace, previous int, values []byte) {
+	t.Helper()
+	digest := sha256.Sum256(values)
+	writes := map[string]string{}
+	for _, op := range trace.ApprovalProgramTrace {
+		if len(op.SpawnedInners) > 0 {
+			break
+		}
+		for _, change := range op.StateChanges {
+			writes[change.Key] = change.NewValue.Bytes
+		}
+	}
+	if writes["accepted"] != string(append(make([]byte, 24), word(uint64(previous+1))...)) || writes["digest"] != string(digest[:]) {
+		t.Fatalf("missing speculative writes: %x", writes)
+	}
+}
+
+func TestSP1(t *testing.T) {
+	raw, err := os.ReadFile(filepath.Join(os.Getenv("SP1"), "campaign.json"))
+	check(t, err)
+	var f sp1Campaign
+	check(t, json.Unmarshal(raw, &f))
+	if len(f.Rows) != 31 || len(f.Hash) != 32 {
+		t.Fatal("incomplete campaign")
+	}
+	v, g, c := built(t, "verifier"), built(t, "gateway"), built(t, "consumer")
+	w := open(t, "TealGo", v.pair)
+	defer w.l.Close()
+	ownership := func(r simulation.TxnGroupResult, previous, next basics.Address) {
+		t.Helper()
+		h := sha3.NewLegacyKeccak256()
+		h.Write([]byte("OwnershipTransferred(address,address)"))
+		want := append(append(h.Sum(nil), previous[:]...), next[:]...)
+		if !slices.Equal(logs(r), []string{string(want)}) {
+			t.Fatal("wrong ownership event")
+		}
+	}
+	deploy := func(p *compiled, ints, blobs uint64, sel string, args ...[]byte) basics.AppIndex {
+		w.code = p.pair
+		a := w.create(ints, blobs, 0, 0, sel, args...)
+		if p == v {
+			a.ExtraProgramPages = 1
+		}
+		r := sp1Run(w, a, nil, "", 0)
+		if p == g {
+			ownership(r, basics.Address{}, w.addrs[0])
+		}
+		w.id = r.Txns[0].Txn.ApplyData.ApplicationID
+		if w.id == 0 {
+			t.Fatal("no created ID")
+		}
+		sp1Run(w, w.pay(0, 1_000_000), nil, "", 0)
+		return w.id
+	}
+	verifier := deploy(v, 0, 0, "")
+	w.code = g.pair
+	sp1Run(w, w.create(0, 1, 0, 0, method("create(address)void"), make([]byte, 32)), g, "OwnableInvalidOwner", 0)
+	gateway := deploy(g, 0, 1, method("create(address)void"), w.addrs[0][:])
+	selector := f.Hash[:4]
+	// The fixture uses exactly one verifier. Check the original EVM address
+	// before folding it into the native application ID for event comparison.
+	event := func(r simulation.TxnGroupResult, want []byte) {
+		t.Helper()
+		if len(want) != 96 || !bytes.Equal(want[64:], append(make([]byte, 12), unhex(f.Verifier[2:])...)) {
+			t.Fatal("bad EVM route event")
+		}
+		folded := append(bytes.Clone(want[:64]), make([]byte, 24)...)
+		folded = append(folded, word(uint64(verifier))...)
+		if !slices.Equal(logs(r), []string{string(folded)}) {
+			t.Fatalf("route event %x want %x", logs(r), folded)
+		}
+	}
+	add := w.app(0, method("addRoute(uint64)void"), word(uint64(verifier)))
+	add.Fee.Raw = 2000
+	add.ForeignApps = []basics.AppIndex{verifier}
+	add.Boxes = []tx.BoxRef{{Name: selector}}
+	r := sp1Run(w, add, nil, "", 0)
+	event(r, f.Added)
+	reg := r.Txns[0].Txn.EvalDelta.InnerTxns
+	if len(reg) != 1 || reg[0].Txn.ApplicationID != verifier || reg[0].Txn.Sender != gateway.Address() || !slices.Equal(reg[0].EvalDelta.Logs, []string{"\x15\x1f\x7c\x75" + string(f.Hash)}) {
+		t.Fatal("registration did not query verifier hash")
+	}
+	sp1Run(w, add, g, "RouteAlreadyExists", 0)
+	freeze := w.app(0, method("freezeRoute(byte[4])void"), selector)
+	freeze.Boxes = add.Boxes
+	denied := freeze
+	denied.Sender = w.addrs[1]
+	sp1Run(w, denied, g, "OwnableUnauthorizedAccount", 0)
+	consumer := deploy(c, 1, 3, method("create(uint64,byte[32])void"), word(uint64(gateway)), f.Key)
+	t.Logf("consumer %s -> %d, gateway %s -> %d, verifier %s -> %d", f.Consumer, consumer, f.Gateway, gateway, f.Verifier, verifier)
+	state := w.app(0, method("state()(uint256,byte[32])"))
+	route := w.app(0, method("routeStatus(byte[4])(uint64,bool)"), selector)
+	route.ForeignApps = []basics.AppIndex{gateway}
+	route.Boxes = []tx.BoxRef{{Index: 1, Name: selector}}
+	route.Fee.Raw = 2000
+	compare := func(label string, r simulation.TxnGroupResult, want []byte) {
+		t.Helper()
+		if !slices.Equal(logs(r), []string{"\x15\x1f\x7c\x75" + string(want)}) {
+			t.Fatalf("%s got %x want %x", label, logs(r), want)
+		}
+	}
+	peak, topups, accepted, rejected := 0, 0, 0, 0
+	for i, row := range f.Rows {
+		label := fmt.Sprintf("%d %s %s", i, row.Kind, row.Tx)
+		if row.Frozen {
+			event(sp1Run(w, freeze, nil, "", 0), f.Frozen)
+			sp1Run(w, freeze, g, "RouteIsFrozen", 0)
+		}
+		a := w.app(0, method("submitProof(byte[],byte[])byte[32]"), text(string(row.Values)), text(string(row.Seal)))
+		a.ForeignApps = []basics.AppIndex{gateway, verifier}
+		a.Boxes = []tx.BoxRef{{Index: 1, Name: row.Seal[:4]}}
+		a.Fee.Raw = 42000
+		if i == 27 {
+			sp1Resources(w, a)
+		}
+		failing := v
+		if row.Hops == 1 {
+			failing = g
+		}
+		depth := row.Hops
+		if row.Failure == "ProofInvalid" {
+			depth++
+		}
+		r := sp1Run(w, a, failing, row.Failure, depth)
+		trace := r.Txns[0].Trace
+		sp1Writes(t, trace, accepted, row.Values)
+		for _, p := range []*compiled{g, v}[:row.Hops] {
+			if len(trace.InnerTraces) != 1 || trace.InnerTraces[0].ApprovalProgramHash != crypto.Hash(p.pair.approval) {
+				t.Fatalf("%s wrong hop", label)
+			}
+			trace = &trace.InnerTraces[0]
+		}
+		if row.Failure == "" || row.Failure == "ProofInvalid" {
+			if len(trace.InnerTraces) != 1 || trace.InnerTraces[0].ApprovalProgramHash != crypto.Hash(v.pair.approval) {
+				t.Fatalf("%s missing copy of verifier", label)
+			}
+			trace = &trace.InnerTraces[0]
+		}
+		if i < 28 {
+			peak = max(peak, r.AppBudgetConsumed)
+			m16Metric("sp1", i, r.AppBudgetConsumed, row.Failure == "", row.Failure == "", a)
+			topups = max(topups, len(trace.InnerTraces))
+		}
+		if row.Failure == "" {
+			accepted++
+			compare(label, r, row.Result)
+			parent := r.Txns[0].Txn
+			for _, id := range []basics.AppIndex{gateway, verifier} {
+				children := parent.EvalDelta.InnerTxns
+				if len(children) != 1 || children[0].Txn.ApplicationID != id || children[0].Txn.Sender != parent.Txn.ApplicationID.Address() || children[0].Txn.Fee.Raw != 0 || len(children[0].EvalDelta.Logs) != 0 {
+					t.Fatalf("%s bad nested call", label)
+				}
+				parent = children[0]
+			}
+			copies := parent.EvalDelta.InnerTxns
+			if len(copies) != 1 {
+				t.Fatal("expected verifier self-call")
+			}
+			parent = copies[0]
+			x := parent.Txn
+			if x.Sender != verifier.Address() || x.OnCompletion != tx.DeleteApplicationOC || x.ApplicationID != 0 || x.Fee.Raw != 0 || parent.ApplicationID == 0 || !bytes.Equal(x.ApprovalProgram, v.pair.approval) || !bytes.Equal(x.ClearStateProgram, v.pair.clear) {
+				t.Fatal("invalid copy of verifier")
+			}
+			digest := sha256.Sum256(row.Values)
+			digest[0] &= 31
+			inputs := bytes.Join([][]byte{f.Key, digest[:], row.Seal[4:100]}, nil)
+			args := [][]byte{unhex(method("verifyRaw(uint256[8],uint256[5])void")), row.Seal[100:356], inputs}
+			if !slices.EqualFunc(x.ApplicationArgs, args, bytes.Equal) {
+				t.Fatalf("%s wrong verifier self-call arguments", label)
+			}
+			if _, present := w.account(verifier.Address()).AppParams[parent.ApplicationID]; present {
+				t.Fatal("temporary verifier survived")
+			}
+			if len(parent.EvalDelta.InnerTxns) != 38 {
+				t.Fatalf("got %d paid budget calls", len(parent.EvalDelta.InnerTxns))
+			}
+			for _, inner := range parent.EvalDelta.InnerTxns {
+				x := inner.Txn
+				if x.Sender != parent.ApplicationID.Address() || x.OnCompletion != tx.DeleteApplicationOC || x.ApplicationID != 0 || x.Fee.Raw != 0 || inner.ApplicationID == 0 {
+					t.Fatal("unexpected budget call")
+				}
+				if _, present := w.account(parent.ApplicationID.Address()).AppParams[inner.ApplicationID]; present {
+					t.Fatal("budget application survived")
+				}
+			}
+		} else if i < 28 {
+			rejected++
+		}
+		compare(label, sp1Run(w, state, nil, "", 0), row.State)
+		flag := byte(0)
+		if row.Frozen {
+			flag = 128
+		}
+		wantRoute := append(word(uint64(verifier)), flag)
+		compare(label, sp1Run(w, route, nil, "", 0), wantRoute)
+		if !bytes.Equal(w.boxOf(gateway, string(selector)), wantRoute) {
+			t.Fatalf("%s route box mismatch", label)
+		}
+		if row.Failure != "" {
+			t.Logf("%s rejected at hop %d, %s, cost %d", label, depth, row.Failure, r.AppBudgetConsumed)
+		}
+	}
+	compare("gateway", sp1Run(w, w.app(0, method("gateway()uint64")), nil, "", 0), word(uint64(gateway)))
+	compare("programVKey", sp1Run(w, w.app(0, method("programVKey()byte[32]")), nil, "", 0), f.Key)
+	unknown := w.app(0, method("routeStatus(byte[4])(uint64,bool)"), make([]byte, 4))
+	unknown.Fee.Raw = 2000
+	unknown.ForeignApps = route.ForeignApps
+	unknown.Boxes = []tx.BoxRef{{Index: 1, Name: make([]byte, 4)}}
+	compare("unregistered route", sp1Run(w, unknown, nil, "", 0), make([]byte, 9))
+	// Exercise direct verifier and owner-only operations separately.
+	w.id = verifier
+	sp1Inherited(w, v)
+	sample := f.Rows[0]
+	verify := w.app(0, method("verifyProof(byte[32],byte[],byte[])void"), bytes.Repeat([]byte{255}, 32), text(string(sample.Values)), text(string(sample.Seal)))
+	verify.Fee.Raw = 2000
+	sp1Run(w, verify, v, "PublicInputNotInField", 1)
+	verify.ApplicationArgs[1] = f.Key
+	verify.ApplicationArgs[3] = text(string(f.Rows[25].Seal))
+	sp1Run(w, verify, v, "WrongVerifierSelector", 0)
+	verify.ApplicationArgs[3] = text("abc")
+	sp1Run(w, verify, v, "short selector", 0)
+	verify.ApplicationID = gateway
+	sp1Run(w, verify, g, "short selector", 0)
+	compare("VK root", sp1Run(w, w.app(0, method("VK_ROOT()byte[32]")), nil, "", 0), sample.Seal[36:68])
+	compare("version", sp1Run(w, w.app(0, method("VERSION()string")), nil, "", 0), text("v6.1.0"))
+	digest := sha256.Sum256(sample.Values)
+	digest[0] &= 31
+	compare("public digest", sp1Run(w, w.app(0, method("hashPublicValues(byte[])byte[32]"), text(string(sample.Values))), nil, "", 0), digest[:])
+	w.id = gateway
+	missing := w.app(0, method("freezeRoute(byte[4])void"), make([]byte, 4))
+	missing.Boxes = []tx.BoxRef{{Name: make([]byte, 4)}}
+	sp1Run(w, missing, g, "RouteNotFound", 0)
+	sp1Run(w, w.app(0, method("addRoute(uint64)void"), word(0)), g, "zero verifier", 0)
+	transfer := method("transferOwnership(address)void")
+	sp1Run(w, w.app(0, transfer, make([]byte, 32)), g, "OwnableInvalidOwner", 0)
+	ownership(sp1Run(w, w.app(0, transfer, w.addrs[1][:]), nil, "", 0), w.addrs[0], w.addrs[1])
+	owner := w.app(0, method("owner()address"))
+	compare("new owner", sp1Run(w, owner, nil, "", 0), w.addrs[1][:])
+	sp1Run(w, add, g, "OwnableUnauthorizedAccount", 0)
+	ownership(sp1Run(w, w.app(1, method("renounceOwnership()void")), nil, "", 0), w.addrs[1], basics.Address{})
+	compare("renounced", sp1Run(w, owner, nil, "", 0), make([]byte, 32))
+	if accepted != 25 || rejected != 3 || topups != 38 {
+		t.Fatal("incomplete fixture")
+	}
+	t.Logf("28 calls, %d three-hop successes, %d rejections, peak %d units, %d budget calls", accepted, rejected, peak, topups)
+}
+
+// Compare every inherited call independently to the solc/geth run. The signed
+// ledger receives only the direct ABI arguments, never the expected result.
+func sp1Inherited(w *world, v *compiled) {
+	t := w.t
+	raw, err := os.ReadFile(filepath.Join(os.Getenv("SP1"), "inherited.json"))
+	check(t, err)
+	var cases []struct {
+		Signature, Failure string
+		Args               [][]byte
+		Result             []byte
+	}
+	check(t, json.Unmarshal(raw, &cases))
+	if len(cases) != 102 {
+		t.Fatal("incomplete inherited verifier campaign")
+	}
+	accepted := map[string]int{}
+	peak := map[string]int{}
+	txns := map[string]int{}
+	for i, c := range cases {
+		var sig string
+		var fee uint64
+		switch c.Signature {
+		case "compressProof(uint256[8])":
+			fee = 32000
+			sig = "compressProof(uint256[8])uint256[4]"
+		case "verifyProof(uint256[8],uint256[5])":
+			fee = 41000
+			sig = "verifyRaw(uint256[8],uint256[5])void"
+		case "verifyCompressedProof(uint256[4],uint256[5])":
+			fee = 66000
+			sig = "verifyCompressedProof(uint256[4],uint256[5])void"
+		default:
+			t.Fatal("unknown method", c.Signature)
+		}
+		a := w.app(0, method(sig), c.Args...)
+		a.Fee.Raw = fee
+		r := sp1Run(w, a, v, c.Failure, 0)
+		if c.Failure != "" {
+			continue
+		}
+		peak[sig] = max(peak[sig], r.AppBudgetConsumed)
+		txns[sig] = max(txns[sig], 1+len(r.Txns[0].Txn.EvalDelta.InnerTxns))
+		accepted[sig]++
+		var want []string
+		if len(c.Result) != 0 {
+			want = []string{"\x15\x1f\x7c\x75" + string(c.Result)}
+		}
+		if !slices.Equal(logs(r), want) {
+			t.Fatalf("inherited call %d %s: got %x want %x", i, sig, logs(r), want)
+		}
+	}
+	if accepted["verifyRaw(uint256[8],uint256[5])void"] != 24 || accepted["compressProof(uint256[8])uint256[4]"] != 28 || accepted["verifyCompressedProof(uint256[4],uint256[5])void"] != 24 {
+		t.Fatalf("wrong inherited success counts: %v", accepted)
+	}
+	t.Logf("%d inherited calls, peaks %v, txn counts %v", len(cases), peak, txns)
+}

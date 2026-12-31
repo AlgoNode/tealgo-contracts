@@ -1,0 +1,54 @@
+# SPDX-License-Identifier: MIT
+# Quotes OrangeCoin and OrangeMiner, Copyright (c) 2023 Grzegorz Raczek.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+orangecoin,225,action,
+orangecoin,237,token = 0,
+orangecoin,241,block = 0,
+orangecoin,245,totalEffort = 0,
+orangecoin,249,totalTransactions = 0,
+orangecoin,253,halving = 0,
+orangecoin,263,halvingSupply = supply / 2,
+orangecoin,267,minedSupply = 0,
+orangecoin,275,minerReward = firstReward,
+orangecoin,279,lastMiner = Zero(),
+orangecoin,282,lastMinerEffort = 0,
+orangecoin,287,currentMiner = Zero(),
+orangecoin,291,currentMinerEffort = 0,
+orangecoin,300,startTimestamp = start,
+orangecoin,310,-,constants are accepted from here to the fee
+orangecoin,626,"itxn.Submit(itxn.AssetConfig{ Total: supply, Decimals: 8, UnitName: ""ORA"", Name: ""Orange"", URL: url, MetadataHash: hash, Manager: app.Address, Reserve: app.Address, Note: note, Fee: 0, })",
+orangecoin,629,-,it is stored already
+orangecoin,654,efforts = 0,
+orangecoin,683,"Holding(last, coin, AssetBalance)",
+orangecoin,717,-,the holding has been read
+orangecoin,721,-,the holding has been read
+orangecoin,730,"itxn.Submit(itxn.AssetTransfer{Asset: coin, Receiver: last, Amount: reward, Fee: 0})",
+orangecoin,737,-,one log for each call
+orangecoin,745,minedSupply + reward,
+orangecoin,752,-,the reward is the smaller one
+orangecoin,767,-,an assertion has compared it with 16
+orangecoin,782,supply - mined,
+orangecoin,792,supply - mined,
+orangecoin,811,-,the holding has been read
+orangecoin,818,-,the account has joined
+orangecoin,836,-,the effort is larger
+orangecoin,841,-,the account has joined
+orangecoin,865,txn.ApplicationArgs[1],
+orangecoin,873,address,
+orangecoin,888,efforts.Exists(to),
+orangecoin,891,miner has not joined,
+orangecoin,898,not started,
+orangecoin,904,halving,
+orangecoin,912,fee,
+orangecoin,927,totalEffort += fee,
+orangecoin,935,totalTransactions++,
+orangecoin,943,efforts[to] + fee,
+orangecoin,951,-,the account has joined
+orangecoin,976,-,the effort is larger
+orangecoin,1014,-,there are arguments
+orangecoin,1021,create.selector,
+orangecoin,1028,txn.ApplicationArgs[0],
+orangecoin,1035,no such method,
+orangecoin,1036,action,
+orangecoin,1042,opt-in with arguments,

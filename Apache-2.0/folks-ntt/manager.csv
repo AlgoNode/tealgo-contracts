@@ -1,0 +1,892 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quotes the NTT and executor contracts of Folks Finance, Copyright 2025 Folks
+# Finance Private Foundation.
+# License: Apache-2.0, see the files LICENSE and LICENSE.apache. The packages
+# folks, limits, roles and upgrade are under the MIT License, see LICENSE.library.
+family,pc,site,why
+nttmanager,380,txn.ApplicationArgs[0],
+nttmanager,402,action,
+nttmanager,413,-,the selector has been read
+nttmanager,786,create.selector|method,
+nttmanager,1057,-,the selector has been read
+nttmanager,1094,update action,
+nttmanager,1127,-,a constant
+nttmanager,1131,-,the value has a fixed width
+nttmanager,1142,-,the value has a fixed width
+nttmanager,1147,-,a constant
+nttmanager,1149,Unsafe conversion of bytes32 to uint64,
+nttmanager,1154,-,the value has a fixed width
+nttmanager,1191,-,eight bytes
+nttmanager,1194,-,eight bytes
+nttmanager,1195,-,the first is the greater one
+nttmanager,1200,"Pow(10, f-t)",
+nttmanager,1205,-,a power of ten
+nttmanager,1209,-,eight bytes
+nttmanager,1212,-,eight bytes
+nttmanager,1213,-,the first is the greater one
+nttmanager,1218,-,at most the nineteenth power of ten
+nttmanager,1221,"amount * Pow(10, t-f)",
+nttmanager,1255,-,all parts are short
+nttmanager,1258,-,all parts are short
+nttmanager,1270,-,the value has a fixed width
+nttmanager,1271,-,eight bytes
+nttmanager,1276,-,the value has a fixed width
+nttmanager,1286,txn.ApplicationArgs[i],
+nttmanager,1293,argument width,
+nttmanager,1294,-,eight bytes
+nttmanager,1295,txn.ApplicationArgs[i],
+nttmanager,1303,argument width,
+nttmanager,1304,txn.ApplicationArgs[i],
+nttmanager,1311,argument width,
+nttmanager,1312,-,eight bytes
+nttmanager,1313,txn.ApplicationArgs[i],
+nttmanager,1320,argument width,
+nttmanager,1321,-,eight bytes
+nttmanager,1338,txn.ApplicationArgs[i],
+nttmanager,1345,argument width,
+nttmanager,1346,txn.ApplicationArgs[i],
+nttmanager,1353,argument width,
+nttmanager,1354,-,eight bytes
+nttmanager,1379,txn.ApplicationArgs[i],
+nttmanager,1386,argument width,
+nttmanager,1387,txn.ApplicationArgs[i],
+nttmanager,1394,argument width,
+nttmanager,1395,-,eight bytes
+nttmanager,1404,txn.ApplicationArgs[i],
+nttmanager,1411,argument width,
+nttmanager,1412,-,eight bytes
+nttmanager,1421,txn.ApplicationArgs[i],
+nttmanager,1429,argument width,
+nttmanager,1430,txn.ApplicationArgs[i],
+nttmanager,1437,argument width,
+nttmanager,1438,txn.ApplicationArgs[i],
+nttmanager,1445,argument width,
+nttmanager,1464,txn.GroupIndex - before,
+nttmanager,1466,-,the transaction exists
+nttmanager,1470,transaction type,
+nttmanager,1474,-,a place in the group
+nttmanager,1476,-,the transaction exists
+nttmanager,1481,transaction type,
+nttmanager,1482,txn.ApplicationArgs[i],
+nttmanager,1489,argument width,
+nttmanager,1490,-,eight bytes
+nttmanager,1491,txn.ApplicationArgs[i],
+nttmanager,1499,argument width,
+nttmanager,1500,txn.ApplicationArgs[i],
+nttmanager,1507,argument width,
+nttmanager,1524,-,all parts are short
+nttmanager,1525,-,few and short logs
+nttmanager,1535,txn.GroupIndex - before,
+nttmanager,1537,-,the transaction exists
+nttmanager,1541,transaction type,
+nttmanager,1545,-,a place in the group
+nttmanager,1547,-,the transaction exists
+nttmanager,1552,transaction type,
+nttmanager,1553,txn.ApplicationArgs[i],
+nttmanager,1560,argument width,
+nttmanager,1561,-,eight bytes
+nttmanager,1562,txn.ApplicationArgs[i],
+nttmanager,1570,argument width,
+nttmanager,1571,txn.ApplicationArgs[i],
+nttmanager,1578,argument width,
+nttmanager,1579,txn.ApplicationArgs[i],
+nttmanager,1586,argument width,
+nttmanager,1587,txn.ApplicationArgs[5],
+nttmanager,1593,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1599,-,a length has two bytes
+nttmanager,1610,-,the length was read from there
+nttmanager,1628,-,a length has two bytes
+nttmanager,1636,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1644,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1656,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1663,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1668,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1671,-,the length was read from there
+nttmanager,1673,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1675,-,a length has two bytes
+nttmanager,1678,-,a length has two bytes
+nttmanager,1681,-,a length has two bytes
+nttmanager,1682,-,a length has two bytes
+nttmanager,1690,-,it counts to a small limit
+nttmanager,1700,-,a length has two bytes
+nttmanager,1708,Decode[[]instruction](txn.ApplicationArgs[5]),
+nttmanager,1729,-,all parts are short
+nttmanager,1730,-,few and short logs
+nttmanager,1739,txn.GroupIndex - before,
+nttmanager,1741,-,the transaction exists
+nttmanager,1745,transaction type,
+nttmanager,1746,txn.ApplicationArgs[i],
+nttmanager,1753,argument width,
+nttmanager,1760,-,all parts are short
+nttmanager,1761,-,few and short logs
+nttmanager,1767,txn.ApplicationArgs[i],
+nttmanager,1774,argument width,
+nttmanager,1783,txn.ApplicationArgs[i],
+nttmanager,1790,argument width,
+nttmanager,1805,-,all parts are short
+nttmanager,1806,-,few and short logs
+nttmanager,1818,-,all parts are short
+nttmanager,1819,-,few and short logs
+nttmanager,1831,-,all parts are short
+nttmanager,1832,-,few and short logs
+nttmanager,1838,txn.ApplicationArgs[i],
+nttmanager,1846,argument width,
+nttmanager,1853,-,all parts are short
+nttmanager,1854,-,few and short logs
+nttmanager,1860,txn.ApplicationArgs[1],
+nttmanager,1871,Decode[receivedMessage](txn.ApplicationArgs[1]),
+nttmanager,1876,Decode[receivedMessage](txn.ApplicationArgs[1]),
+nttmanager,1883,-,the length was read from there
+nttmanager,1885,Decode[receivedMessage](txn.ApplicationArgs[1]),
+nttmanager,1887,-,a length has two bytes
+nttmanager,1890,-,a length has two bytes
+nttmanager,1893,-,a length has two bytes
+nttmanager,1898,Decode[receivedMessage](txn.ApplicationArgs[1]),
+nttmanager,1902,-,the value has a fixed width
+nttmanager,1908,-,the value has a fixed width
+nttmanager,1916,-,the value has a fixed width
+nttmanager,1923,-,the value has a fixed width
+nttmanager,1930,-,the value has a fixed width
+nttmanager,1937,-,the length was read from there
+nttmanager,1948,-,the length was read from there
+nttmanager,1983,txn.ApplicationArgs[i],
+nttmanager,1990,argument width,
+nttmanager,1999,-,all parts are short
+nttmanager,2000,-,few and short logs
+nttmanager,2006,txn.ApplicationArgs[i],
+nttmanager,2013,argument width,
+nttmanager,2022,-,all parts are short
+nttmanager,2023,-,few and short logs
+nttmanager,2029,txn.ApplicationArgs[i],
+nttmanager,2036,argument width,
+nttmanager,2045,txn.ApplicationArgs[i],
+nttmanager,2052,argument width,
+nttmanager,2053,-,eight bytes
+nttmanager,2062,txn.ApplicationArgs[i],
+nttmanager,2070,argument width,
+nttmanager,2071,txn.ApplicationArgs[i],
+nttmanager,2078,argument width,
+nttmanager,2087,txn.ApplicationArgs[i],
+nttmanager,2095,argument width,
+nttmanager,2096,txn.ApplicationArgs[i],
+nttmanager,2103,argument width,
+nttmanager,2104,-,eight bytes
+nttmanager,2119,-,all parts are short
+nttmanager,2120,-,few and short logs
+nttmanager,2126,txn.ApplicationArgs[i],
+nttmanager,2133,argument width,
+nttmanager,2144,-,all parts are short
+nttmanager,2148,-,the value has a fixed width
+nttmanager,2151,-,all parts are short
+nttmanager,2154,-,all parts are short
+nttmanager,2158,-,all parts are short
+nttmanager,2159,-,few and short logs
+nttmanager,2165,txn.ApplicationArgs[i],
+nttmanager,2173,argument width,
+nttmanager,2180,-,all parts are short
+nttmanager,2181,-,few and short logs
+nttmanager,2187,txn.ApplicationArgs[i],
+nttmanager,2194,argument width,
+nttmanager,2205,-,all parts are short
+nttmanager,2208,-,all parts are short
+nttmanager,2212,-,all parts are short
+nttmanager,2213,-,few and short logs
+nttmanager,2219,txn.ApplicationArgs[i],
+nttmanager,2227,argument width,
+nttmanager,2234,-,all parts are short
+nttmanager,2235,-,few and short logs
+nttmanager,2247,-,all parts are short
+nttmanager,2248,-,few and short logs
+nttmanager,2260,-,all parts are short
+nttmanager,2261,-,few and short logs
+nttmanager,2267,txn.ApplicationArgs[i],
+nttmanager,2274,argument width,
+nttmanager,2283,-,all parts are short
+nttmanager,2284,-,few and short logs
+nttmanager,2290,txn.ApplicationArgs[i],
+nttmanager,2297,argument width,
+nttmanager,2298,txn.ApplicationArgs[i],
+nttmanager,2305,argument width,
+nttmanager,2314,-,all parts are short
+nttmanager,2315,-,few and short logs
+nttmanager,2321,txn.ApplicationArgs[i],
+nttmanager,2328,argument width,
+nttmanager,2335,-,all parts are short
+nttmanager,2336,-,few and short logs
+nttmanager,2342,txn.ApplicationArgs[i],
+nttmanager,2349,argument width,
+nttmanager,2359,-,all parts are short
+nttmanager,2360,-,few and short logs
+nttmanager,2366,txn.ApplicationArgs[i],
+nttmanager,2373,argument width,
+nttmanager,2374,-,eight bytes
+nttmanager,2375,txn.ApplicationArgs[i],
+nttmanager,2382,argument width,
+nttmanager,2383,-,eight bytes
+nttmanager,2392,txn.ApplicationArgs[i],
+nttmanager,2399,argument width,
+nttmanager,2400,txn.ApplicationArgs[i],
+nttmanager,2407,argument width,
+nttmanager,2408,-,eight bytes
+nttmanager,2439,-,all parts are short
+nttmanager,2440,-,few and short logs
+nttmanager,2453,-,all parts are short
+nttmanager,2454,-,few and short logs
+nttmanager,2467,-,all parts are short
+nttmanager,2468,-,few and short logs
+nttmanager,2474,txn.ApplicationArgs[i],
+nttmanager,2482,argument width,
+nttmanager,2483,txn.ApplicationArgs[i],
+nttmanager,2490,argument width,
+nttmanager,2499,txn.ApplicationArgs[i],
+nttmanager,2507,argument width,
+nttmanager,2508,txn.ApplicationArgs[i],
+nttmanager,2515,argument width,
+nttmanager,2524,txn.ApplicationArgs[i],
+nttmanager,2532,argument width,
+nttmanager,2547,-,all parts are short
+nttmanager,2548,-,few and short logs
+nttmanager,2554,txn.ApplicationArgs[i],
+nttmanager,2562,argument width,
+nttmanager,2563,txn.ApplicationArgs[i],
+nttmanager,2570,argument width,
+nttmanager,2579,-,all parts are short
+nttmanager,2580,-,few and short logs
+nttmanager,2586,txn.ApplicationArgs[i],
+nttmanager,2594,argument width,
+nttmanager,2603,-,all parts are short
+nttmanager,2604,-,few and short logs
+nttmanager,2622,paused = 0,
+nttmanager,2626,sequence = 0,
+nttmanager,2647,ApplicationID: id,
+nttmanager,2655,-,short arguments
+nttmanager,2667,"token{ApplicationID: id, Fee: 0}.Get_asset_id()",
+nttmanager,2671,get_asset_id returned no result,
+nttmanager,2676,get_asset_id returned no result,
+nttmanager,2677,-,the value has a fixed width
+nttmanager,2684,Get_asset_id,
+nttmanager,2685,-,eight bytes
+nttmanager,2690,"held = token{ApplicationID: id, Fee: 0}.Get_asset_id()",
+nttmanager,2695,tokenApp = id,
+nttmanager,2700,-,the key exists already
+nttmanager,2762,-,the key exists already
+nttmanager,2766,-,a constant
+nttmanager,2770,-,all parts are short
+nttmanager,2775,-,all parts are short
+nttmanager,2776,-,few and short logs
+nttmanager,2799,-,the key exists already
+nttmanager,2803,-,a constant
+nttmanager,2807,-,all parts are short
+nttmanager,2812,-,all parts are short
+nttmanager,2813,-,few and short logs
+nttmanager,2843,-,all parts are short
+nttmanager,2852,-,all parts are short
+nttmanager,2853,-,few and short logs
+nttmanager,2897,-,its own state
+nttmanager,2898,-,creation has written it
+nttmanager,2900,Cannot set itself as peer chain,
+nttmanager,2903,-,eight bytes
+nttmanager,2906,Invalid peer decimals,
+nttmanager,2911,-,all parts are short
+nttmanager,2912,peers.Exists(chain),
+nttmanager,2918,-,a constant
+nttmanager,2923,-,a constant
+nttmanager,2950,-,all parts are short
+nttmanager,2953,-,all parts are short
+nttmanager,2958,-,all parts are short
+nttmanager,2961,-,the box is available and has this size
+nttmanager,2965,-,all parts are short
+nttmanager,2968,-,all parts are short
+nttmanager,2971,-,all parts are short
+nttmanager,2974,-,all parts are short
+nttmanager,2983,-,all parts are short
+nttmanager,2984,-,few and short logs
+nttmanager,2995,-,a constant
+nttmanager,2998,-,the value has a fixed width
+nttmanager,3083,-,a constant
+nttmanager,3085,Outbound queued transfer is still queued,
+nttmanager,3097,-,the value has a fixed width
+nttmanager,3105,-,the value has a fixed width
+nttmanager,3112,-,the value has a fixed width
+nttmanager,3119,-,the value has a fixed width
+nttmanager,3125,-,the length was read from there
+nttmanager,3136,-,the length was read from there
+nttmanager,3201,-,the value has a fixed width
+nttmanager,3205,Canceller is not original sender,
+nttmanager,3216,-,the value has a fixed width
+nttmanager,3231,-,its own state
+nttmanager,3232,-,creation has written it
+nttmanager,3233,ApplicationID: tokenApp,
+nttmanager,3237,-,short arguments
+nttmanager,3239,-,short arguments
+nttmanager,3241,-,short arguments
+nttmanager,3253,"token{ApplicationID: tokenApp, Fee: 0}.Mint(to, amount)",
+nttmanager,3286,-,a constant
+nttmanager,3288,Inbound queued transfer is still queued,
+nttmanager,3300,-,the value has a fixed width
+nttmanager,3310,-,the value has a fixed width
+nttmanager,3319,-,its own state
+nttmanager,3320,-,creation has written it
+nttmanager,3321,ApplicationID: tokenApp,
+nttmanager,3325,-,short arguments
+nttmanager,3327,-,short arguments
+nttmanager,3329,-,short arguments
+nttmanager,3341,"token{ApplicationID: tokenApp, Fee: 0}.Mint(to, amount)",
+nttmanager,3369,-,the value has a fixed width
+nttmanager,3385,-,the value has a fixed width
+nttmanager,3403,-,the value has a fixed width
+nttmanager,3417,-,all parts are short
+nttmanager,3418,peers[chain],
+nttmanager,3419,Unknown peer chain,
+nttmanager,3424,-,all parts are short
+nttmanager,3425,-,the box is available
+nttmanager,3426,-,it exists
+nttmanager,3436,-,its own state
+nttmanager,3437,-,creation has written it
+nttmanager,3439,Contract is paused,
+nttmanager,3447,-,its own state
+nttmanager,3448,-,creation has written it
+nttmanager,3449,Contract is not paused,
+nttmanager,3457,-,its own state
+nttmanager,3458,-,creation has written it
+nttmanager,3460,sequence++,
+nttmanager,3465,-,the key exists already
+nttmanager,3469,-,its own state
+nttmanager,3470,-,creation has written it
+nttmanager,3490,-,the transaction exists
+nttmanager,3495,Unknown fee payment receiver,
+nttmanager,3499,-,its own state
+nttmanager,3500,-,creation has written it
+nttmanager,3501,"AppParam(tokenApp, AppAddress)",
+nttmanager,3503,NttToken address unknown,
+nttmanager,3506,-,the transaction exists
+nttmanager,3511,-,its own state
+nttmanager,3512,-,the initialisation has written it
+nttmanager,3514,Unknown asset,
+nttmanager,3517,-,the transaction exists
+nttmanager,3520,Unknown asset receiver,
+nttmanager,3523,-,the transaction exists
+nttmanager,3528,Incorrect asset amount,
+nttmanager,3533,Cannot transfer zero amount,
+nttmanager,3535,-,a constant
+nttmanager,3539,Invalid recipient address,
+nttmanager,3547,-,the value has a fixed width
+nttmanager,3615,-,a constant
+nttmanager,3626,-,the transaction exists
+nttmanager,3630,-,the transaction exists
+nttmanager,3632,-,the account is in the group
+nttmanager,3645,"itxn.Submit(itxn.Payment{Receiver: Group(fee).Sender, Amount: Group(fee).Amount, Fee: 0})",
+nttmanager,3739,-,the value has a fixed width
+nttmanager,3744,-,all parts are short
+nttmanager,3749,-,the value has a fixed width
+nttmanager,3750,-,eight bytes
+nttmanager,3752,-,all parts are short
+nttmanager,3756,-,its own state
+nttmanager,3757,-,the initialisation has written it
+nttmanager,3761,-,all parts are short
+nttmanager,3764,-,all parts are short
+nttmanager,3767,-,all parts are short
+nttmanager,3771,-,the value has a fixed width
+nttmanager,3776,-,all parts are short
+nttmanager,3786,-,the value has a fixed width
+nttmanager,3859,-,the transaction exists
+nttmanager,3864,Unknown fee payment receiver,
+nttmanager,3867,-,the transaction exists
+nttmanager,3872,Insufficient fee payment amount,
+nttmanager,3875,-,the transaction exists
+nttmanager,3879,-,it was compared before
+nttmanager,3896,-,the transaction exists
+nttmanager,3898,-,the account is in the group
+nttmanager,3911,"itxn.Submit(itxn.Payment{Receiver: Group(fee).Sender, Amount: paid - price, Fee: 0})",
+nttmanager,3927,-,all parts are short
+nttmanager,3930,-,all parts are short
+nttmanager,3933,-,all parts are short
+nttmanager,3936,-,all parts are short
+nttmanager,3939,-,all parts are short
+nttmanager,3948,-,all parts are short
+nttmanager,3949,-,few and short logs
+nttmanager,3994,-,the value has a fixed width
+nttmanager,3998,Unknown peer address,
+nttmanager,4006,raw[:4],
+nttmanager,4010,Incorrect prefix,
+nttmanager,4015,-,a length has two bytes
+nttmanager,4018,raw[4:5],
+nttmanager,4019,-,eight bytes
+nttmanager,4025,-,the value has a fixed width
+nttmanager,4029,-,the value has a fixed width
+nttmanager,4033,-,it counts to a small limit
+nttmanager,4035,"ExtractUint64(raw, 5)",
+nttmanager,4041,-,a length has two bytes
+nttmanager,4044,raw[45:77],
+nttmanager,4049,-,the value has a fixed width
+nttmanager,4056,-,a length has two bytes
+nttmanager,4057,raw[77:79],
+nttmanager,4061,-,its own state
+nttmanager,4062,-,creation has written it
+nttmanager,4067,Invalid target chain,
+nttmanager,4071,-,all parts are short
+nttmanager,4074,-,all parts are short
+nttmanager,4114,-,a constant
+nttmanager,4131,-,its own state
+nttmanager,4132,-,creation has written it
+nttmanager,4133,ApplicationID: tokenApp,
+nttmanager,4137,-,short arguments
+nttmanager,4139,-,short arguments
+nttmanager,4141,-,short arguments
+nttmanager,4153,"token{ApplicationID: tokenApp, Fee: 0}.Mint(to, amount)",
+nttmanager,4164,-,its own state
+nttmanager,4165,-,the initialisation has written it
+nttmanager,4166,"AssetParam(held, AssetDecimals)",
+nttmanager,4168,-,creation has written it
+nttmanager,4174,-,an asset has at most 19 decimals
+nttmanager,4178,-,the value has a fixed width
+nttmanager,4207,Transfer amount has dust,
+nttmanager,4231,-,its own account
+nttmanager,4233,-,it has a balance
+nttmanager,4236,-,its own account
+nttmanager,4238,-,it has a balance
+nttmanager,4239,-,a deleted box frees more than it needs
+nttmanager,4243,-,the account is in the group
+nttmanager,4256,"itxn.Submit(itxn.Payment{Receiver: txn.Sender, Amount: Balance(app.Address) - MinBalance(app.Address), Fee: 0})",
+nttmanager,4291,-,all parts are short
+nttmanager,4294,-,all parts are short
+nttmanager,4297,-,all parts are short
+nttmanager,4300,-,all parts are short
+nttmanager,4303,-,all parts are short
+nttmanager,4307,-,the value has a fixed width
+nttmanager,4310,-,all parts are short
+nttmanager,4313,-,all parts are short
+nttmanager,4317,-,its own state
+nttmanager,4318,transceivers,
+nttmanager,4319,ApplicationID: transceivers,
+nttmanager,4327,-,short arguments
+nttmanager,4329,-,short arguments
+nttmanager,4341,"transceiverManager{ApplicationID: transceivers, Fee: 0}.Calculate_message_digest(message)",
+nttmanager,4345,calculate_message_digest returned no result,
+nttmanager,4350,calculate_message_digest returned no result,
+nttmanager,4351,-,the value has a fixed width
+nttmanager,4358,Calculate_message_digest,
+nttmanager,4369,Message handler address mismatch,
+nttmanager,4378,-,a constant
+nttmanager,4380,Message not approved,
+nttmanager,4389,-,a constant
+nttmanager,4391,Message already executed,
+nttmanager,4395,-,a constant
+nttmanager,4400,-,all parts are short
+nttmanager,4403,-,the box is available and has this size
+nttmanager,4446,-,its own state
+nttmanager,4447,transceivers,
+nttmanager,4448,ApplicationID: transceivers,
+nttmanager,4456,-,short arguments
+nttmanager,4458,-,short arguments
+nttmanager,4470,"transceiverManager{ApplicationID: transceivers, Fee: 0}.Message_attestations(digest)",
+nttmanager,4474,message_attestations returned no result,
+nttmanager,4479,message_attestations returned no result,
+nttmanager,4480,-,the value has a fixed width
+nttmanager,4487,Message_attestations,
+nttmanager,4488,-,eight bytes
+nttmanager,4503,-,its own state
+nttmanager,4504,-,creation has written it
+nttmanager,4524,-,a constant
+nttmanager,4549,-,all parts are short
+nttmanager,4550,"executed.GetOr(digest, false)|executed.GetOr(folks.Word(1), false)",
+nttmanager,4555,-,a constant
+nttmanager,4560,-,a constant
+nttmanager,4588,-,all parts are short
+nttmanager,4589,-,the box is available
+nttmanager,4590,-,it exists
+nttmanager,4606,-,the key exists already
+nttmanager,4613,-,its own state
+nttmanager,4614,-,it was written just before
+nttmanager,4615,ApplicationID: manager,
+nttmanager,4623,-,short arguments
+nttmanager,4625,-,short arguments
+nttmanager,4637,"transceiverManager{ApplicationID: manager, Fee: 0}.Add_message_handler(admin)",
+nttmanager,4641,add_message_handler returned no result,
+nttmanager,4646,add_message_handler returned no result,
+nttmanager,4647,-,the value has a fixed width
+nttmanager,4653,Add_message_handler,
+nttmanager,4665,Cannot set zero threshold,
+nttmanager,4670,threshold = least,
+nttmanager,4677,-,all parts are short
+nttmanager,4686,-,all parts are short
+nttmanager,4687,-,few and short logs
+nttmanager,4703,-,all parts are short
+nttmanager,4706,-,all parts are short
+nttmanager,4709,-,all parts are short
+nttmanager,4712,-,all parts are short
+nttmanager,4715,-,all parts are short
+nttmanager,4719,-,the value has a fixed width
+nttmanager,4722,-,all parts are short
+nttmanager,4725,-,all parts are short
+nttmanager,4735,-,its own state
+nttmanager,4736,-,the initialisation has written it
+nttmanager,4737,ApplicationID: transceivers,
+nttmanager,4745,-,short arguments
+nttmanager,4747,-,short arguments
+nttmanager,4749,-,short arguments
+nttmanager,4751,-,short arguments
+nttmanager,4763,"transceiverManager{ApplicationID: transceivers, Fee: 0}.Quote_delivery_prices(app.ID, message, instructions)",
+nttmanager,4767,quote_delivery_prices returned no result,
+nttmanager,4772,quote_delivery_prices returned no result,
+nttmanager,4773,-,the value has a fixed width
+nttmanager,4780,Quote_delivery_prices,
+nttmanager,4781,-,eight bytes
+nttmanager,4788,-,its own state
+nttmanager,4789,-,the initialisation has written it
+nttmanager,4790,-,it has been called
+nttmanager,4792,-,it has been called
+nttmanager,4794,-,the account is in the group
+nttmanager,4811,-,all parts are short
+nttmanager,4814,-,all parts are short
+nttmanager,4817,-,all parts are short
+nttmanager,4820,-,all parts are short
+nttmanager,4823,-,all parts are short
+nttmanager,4827,-,the value has a fixed width
+nttmanager,4830,-,all parts are short
+nttmanager,4833,-,all parts are short
+nttmanager,4841,-,its own state
+nttmanager,4842,-,the initialisation has written it
+nttmanager,4843,-,its state or address has been read
+nttmanager,4851,-,short arguments
+nttmanager,4853,-,short arguments
+nttmanager,4855,-,short arguments
+nttmanager,4867,"transceiverManager{ApplicationID: transceivers, Fee: 0}.Send_message_to_transceivers(itxn.Payment{Receiver: where, Amount: price, Fee: 0}, message, instructions)",
+nttmanager,5078,-,all parts are short
+nttmanager,5079,-,the box is available
+nttmanager,5080,-,it exists
+nttmanager,5088,-,the value has a fixed width
+nttmanager,5089,-,eight bytes
+nttmanager,5094,global.LatestTimestamp-t.Time,
+nttmanager,5108,-,a constant
+nttmanager,5159,-,all parts are short
+nttmanager,5160,-,the box is available
+nttmanager,5161,-,it exists
+nttmanager,5169,-,the value has a fixed width
+nttmanager,5170,-,eight bytes
+nttmanager,5175,global.LatestTimestamp-t.Time,
+nttmanager,5182,-,the value has a fixed width
+nttmanager,5196,-,a constant
+nttmanager,5222,-,all parts are short
+nttmanager,5266,-,the value has a fixed width
+nttmanager,5286,-,a constant
+nttmanager,5296,-,a constant
+nttmanager,5309,-,a constant
+nttmanager,5327,Insufficient capacity for outbound queued transfer,
+nttmanager,5331,-,a constant
+nttmanager,5344,-,a constant
+nttmanager,5364,-,all parts are short
+nttmanager,5367,-,all parts are short
+nttmanager,5370,-,all parts are short
+nttmanager,5373,-,all parts are short
+nttmanager,5376,-,all parts are short
+nttmanager,5380,-,the value has a fixed width
+nttmanager,5383,-,all parts are short
+nttmanager,5386,-,all parts are short
+nttmanager,5391,-,all parts are short
+nttmanager,5393,"delete(leaving, id)",
+nttmanager,5397,-,the box is available and has this size
+nttmanager,5411,-,all parts are short
+nttmanager,5414,-,all parts are short
+nttmanager,5417,-,all parts are short
+nttmanager,5420,-,all parts are short
+nttmanager,5429,-,all parts are short
+nttmanager,5430,-,few and short logs
+nttmanager,5434,-,a constant
+nttmanager,5457,-,a constant
+nttmanager,5473,-,a constant
+nttmanager,5483,-,a constant
+nttmanager,5522,-,a constant
+nttmanager,5532,-,a constant
+nttmanager,5546,-,all parts are short
+nttmanager,5549,-,all parts are short
+nttmanager,5552,-,all parts are short
+nttmanager,5555,-,all parts are short
+nttmanager,5560,-,all parts are short
+nttmanager,5563,-,the box is available and has this size
+nttmanager,5575,-,all parts are short
+nttmanager,5578,-,all parts are short
+nttmanager,5581,-,all parts are short
+nttmanager,5584,-,all parts are short
+nttmanager,5593,-,all parts are short
+nttmanager,5594,-,few and short logs
+nttmanager,5598,-,a constant
+nttmanager,5615,-,a constant
+nttmanager,5629,-,a constant
+nttmanager,5639,-,a constant
+nttmanager,5680,-,all parts are short
+nttmanager,5681,-,the box is available and has this size
+nttmanager,5686,-,all parts are short
+nttmanager,5695,-,all parts are short
+nttmanager,5696,-,few and short logs
+nttmanager,5735,-,all parts are short
+nttmanager,5736,-,the box is available and has this size
+nttmanager,5741,-,all parts are short
+nttmanager,5750,-,all parts are short
+nttmanager,5751,-,few and short logs
+nttmanager,5769,-,all parts are short
+nttmanager,5770,leaving[id],
+nttmanager,5775,Unknown outbound queued transfer,
+nttmanager,5791,-,all parts are short
+nttmanager,5792,arriving[digest],
+nttmanager,5797,Unknown inbound queued transfer,
+nttmanager,5831,-,all parts are short
+nttmanager,5832,-,the box is available
+nttmanager,5833,-,it exists
+nttmanager,5836,-,the value has a fixed width
+nttmanager,5894,-,the value has a fixed width
+nttmanager,5895,-,eight bytes
+nttmanager,5907,-,a constant
+nttmanager,5921,-,the value has a fixed width
+nttmanager,5927,-,a constant
+nttmanager,5951,-,all parts are short
+nttmanager,5952,-,the box is available
+nttmanager,5953,-,it exists
+nttmanager,5956,-,the value has a fixed width
+nttmanager,5984,-,all parts are short
+nttmanager,5985,-,the box is available
+nttmanager,5986,-,it exists
+nttmanager,5990,-,the value has a fixed width
+nttmanager,5991,-,eight bytes
+nttmanager,6006,-,all parts are short
+nttmanager,6007,buckets.Exists(id),
+nttmanager,6013,Bucket already exists,
+nttmanager,6023,-,all parts are short
+nttmanager,6026,-,all parts are short
+nttmanager,6029,-,all parts are short
+nttmanager,6032,-,all parts are short
+nttmanager,6036,-,all parts are short
+nttmanager,6039,-,the box is available and has this size
+nttmanager,6046,-,all parts are short
+nttmanager,6049,-,all parts are short
+nttmanager,6052,-,all parts are short
+nttmanager,6061,-,all parts are short
+nttmanager,6062,-,few and short logs
+nttmanager,6136,-,the value has a fixed width
+nttmanager,6149,-,the value has a fixed width
+nttmanager,6152,-,the first is the greater one
+nttmanager,6160,-,the value has a fixed width
+nttmanager,6172,-,the value has a fixed width
+nttmanager,6175,-,the first is the greater one
+nttmanager,6194,Narrow[uint256](current),
+nttmanager,6196,-,a constant
+nttmanager,6201,-,all parts are short
+nttmanager,6204,-,a constant
+nttmanager,6207,-,the box was read before
+nttmanager,6211,-,all parts are short
+nttmanager,6214,-,a constant
+nttmanager,6217,-,the box was read before
+nttmanager,6221,-,all parts are short
+nttmanager,6224,-,all parts are short
+nttmanager,6233,-,all parts are short
+nttmanager,6234,-,few and short logs
+nttmanager,6255,-,the value has a fixed width
+nttmanager,6256,-,the first is the greater one
+nttmanager,6261,-,the value has a fixed width
+nttmanager,6262,-,the operands are short
+nttmanager,6343,-,the value has a fixed width
+nttmanager,6344,-,eight bytes
+nttmanager,6357,-,the value has a fixed width
+nttmanager,6361,-,all parts are short
+nttmanager,6364,-,a constant
+nttmanager,6367,-,the box was read before
+nttmanager,6374,-,all parts are short
+nttmanager,6378,-,a constant
+nttmanager,6381,-,the box was read before
+nttmanager,6391,-,all parts are short
+nttmanager,6395,-,a constant
+nttmanager,6398,-,the box was read before
+nttmanager,6405,-,all parts are short
+nttmanager,6408,-,all parts are short
+nttmanager,6417,-,all parts are short
+nttmanager,6418,-,few and short logs
+nttmanager,6488,-,the value has a fixed width
+nttmanager,6489,-,eight bytes
+nttmanager,6507,-,the value has a fixed width
+nttmanager,6509,-,the capacity was compared before
+nttmanager,6512,-,the value has a fixed width
+nttmanager,6515,-,the first is the greater one
+nttmanager,6520,-,it is less than one of them
+nttmanager,6522,-,a constant
+nttmanager,6527,-,all parts are short
+nttmanager,6530,-,a constant
+nttmanager,6533,-,the box was read before
+nttmanager,6540,-,all parts are short
+nttmanager,6543,-,all parts are short
+nttmanager,6552,-,all parts are short
+nttmanager,6553,-,few and short logs
+nttmanager,6626,-,the value has a fixed width
+nttmanager,6627,-,eight bytes
+nttmanager,6641,-,the value has a fixed width
+nttmanager,6646,-,the value has a fixed width
+nttmanager,6647,-,the first is the greater one
+nttmanager,6676,-,the value has a fixed width
+nttmanager,6677,-,the operands are short
+nttmanager,6682,-,at most the limit
+nttmanager,6684,-,a constant
+nttmanager,6689,-,all parts are short
+nttmanager,6692,-,a constant
+nttmanager,6695,-,the box was read before
+nttmanager,6705,-,it is less than one of them
+nttmanager,6707,-,a constant
+nttmanager,6712,-,all parts are short
+nttmanager,6715,-,all parts are short
+nttmanager,6718,-,all parts are short
+nttmanager,6727,-,all parts are short
+nttmanager,6728,-,few and short logs
+nttmanager,6787,-,the value has a fixed width
+nttmanager,6788,-,eight bytes
+nttmanager,6812,-,the value has a fixed width
+nttmanager,6813,-,eight bytes
+nttmanager,6814,now-b.Updated,
+nttmanager,6820,-,the value has a fixed width
+nttmanager,6826,-,the value has a fixed width
+nttmanager,6830,-,the operands are short
+nttmanager,6836,-,the value has a fixed width
+nttmanager,6837,-,eight bytes
+nttmanager,6839,-,the operands are short
+nttmanager,6842,-,the operands are short
+nttmanager,6850,-,the value has a fixed width
+nttmanager,6862,-,the value has a fixed width
+nttmanager,6871,-,all parts are short
+nttmanager,6874,-,a constant
+nttmanager,6877,-,the box was read before
+nttmanager,6884,-,all parts are short
+nttmanager,6888,-,a constant
+nttmanager,6891,-,the box was read before
+nttmanager,6903,-,at most the limit
+nttmanager,6905,-,a constant
+nttmanager,6923,-,all parts are short
+nttmanager,6924,buckets[id],
+nttmanager,6929,Unknown bucket,
+nttmanager,6959,-,all parts are short
+nttmanager,6960,-,the box is available
+nttmanager,6961,-,it exists
+nttmanager,6977,version = 1,
+nttmanager,6996,-,all parts are short
+nttmanager,6999,-,all parts are short
+nttmanager,7002,-,all parts are short
+nttmanager,7007,-,the key exists already
+nttmanager,7037,-,its own state
+nttmanager,7038,-,creation has written it
+nttmanager,7042,-,the value has a fixed width
+nttmanager,7056,-,its own state
+nttmanager,7057,-,creation has written it
+nttmanager,7060,-,the value has a fixed width
+nttmanager,7064,-,its own state
+nttmanager,7065,-,creation has written it
+nttmanager,7069,-,the value has a fixed width
+nttmanager,7074,-,the key exists already
+nttmanager,7084,-,its own state
+nttmanager,7085,-,creation has written it
+nttmanager,7089,-,the value has a fixed width
+nttmanager,7094,-,the key exists already
+nttmanager,7101,-,its own state
+nttmanager,7102,-,creation has written it
+nttmanager,7107,-,the value has a fixed width
+nttmanager,7112,-,the key exists already
+nttmanager,7122,-,all parts are short
+nttmanager,7125,-,all parts are short
+nttmanager,7134,-,all parts are short
+nttmanager,7135,-,few and short logs
+nttmanager,7163,-,all parts are short
+nttmanager,7166,-,all parts are short
+nttmanager,7171,-,the key exists already
+nttmanager,7178,-,all parts are short
+nttmanager,7181,-,all parts are short
+nttmanager,7190,-,all parts are short
+nttmanager,7191,-,few and short logs
+nttmanager,7214,-,its own state
+nttmanager,7215,-,it was checked to exist
+nttmanager,7218,-,the value has a fixed width
+nttmanager,7221,-,its own state
+nttmanager,7228,-,all parts are short
+nttmanager,7231,-,all parts are short
+nttmanager,7240,-,all parts are short
+nttmanager,7241,-,few and short logs
+nttmanager,7266,-,its own state
+nttmanager,7267,-,it was checked to exist
+nttmanager,7271,-,the value has a fixed width
+nttmanager,7276,Schedule complete ts not met,
+nttmanager,7290,-,a program has a page
+nttmanager,7308,-,the index is below the number of pages
+nttmanager,7315,-,all parts are short
+nttmanager,7324,-,it counts to a small limit
+nttmanager,7339,-,all parts are short
+nttmanager,7347,-,a program has a page
+nttmanager,7367,-,the index is below the number of pages
+nttmanager,7374,-,all parts are short
+nttmanager,7383,-,it counts to a small limit
+nttmanager,7396,-,the value has a fixed width
+nttmanager,7400,Invalid program SHA256,
+nttmanager,7403,-,its own state
+nttmanager,7407,-,its own state
+nttmanager,7408,-,creation has written it
+nttmanager,7410,version++,
+nttmanager,7415,-,the key exists already
+nttmanager,7419,-,the key exists already
+nttmanager,7423,-,its own state
+nttmanager,7424,-,creation has written it
+nttmanager,7429,-,all parts are short
+nttmanager,7432,-,all parts are short
+nttmanager,7441,-,all parts are short
+nttmanager,7442,-,few and short logs
+nttmanager,7467,-,the value has a fixed width
+nttmanager,7489,-,its own state
+nttmanager,7490,-,creation has written it
+nttmanager,7495,-,the value has a fixed width
+nttmanager,7510,-,the value has a fixed width
+nttmanager,7518,-,eight bytes
+nttmanager,7526,-,the value has a fixed width
+nttmanager,7544,Delay exceeds maximum allowed,
+nttmanager,7557,-,a time of this century and at most two weeks
+nttmanager,7561,Must schedule at least min upgrade delay time in future,
+nttmanager,7572,-,its own state
+nttmanager,7573,Upgrade not scheduled,
+nttmanager,7654,-,a constant
+nttmanager,7694,-,all parts are short
+nttmanager,7695,"holders.Exists(holder{Role: what, Account: who})",
+nttmanager,7704,-,a constant
+nttmanager,7711,-,a constant
+nttmanager,7739,-,all parts are short
+nttmanager,7740,-,the box is available
+nttmanager,7741,-,it exists
+nttmanager,7757,-,all parts are short
+nttmanager,7758,"admins.GetOr(what, [16]byte{})",
+nttmanager,7777,-,all parts are short
+nttmanager,7778,-,the box is available
+nttmanager,7779,-,it exists
+nttmanager,7794,-,all parts are short
+nttmanager,7797,-,all parts are short
+nttmanager,7873,-,a constant
+nttmanager,7877,Access control unauthorised account,
+nttmanager,7908,-,a constant
+nttmanager,7946,-,a constant
+nttmanager,7951,-,all parts are short
+nttmanager,7954,-,the box is available and has this size
+nttmanager,7960,-,all parts are short
+nttmanager,7963,-,all parts are short
+nttmanager,7966,-,all parts are short
+nttmanager,7975,-,all parts are short
+nttmanager,7976,-,few and short logs
+nttmanager,7980,-,a constant
+nttmanager,7991,-,a constant
+nttmanager,8028,-,a constant
+nttmanager,8067,-,all parts are short
+nttmanager,8068,-,the box is available and has this size
+nttmanager,8075,-,all parts are short
+nttmanager,8078,-,all parts are short
+nttmanager,8081,-,all parts are short
+nttmanager,8090,-,all parts are short
+nttmanager,8091,-,few and short logs
+nttmanager,8095,-,a constant
+nttmanager,8106,-,a constant
+nttmanager,8129,Caller must be the contract creator,
+nttmanager,8140,initialised = 0,
+nttmanager,8148,-,its own state
+nttmanager,8149,-,creation has written it
+nttmanager,8151,Contract already initialised,
+nttmanager,8155,-,the key exists already
+nttmanager,8163,-,its own state
+nttmanager,8164,-,creation has written it
+nttmanager,8165,Uninitialised contract,

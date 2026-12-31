@@ -1,0 +1,532 @@
+# The license of every file and of every linked Go module: pattern, license,
+# file with its text. A star stays within one directory.
+LICENSES.tsv	MIT	LICENSE
+.gitattributes	MIT	LICENSE
+.gitignore	MIT	LICENSE
+AGENTS.md	MIT	LICENSE
+AGPL-3.0/biatec/LICENSE	text of a license or notice	AGPL-3.0/biatec/LICENSE
+AGPL-3.0/biatec/LICENSE-2025	text of a license or notice	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/LICENSE-ADDITIONAL-TERMS.md	text of a license or notice	AGPL-3.0/biatec/LICENSE-ADDITIONAL-TERMS.md
+AGPL-3.0/biatec/README.md	MIT	LICENSE
+AGPL-3.0/biatec/biatec.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE
+AGPL-3.0/biatec/biatec0604.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/biatecprovider.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/common/common.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/pilots.csv	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE
+AGPL-3.0/biatec/pool/formulas.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/pool/pool.go	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE-2025
+AGPL-3.0/biatec/refused.csv	MIT	LICENSE
+AGPL-3.0/biatec/run.sh	AGPL-3.0-only	AGPL-3.0/biatec/LICENSE
+AGPL-3.0/biatec/tests/biatec_test.go	MIT	LICENSE
+AGPL-3.0/biatec/tests/biatecprovider_test.go	MIT	LICENSE
+AGPL-3.0/biatec/tests/clear_biatec_test.go	MIT	LICENSE
+AGPL-3.0/xgov/LICENSE	text of a license or notice	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/README.md	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/baseline.txt	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/costs.tsv	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/council.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/later/later.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/mutants.sh	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/README.md	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/common/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/common/abi_types.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/council/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/council/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/errors/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/errors/std_errors.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/proposal/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/proposal/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/proposal/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/proposal/enums.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/xgov_registry/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/xgov_registry/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/xgov_registry/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/council-v1.1.2-mainnet/smart_contracts/xgov_registry/helpers.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/common/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/common/abi_types.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/errors/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/errors/std_errors.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/proposal/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/proposal/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/proposal/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/proposal/enums.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/xgov_registry/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/xgov_registry/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v1.0.0/smart_contracts/xgov_registry/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/common/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/common/abi_types.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/council/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/council/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/errors/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/errors/std_errors.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/interfaces/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/interfaces/proposal.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/interfaces/xgov_registry.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/proposal/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/proposal/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/proposal/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/proposal/enums.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/xgov_registry/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/xgov_registry/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/xgov_registry/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v2.0.0/smart_contracts/xgov_registry/helpers.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/common/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/common/abi_types.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/council/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/council/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/errors/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/errors/std_errors.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/interfaces/__init__.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/interfaces/proposal.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/interfaces/xgov_registry.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/proposal/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/proposal/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/proposal/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/proposal/enums.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/xgov_registry/config.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/xgov_registry/constants.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/xgov_registry/contract.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/original/v3.0.0/smart_contracts/xgov_registry/helpers.py	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/originals.sh	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/pilots.csv	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/proposal/proposal.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/refused.csv	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/run.sh	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/tests/council_test.go.txt	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/tests/proposal_test.go.txt	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/tests/registry_test.go.txt	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/tests/xgov_test.go.txt	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/v1.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/v2.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+AGPL-3.0/xgov/v3.go	AGPL-3.0-only	AGPL-3.0/xgov/LICENSE
+Akita-BSL/akita/LICENSE	text of a license or notice	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/README.md	MIT	LICENSE
+Akita-BSL/akita/account/account1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/account2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/accountfactory1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/accountfactory2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/akitadao1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/akitadao2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/escrowfactory.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/arg/arg.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/common/common.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/council/council.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/council/inspect.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/dao/dao.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/factory/factory.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/inner/inner.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/revenue/revenue.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/social/social.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/state/methods.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/state/state.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/updatedao/updatedao.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/lib/wallet/wallet.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/pilots.csv	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/revenuemanager1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/revenuemanager2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/run.sh	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/socialplugin1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/socialplugin2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/subscriptionsplugin.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/updatedao1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/updatedao3.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/updatedao4.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/account/validator.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/basecontract/base.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/basecontract/social.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/earlycontract/early.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/escrowcontract/escrow.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/factorycontract/factory.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/graph.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/impact.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/incomecontract/income.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/marketplace.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/moderation.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/pilots-social.csv	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/raffle.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/raffleprogram/raffle.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/refused.csv	MIT	LICENSE
+Akita-BSL/akita/social.sh	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/social1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/social2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/socialcontract/posts.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/socialcontract/social.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/socialcontract/users.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/socialcontract/votes.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptioncontract/fees.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptioncontract/service.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptioncontract/subscribe.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptioncontract/subscription.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptions1.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/subscriptions2.go	LicenseRef-Akita-BSL	Akita-BSL/akita/LICENSE
+Akita-BSL/akita/tests/akita_account_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_dao_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_escrow_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_factory_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_revenue_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_socialplugin_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_subscriptions_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_together_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_updatedao_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_validator_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akita_wallet_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitagraph_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitaimpact_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitamarket_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitamoderation_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitaposts_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitaraffle_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitasocial_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/akitasubs_test.go	MIT	LICENSE
+Akita-BSL/akita/tests/clear_akita_test.go	MIT	LICENSE
+Apache-2.0/cctp/LICENSE	text of a license or notice	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/LICENSE.MIT	text of a license or notice	Apache-2.0/cctp/LICENSE.MIT
+Apache-2.0/cctp/LICENSE.OZ	text of a license or notice	Apache-2.0/cctp/LICENSE.OZ
+Apache-2.0/cctp/LICENSE.stub	text of a license or notice	Apache-2.0/cctp/LICENSE.stub
+Apache-2.0/cctp/MessageTransmitter.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/MessageTransmitterV2.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/NOTICES	text of a license or notice	Apache-2.0/cctp/NOTICES
+Apache-2.0/cctp/README.md	MIT	LICENSE
+Apache-2.0/cctp/Token.go	MIT	Apache-2.0/cctp/LICENSE.stub
+Apache-2.0/cctp/TokenMessenger.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/TokenMessengerV2.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/TokenMinter.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/TokenMinterV2.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/cctp.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/circle.sha256	MIT	LICENSE
+Apache-2.0/cctp/compile.sh	MIT	LICENSE
+Apache-2.0/cctp/fetch.sh	MIT	LICENSE
+Apache-2.0/cctp/full.sh	MIT	LICENSE
+Apache-2.0/cctp/history.sha256	MIT	LICENSE
+Apache-2.0/cctp/inputs.sha256	MIT	LICENSE
+Apache-2.0/cctp/issue/issue.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/lock/pause.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/reference.sha256	MIT	LICENSE
+Apache-2.0/cctp/reference/go.mod	MIT	LICENSE
+Apache-2.0/cctp/reference/go.sum	MIT	LICENSE
+Apache-2.0/cctp/reference/main.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/reference/main_test.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/reference/state.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/relay/relay.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/roles/roles.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/run.sh	MIT	LICENSE
+Apache-2.0/cctp/tests/full_test.go.txt	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/tests/history_test.go.txt	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/cctp/tests/ledger_test.go.txt	MIT	LICENSE
+Apache-2.0/cctp/transmit/transmit.go	Apache-2.0	Apache-2.0/cctp/LICENSE
+Apache-2.0/folks-ntt/LICENSE	text of a license or notice	Apache-2.0/folks-ntt/LICENSE
+Apache-2.0/folks-ntt/LICENSE.apache	text of a license or notice	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/LICENSE.library	text of a license or notice	Apache-2.0/folks-ntt/LICENSE.library
+Apache-2.0/folks-ntt/README.md	MIT	LICENSE
+Apache-2.0/folks-ntt/executor.csv	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/executor.go	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/folks/LICENSE	text of a license or notice	Apache-2.0/folks-ntt/folks/LICENSE
+Apache-2.0/folks-ntt/folks/access.go	MIT	Apache-2.0/folks-ntt/LICENSE.library
+Apache-2.0/folks-ntt/folks/wire.go	MIT	Apache-2.0/folks-ntt/LICENSE.library
+Apache-2.0/folks-ntt/limits/limits.go	MIT	Apache-2.0/folks-ntt/LICENSE.library
+Apache-2.0/folks-ntt/manager.csv	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/manager.go	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/refused.csv	MIT	LICENSE
+Apache-2.0/folks-ntt/roles/roles.go	MIT	Apache-2.0/folks-ntt/LICENSE.library
+Apache-2.0/folks-ntt/run.sh	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/tests/clear_folksntt_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/tests/folks_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/tests/nttexecutor_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/tests/nttmanager_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/tests/ntttoken_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/tests/ntttransceivers_test.go	MIT	LICENSE
+Apache-2.0/folks-ntt/token.csv	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/token.go	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/tokenexecutor.csv	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/tokenexecutor.go	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/transceivers.csv	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/transceivers.go	Apache-2.0	Apache-2.0/folks-ntt/LICENSE.apache
+Apache-2.0/folks-ntt/upgrade/upgrade.go	MIT	Apache-2.0/folks-ntt/LICENSE.library
+BUSL-1.1/dualstake/LICENSE	text of a license or notice	BUSL-1.1/dualstake/LICENSE
+BUSL-1.1/dualstake/README.md	MIT	LICENSE
+BUSL-1.1/dualstake/farm.csv	BUSL-1.1	BUSL-1.1/dualstake/LICENSE
+BUSL-1.1/dualstake/farm.go	BUSL-1.1	BUSL-1.1/dualstake/LICENSE
+BUSL-1.1/dualstake/run.sh	BUSL-1.1	BUSL-1.1/dualstake/LICENSE
+BUSL-1.1/dualstake/tests/clear_dualstake_test.go	MIT	LICENSE
+BUSL-1.1/dualstake/tests/dualfarm_test.go	MIT	LICENSE
+BUSL-1.1/tinyman-order/LICENSE	text of a license or notice	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/README.md	MIT	LICENSE
+BUSL-1.1/tinyman-order/order.go	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/pilots.csv	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/refused.csv	MIT	LICENSE
+BUSL-1.1/tinyman-order/registry.go	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/run.sh	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/tests/order_test.go	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/tinyman-order/tests/registry_test.go	BUSL-1.1	BUSL-1.1/tinyman-order/LICENSE
+BUSL-1.1/valar/LICENSE	text of a license or notice	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/README.md	MIT	LICENSE
+BUSL-1.1/valar/delegator.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/noticeboard.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/pilots.csv	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/refused.csv	MIT	LICENSE
+BUSL-1.1/valar/run.sh	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/tests/chain_test.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/tests/delegator_test.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/tests/noticeboard_test.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/tests/valar_test.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/tests/validatorad_test.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+BUSL-1.1/valar/validatorad.go	BUSL-1.1	BUSL-1.1/valar/LICENSE
+CC0-1.0/arc59/LICENSE	text of a license or notice	CC0-1.0/arc59/LICENSE
+CC0-1.0/arc59/README.md	MIT	LICENSE
+CC0-1.0/arc59/arc59.go	CC0-1.0	CC0-1.0/arc59/LICENSE
+CC0-1.0/arc59/pilots.csv	CC0-1.0	CC0-1.0/arc59/LICENSE
+CC0-1.0/arc59/refused.csv	MIT	LICENSE
+CC0-1.0/arc59/run.sh	CC0-1.0	CC0-1.0/arc59/LICENSE
+CC0-1.0/arc59/tests/arc59_test.go	MIT	LICENSE
+CC0-1.0/arc59/tests/clear_arc59_test.go	MIT	LICENSE
+CHANGELOG.md	MIT	LICENSE
+GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0	text of a license or notice	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/LICENSE-amm	text of a license or notice	GPL-2.0-or-later/tinyman/LICENSE-amm
+GPL-2.0-or-later/tinyman/LICENSE-governance	text of a license or notice	GPL-2.0-or-later/tinyman/LICENSE-governance
+GPL-2.0-or-later/tinyman/LICENSE-periphery	text of a license or notice	GPL-2.0-or-later/tinyman/LICENSE-periphery
+GPL-2.0-or-later/tinyman/LICENSE-staking	text of a license or notice	GPL-2.0-or-later/tinyman/LICENSE-staking
+GPL-2.0-or-later/tinyman/README.md	MIT	LICENSE
+GPL-2.0-or-later/tinyman/pilots.csv	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/refused.csv	MIT	LICENSE
+GPL-2.0-or-later/tinyman/run.sh	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/talgo.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/talgostaking.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/tests/clear_tinyman_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/talgo_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/talgostaking_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyamm_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinychain_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyman_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyrewards_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyrouter_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyvault_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tests/tinyvoting_test.go	MIT	LICENSE
+GPL-2.0-or-later/tinyman/tinymanamm.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/tinymanrewards.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/tinymanrouter.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/tinymanvault.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-2.0-or-later/tinyman/tinymanvoting.go	GPL-2.0-or-later	GPL-2.0-or-later/tinyman/LICENSE-GPL-2.0
+GPL-3.0/uniswap-v2/LICENSE	text of a license or notice	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/LICENSE.MIT	text of a license or notice	GPL-3.0/uniswap-v2/LICENSE.MIT
+GPL-3.0/uniswap-v2/README.md	MIT	LICENSE
+GPL-3.0/uniswap-v2/erc20/token.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/factory.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/flash_receiver.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/history_token.go	MIT AND GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/inputs.sha256	MIT	LICENSE
+GPL-3.0/uniswap-v2/pair.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/reference.sh	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference.sha256	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/audit_test.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/reference/events.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/external.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/external_test.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/gas.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/go.mod	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/go.sum	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/input.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/input_test.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/lottery.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/lottery_test.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/reference/main.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/native.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/returns_test.go	MIT	LICENSE
+GPL-3.0/uniswap-v2/reference/trace.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/router01.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/run.sh	MIT	LICENSE
+GPL-3.0/uniswap-v2/tests/contracts_test.go.txt	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/tests/history_test.go.txt	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/tests/ledger_test.go.txt	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/uniswap.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+GPL-3.0/uniswap-v2/weth.go	GPL-3.0-or-later	GPL-3.0/uniswap-v2/LICENSE
+LGPL-3.0/conditional-tokens/LICENSE	text of a license or notice	LGPL-3.0/conditional-tokens/LICENSE
+LGPL-3.0/conditional-tokens/LICENSE.GPL	text of a license or notice	LGPL-3.0/conditional-tokens/LICENSE.GPL
+LGPL-3.0/conditional-tokens/README.md	MIT	LICENSE
+LGPL-3.0/conditional-tokens/conditional.go	LGPL-3.0-only	LGPL-3.0/conditional-tokens/LICENSE
+LGPL-3.0/conditional-tokens/events/part.go	MIT	LICENSE
+LGPL-3.0/conditional-tokens/fixtures/Peers.sol	MIT	LICENSE
+LGPL-3.0/conditional-tokens/fixtures/compare.go	MIT	LICENSE
+LGPL-3.0/conditional-tokens/fixtures/receiver.go	MIT	LICENSE
+LGPL-3.0/conditional-tokens/full.sh	MIT	LICENSE
+LGPL-3.0/conditional-tokens/inputs.sha256	MIT	LICENSE
+LGPL-3.0/conditional-tokens/run.sh	MIT	LICENSE
+LGPL-3.0/conditional-tokens/tests/full_test.go.txt	MIT	LICENSE
+LGPL-3.0/conditional-tokens/tests/ledger_test.go.txt	LGPL-3.0-only	LGPL-3.0/conditional-tokens/LICENSE
+LICENSE	text of a license or notice	LICENSE
+MIT/daily-lottery/LICENSE	text of a license or notice	MIT/daily-lottery/LICENSE
+MIT/daily-lottery/README.md	MIT	LICENSE
+MIT/daily-lottery/lottery.go	MIT	MIT/daily-lottery/LICENSE
+MIT/daily-lottery/pilots.csv	MIT	MIT/daily-lottery/LICENSE
+MIT/daily-lottery/refused.csv	MIT	LICENSE
+MIT/daily-lottery/run.sh	MIT	MIT/daily-lottery/LICENSE
+MIT/daily-lottery/spinwin.go	MIT	MIT/daily-lottery/LICENSE
+MIT/daily-lottery/tests/clear_dailylottery_test.go	MIT	LICENSE
+MIT/daily-lottery/tests/daily_test.go	MIT	LICENSE
+MIT/daily-lottery/tests/dailylottery_test.go	MIT	LICENSE
+MIT/daily-lottery/tests/dailyspinwin_test.go	MIT	LICENSE
+MIT/donor-issuer/LICENSE	text of a license or notice	MIT/donor-issuer/LICENSE
+MIT/donor-issuer/README.md	MIT	LICENSE
+MIT/donor-issuer/issuer.go	MIT	MIT/donor-issuer/LICENSE
+MIT/donor-issuer/pilots.csv	MIT	MIT/donor-issuer/LICENSE
+MIT/donor-issuer/refused.csv	MIT	LICENSE
+MIT/donor-issuer/run.sh	MIT	MIT/donor-issuer/LICENSE
+MIT/donor-issuer/tests/clear_donorissuer_test.go	MIT	LICENSE
+MIT/donor-issuer/tests/donor_test.go	MIT	LICENSE
+MIT/orange/LICENSE	text of a license or notice	MIT/orange/LICENSE
+MIT/orange/README.md	MIT	LICENSE
+MIT/orange/coin.csv	MIT	MIT/orange/LICENSE
+MIT/orange/coin.go	MIT	MIT/orange/LICENSE
+MIT/orange/miner.csv	MIT	MIT/orange/LICENSE
+MIT/orange/miner.go	MIT	MIT/orange/LICENSE
+MIT/orange/refused.csv	MIT	LICENSE
+MIT/orange/run.sh	MIT	MIT/orange/LICENSE
+MIT/orange/tests/clear_orange_test.go	MIT	LICENSE
+MIT/orange/tests/orangecoin_test.go	MIT	LICENSE
+MIT/orange/tests/orangeminer_test.go	MIT	LICENSE
+MIT/orangeplace/LICENSE	text of a license or notice	MIT/orangeplace/LICENSE
+MIT/orangeplace/README.md	MIT	LICENSE
+MIT/orangeplace/orangeplace.go	MIT	MIT/orangeplace/LICENSE
+MIT/orangeplace/pilots.csv	MIT	MIT/orangeplace/LICENSE
+MIT/orangeplace/refused.csv	MIT	LICENSE
+MIT/orangeplace/run.sh	MIT	MIT/orangeplace/LICENSE
+MIT/orangeplace/tests/clear_orangeplace_test.go	MIT	LICENSE
+MIT/orangeplace/tests/orangeplace_test.go	MIT	LICENSE
+MIT/puya-sol-examples/LICENSE	text of a license or notice	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/README.md	MIT	LICENSE
+MIT/puya-sol-examples/admin.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/bitmath.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/callone.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/counter.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/hashlock.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/issuer.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/lowfee.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/nonpayable/nonpayable.go	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/BitMathCaller.sol	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/build.sh	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/compile.sh	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/faults.sh	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/puyasol/figures.txt	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/ledger_test.go.txt	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/programs.sha256	MIT	LICENSE
+MIT/puya-sol-examples/puyasol/run.sh	MIT	LICENSE
+MIT/puya-sol-examples/run.sh	MIT	LICENSE
+MIT/puya-sol-examples/staged.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/tally.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/tests/ledger_test.go.txt	MIT	MIT/puya-sol-examples/LICENSE
+MIT/puya-sol-examples/wire.go	MIT	MIT/puya-sol-examples/LICENSE
+MIT/reti/LICENSE	text of a license or notice	MIT/reti/LICENSE
+MIT/reti/README.md	MIT	LICENSE
+MIT/reti/pilots.csv	MIT	MIT/reti/LICENSE
+MIT/reti/refused.csv	MIT	LICENSE
+MIT/reti/registry.go	MIT	MIT/reti/LICENSE
+MIT/reti/reti.go	MIT	MIT/reti/LICENSE
+MIT/reti/run.sh	MIT	MIT/reti/LICENSE
+MIT/reti/tests/clear_reti_test.go	MIT	LICENSE
+MIT/reti/tests/retipool_test.go	MIT	LICENSE
+MIT/reti/tests/retiregistry_test.go	MIT	LICENSE
+MIT/sp1/LICENSE	text of a license or notice	MIT/sp1/LICENSE
+MIT/sp1/LICENSE.OZ	text of a license or notice	MIT/sp1/LICENSE.OZ
+MIT/sp1/README.md	MIT	LICENSE
+MIT/sp1/compile.sh	MIT	LICENSE
+MIT/sp1/consumer.go	MIT	MIT/sp1/LICENSE
+MIT/sp1/gateway.go	MIT	MIT/sp1/LICENSE.OZ
+MIT/sp1/inherited.sha256	MIT	LICENSE
+MIT/sp1/inputs.sha256	MIT	LICENSE
+MIT/sp1/reference.sha256	MIT	LICENSE
+MIT/sp1/reference/go.mod	MIT	LICENSE
+MIT/sp1/reference/go.sum	MIT	LICENSE
+MIT/sp1/reference/main.go	MIT	LICENSE
+MIT/sp1/reference/main_test.go	MIT	LICENSE
+MIT/sp1/run.sh	MIT	LICENSE
+MIT/sp1/tests/ledger_test.go.txt	MIT	MIT/sp1/LICENSE
+MIT/sp1/verifier.go	MIT	MIT/sp1/LICENSE
+MIT/xgov-delegation/LICENSE	text of a license or notice	MIT/xgov-delegation/LICENSE
+MIT/xgov-delegation/README.md	MIT	LICENSE
+MIT/xgov-delegation/Representative.approval.teal	MIT	MIT/xgov-delegation/LICENSE
+MIT/xgov-delegation/SOURCES.md	MIT	LICENSE
+MIT/xgov-delegation/XgovRegistryMock.approval.teal	MIT	MIT/xgov-delegation/LICENSE
+MIT/xgov-delegation/pilots.csv	MIT	MIT/xgov-delegation/LICENSE
+MIT/xgov-delegation/run.sh	MIT	MIT/xgov-delegation/LICENSE
+MIT/xgov-delegation/tests/clear_xgovdelegation_test.go	MIT	LICENSE
+MIT/xgov-delegation/tests/voter_test.go	MIT	LICENSE
+MIT/xgov-delegation/voter.go	MIT	MIT/xgov-delegation/LICENSE
+README.md	MIT	LICENSE
+check.sh	MIT	LICENSE
+go.mod	MIT	LICENSE
+go.sum	MIT	LICENSE
+internal/nofallback/nofallback.go	MIT	LICENSE
+licenses_test.go	MIT	LICENSE
+programs_test.go	MIT	LICENSE
+tests/base/arms_test.go	MIT	LICENSE
+tests/base/fields_test.go	MIT	LICENSE
+tests/base/fixtures_test.go	MIT	LICENSE
+tests/base/guards_test.go	MIT	LICENSE
+tests/base/harness_test.go	MIT	LICENSE
+tests/base/inner_test.go	MIT	LICENSE
+tests/base/ledger_test.go	MIT	LICENSE
+tests/base/lifecycle_test.go	MIT	LICENSE
+tests/base/matrix_test.go	MIT	LICENSE
+tests/base/oracle_test.go	MIT	LICENSE
+tests/base/pool_test.go	MIT	LICENSE
+tests/base/proofs_test.go	MIT	LICENSE
+tests/base/redeem_test.go	MIT	LICENSE
+tests/base/reti_fixture_test.go	MIT	LICENSE
+tests/base/reti_test.go	MIT	LICENSE
+tests/base/reti_tokens_test.go	MIT	LICENSE
+tests/base/signature_test.go	MIT	LICENSE
+tests/base/usage_test.go	MIT	LICENSE
+tests/base/watch_test.go	MIT	LICENSE
+tests/base/wide_test.go	MIT	LICENSE
+tests/clear_test.go	MIT	LICENSE
+tests/common_test.go	MIT	LICENSE
+tests/library_test.go	MIT	LICENSE
+tests/pilots_test.go	MIT	LICENSE
+tests/refused.csv	MIT	LICENSE
+tests/run.sh	MIT	LICENSE
+tests/solidity/apps_test.go.txt	MIT	LICENSE
+tests/solidity/full.sh	MIT	LICENSE
+tests/solidity/metrics_test.go.txt	MIT	LICENSE
+tests/within_test.go	MIT	LICENSE
+go filippo.io/edwards25519	BSD-3-Clause	-
+go github.com/rogpeppe/go-internal	BSD-3-Clause	-
+go golang.org/x/mod	BSD-3-Clause	-
+go github.com/ethereum/go-ethereum	LGPL-3.0-or-later, its library	-
+go github.com/ProjectZKM/Ziren/crates/go-runtime/zkvm_runtime	MIT or Apache-2.0, named in its repository	-
+go github.com/StackExchange/wmi	MIT	-
+go github.com/VictoriaMetrics/fastcache	MIT	-
+go github.com/bits-and-blooms/bitset	BSD-3-Clause	-
+go github.com/cespare/xxhash/v2	MIT	-
+go github.com/consensys/gnark-crypto	Apache-2.0	-
+go github.com/crate-crypto/go-eth-kzg	Apache-2.0	-
+go github.com/deckarep/golang-set/v2	MIT	-
+go github.com/decred/dcrd/dcrec/secp256k1/v4	ISC	-
+go github.com/emicklei/dot	MIT	-
+go github.com/ethereum/c-kzg-4844/v2	Apache-2.0	-
+go github.com/ethereum/go-bigmodexpfix	BSD-3-Clause	-
+go github.com/ferranbt/fastssz	MIT	-
+go github.com/go-logr/logr	Apache-2.0	-
+go github.com/go-logr/stdr	Apache-2.0	-
+go github.com/go-ole/go-ole	MIT	-
+go github.com/gofrs/flock	BSD-3-Clause	-
+go github.com/golang/snappy	BSD-3-Clause	-
+go github.com/holiman/bloomfilter/v2	MIT, named in its sources	-
+go github.com/holiman/uint256	BSD-3-Clause	-
+go github.com/klauspost/cpuid/v2	MIT	-
+go github.com/minio/sha256-simd	Apache-2.0	-
+go github.com/mitchellh/mapstructure	MIT	-
+go github.com/shirou/gopsutil	BSD-3-Clause	-
+go github.com/supranational/blst	Apache-2.0	-
+go github.com/tklauser/go-sysconf	BSD-3-Clause	-
+go github.com/tklauser/numcpus	Apache-2.0	-
+go go.opentelemetry.io/auto/sdk	Apache-2.0	-
+go go.opentelemetry.io/otel	Apache-2.0	-
+go go.opentelemetry.io/otel/metric	Apache-2.0	-
+go go.opentelemetry.io/otel/trace	Apache-2.0	-
+go golang.org/x/crypto	BSD-3-Clause	-
+go golang.org/x/sync	BSD-3-Clause	-
+go golang.org/x/sys	BSD-3-Clause	-
+go gopkg.in/yaml.v2	Apache-2.0, with parts under the MIT License	-

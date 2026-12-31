@@ -1,0 +1,941 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+
+package logic
+
+import (
+	"bytes"
+	"fmt"
+	"maps"
+	"math/big"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	"github.com/algorand/go-algorand/config"
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	avm "github.com/algorand/go-algorand/data/transactions/logic"
+	"github.com/algorand/go-algorand/ledger/simulation"
+	"github.com/algorand/go-algorand/protocol"
+)
+
+// The examples and the programs that puya-sol makes of the original sources
+// get the same groups on two ledgers with the same history.
+
+func solProgram(t *testing.T, name, file string) []byte {
+	t.Helper()
+	b, e := os.ReadFile(filepath.Join(os.Getenv("PUYASOL_PROGRAMS"), name, file))
+	check(t, e)
+	if b[0] != 13 {
+		t.Fatal("version", b[0])
+	}
+	return b
+}
+
+// duel holds both ledgers. Index 0 is puya-sol, index 1 is TealGo.
+type duel struct {
+	t        *testing.T
+	contract string
+	c        *compiled
+	w        [2]*world
+	r        *rand.Rand
+	helper   basics.AppIndex
+	coin     basics.AssetIndex
+	last     [2]simulation.TxnGroupResult
+	*score
+}
+
+// score counts over all ledgers of one contract.
+type score struct {
+	groups, approved int
+	peak, sum        [2]int
+	seen             map[string][2]int // refused and approved calls by label
+	ran, failed      [2]map[int]bool   // program counters
+}
+
+func newScore() *score {
+	s := &score{seen: map[string][2]int{}}
+	for i := range s.ran {
+		s.ran[i], s.failed[i] = map[int]bool{}, map[int]bool{}
+	}
+	return s
+}
+
+// A route is one method. The arguments come from the generators, in the
+// encoding of TealGo. The original has another signature if other is set.
+type route struct {
+	sig, other string
+	args       []func(*duel) []byte
+}
+
+func (d *duel) differs(label, what string, a, b any) {
+	d.t.Helper()
+	d.t.Fatalf("DIFFERS %s, group %d, %s: %s\npuya-sol %v\nTealGo   %v\n%s | %s", d.contract, d.groups, label, what, a, b, d.last[0].FailureMessage, d.last[1].FailureMessage)
+}
+
+// Storage is no part of the comparison. Its values are compared by stored.
+func withoutState(d tx.ApplyData) tx.ApplyData {
+	d.EvalDelta.GlobalDelta, d.EvalDelta.LocalDeltas = nil, nil
+	d.EvalDelta.InnerTxns = slices.Clone(d.EvalDelta.InnerTxns)
+	for i := range d.EvalDelta.InnerTxns {
+		d.EvalDelta.InnerTxns[i].ApplyData = withoutState(d.EvalDelta.InnerTxns[i].ApplyData)
+		d.EvalDelta.InnerTxns[i].Txn.ApplicationArgs = nil // passed on by the helper
+	}
+	return d
+}
+
+var firstPage = strings.Repeat("\x00", 32) // name of the box with the slots 0 to 63
+
+// stored reads the state variables: slots of Solidity in a box of the
+// original, global state here.
+func (d *duel) stored(i int) string {
+	var keys []string
+	switch d.contract {
+	case "counter":
+		keys = []string{"count", "owner"}
+	case "admin":
+		keys = []string{"calls"}
+	case "issuer":
+		keys = []string{"asset"}
+	case "tally":
+		keys = []string{"total"}
+	}
+	w, out := d.w[i], ""
+	page := append(w.box(firstPage), make([]byte, 64)...)
+	for slot, key := range keys {
+		value := page[32*slot : 32*slot+32]
+		if i == 1 {
+			v := w.state()[key]
+			value = append(make([]byte, 24), word(v.Uint)...)
+			if v.Bytes != "" {
+				value = []byte(v.Bytes)
+			}
+		}
+		out += fmt.Sprintf("%s=%x ", key, value)
+	}
+	return out
+}
+
+func (d *duel) holdings(i int) string {
+	w, out := d.w[i], ""
+	for n, a := range append(slices.Clone(w.addrs), w.id.Address(), d.helper.Address()) {
+		ad := w.account(a)
+		out += fmt.Sprintf("%d: %d %v %v;", n, ad.MicroAlgos.Raw, ad.Assets, ad.AuthAddr)
+	}
+	return out
+}
+
+// reason is the message of a failed require: logged as Error(string) by the
+// original, found in the map here. Messages of the library are left out, the
+// original does not log its own.
+func (d *duel) reason(i, member int) string {
+	r := d.last[i]
+	if i == 1 {
+		pc := failurePC(d.w[1].records[len(d.w[1].records)-1])
+		var n int
+		if _, e := fmt.Sscan(pc, &n); e != nil {
+			return ""
+		}
+		if text := d.c.rows[n].Message; strings.Contains(string(buildFile(d.t, d.contract, "source.go")), text) {
+			return text
+		}
+		return ""
+	}
+	list := r.Txns[member].Txn.EvalDelta.Logs
+	if len(list) == 0 || !strings.HasPrefix(list[len(list)-1], "\x08\xc3\x79\xa0") {
+		return ""
+	}
+	text := list[len(list)-1][4+32:]
+	size := new(big.Int).SetBytes([]byte(text[:32])).Uint64()
+	return text[32 : 32+size]
+}
+
+// only runs a group on one ledger.
+func (d *duel) only(i int, label string, group ...tx.Transaction) bool {
+	d.t.Helper()
+	d.last[i] = d.w[i].run(label, group...)
+	return d.last[i].FailureMessage == ""
+}
+
+// step runs one group on both ledgers and compares what a user can see.
+func (d *duel) step(label string, make func(i int) []tx.Transaction) bool {
+	d.t.Helper()
+	d.groups++
+	var ok [2]bool
+	var group []tx.Transaction
+	for i := range d.w {
+		group = make(i)
+		ok[i] = d.only(i, label, group...)
+	}
+	a, b := d.last[0], d.last[1]
+	if ok[0] != ok[1] {
+		d.differs(label, "outcome", ok[0], ok[1])
+	}
+	if !ok[0] {
+		if fmt.Sprint(a.FailedAt) != fmt.Sprint(b.FailedAt) {
+			d.differs(label, "failing member", a.FailedAt, b.FailedAt)
+		}
+		if len(a.FailedAt) == 1 {
+			if x, y := d.reason(0, int(a.FailedAt[0])), d.reason(1, int(a.FailedAt[0])); x != y {
+				d.differs(label, "message", x, y)
+			}
+		}
+	} else {
+		d.approved++
+		for n := range a.Txns {
+			x, y := withoutState(a.Txns[n].Txn.ApplyData), withoutState(b.Txns[n].Txn.ApplyData)
+			if l, m := fmt.Sprintf("%x", x.EvalDelta.Logs), fmt.Sprintf("%x", y.EvalDelta.Logs); l != m {
+				d.differs(label, "logs", l, m)
+			}
+			if !bytes.Equal(protocol.Encode(&x), protocol.Encode(&y)) {
+				d.differs(label, "effects", string(protocol.EncodeJSON(&x)), string(protocol.EncodeJSON(&y)))
+			}
+		}
+		if len(group) == 1 {
+			for i := range d.w {
+				d.sum[i] += d.cost(i)
+				d.peak[i] = max(d.peak[i], d.cost(i))
+			}
+		}
+	}
+	if x, y := d.stored(0), d.stored(1); x != y {
+		d.differs(label, "stored values", x, y)
+	}
+	if x, y := d.holdings(0), d.holdings(1); x != y {
+		d.differs(label, "balances", x, y)
+	}
+	for n, part := range strings.Split(label, " + ") {
+		count := d.seen[part]
+		if ok[0] {
+			count[1]++
+		} else if len(a.FailedAt) > 0 && int(a.FailedAt[0]) == n {
+			count[0]++
+		}
+		d.seen[part] = count
+	}
+	for i := range d.w {
+		d.walk(i)
+	}
+	return ok[0]
+}
+
+// walk notes what ran of the program and where it failed.
+func (d *duel) walk(i int) {
+	own := func(tr *simulation.TransactionTrace) bool {
+		return tr != nil && tr.ApprovalProgramHash == crypto.Hash(d.w[i].code.approval)
+	}
+	var visit func(tr *simulation.TransactionTrace)
+	visit = func(tr *simulation.TransactionTrace) {
+		if own(tr) {
+			for _, op := range tr.ApprovalProgramTrace {
+				d.ran[i][op.PC] = true
+			}
+		}
+		for n := range tr.InnerTraces {
+			visit(&tr.InnerTraces[n])
+		}
+	}
+	for _, a := range d.last[i].Txns {
+		if a.Trace != nil {
+			visit(a.Trace)
+		}
+	}
+	path := d.last[i].FailedAt
+	if len(path) == 0 || d.last[i].Txns[path[0]].Trace == nil {
+		return
+	}
+	tr := d.last[i].Txns[path[0]].Trace
+	for _, n := range path[1:] {
+		if int(n) >= len(tr.InnerTraces) {
+			return
+		}
+		tr = &tr.InnerTraces[n]
+	}
+	if own(tr) && len(tr.ApprovalProgramTrace) > 0 {
+		d.failed[i][tr.ApprovalProgramTrace[len(tr.ApprovalProgramTrace)-1].PC] = true
+	}
+}
+
+// missed lists the operations of the program that never ran, and the
+// assertions that never failed. figures.txt keeps both lists.
+func (d *duel) missed(i int) (list []string) {
+	text, e := avm.Disassemble(d.w[i].code.approval)
+	check(d.t, e)
+	ops, e := avm.AssembleString(text)
+	check(d.t, e)
+	lines := strings.Split(text, "\n")
+	for _, pc := range slices.Sorted(maps.Keys(ops.OffsetToSource)) {
+		switch op := lines[ops.OffsetToSource[pc].Line]; {
+		case !d.ran[i][pc]:
+			list = append(list, op)
+		case op == "assert" && !d.failed[i][pc]:
+			if i == 1 {
+				op = d.c.site(d.t, fmt.Sprint(pc))
+			}
+			list = append(list, fmt.Sprintf("%d %q holds", pc, op))
+		}
+	}
+	return list
+}
+
+func (d *duel) cost(i int) int { return d.w[i].records[len(d.w[i].records)-1].Cost }
+
+// helperSource is an application between the user and the example. With the
+// first argument "c" it calls application 1 with the other arguments, with "s"
+// it leaves its second argument in the slot of Staged.
+const helperSource = `txn NumAppArgs
+bz done
+txna ApplicationArgs 0
+byte "s"
+==
+bnz keep
+itxn_begin
+int appl
+itxn_field TypeEnum
+txna Applications 1
+itxn_field ApplicationID
+int 0
+itxn_field Fee
+int 1
+more:
+dup
+txnas ApplicationArgs
+itxn_field ApplicationArgs
+int 1
++
+dup
+txn NumAppArgs
+<
+bnz more
+pop
+itxn_submit
+itxn NumLogs
+bz done
+itxn LastLog
+log
+b done
+keep:
+txna ApplicationArgs 1
+store 11
+done:
+int 1`
+
+// open makes the ledgers, the application and a funded helper.
+func newDuel(t *testing.T, contract, original string, s *score, r *rand.Rand) *duel {
+	c := built(t, contract)
+	d := &duel{t: t, contract: contract, c: c, score: s, r: r}
+	for i, p := range []pair{{solProgram(t, original, original+".approval.bin"), solProgram(t, original, original+".clear.bin")}, c.pair} {
+		w := open(t, []string{"puya-sol", "TealGo"}[i], p)
+		t.Cleanup(func() { w.l.Close() })
+		w.light, w.boxes = true, []string{firstPage}
+		d.w[i] = w
+	}
+	for _, oc := range []tx.OnCompletion{tx.OptInOC, tx.DeleteApplicationOC, tx.NoOpOC} {
+		d.step("create", func(i int) []tx.Transaction { return []tx.Transaction{d.creation(i, oc)} })
+	}
+	d.step("helper", func(i int) []tx.Transaction {
+		a := d.w[i].create(0, 0, 0, 0, "")
+		a.ApprovalProgram, a.ClearStateProgram = teal(t, 13, helperSource), teal(t, 13, "int 1")
+		return []tx.Transaction{a}
+	})
+	d.helper = d.last[0].Txns[0].Txn.ApplyData.ApplicationID
+	return d
+}
+
+func (d *duel) creation(i int, oc tx.OnCompletion) tx.Transaction {
+	a := d.w[i].create(1, 2, 0, 0, "")
+	a.OnCompletion = oc
+	return a
+}
+
+func (d *duel) fund() {
+	d.step("fund", func(i int) []tx.Transaction { return []tx.Transaction{d.w[i].pay(0, 2_000_000)} })
+}
+
+// call has the box and the other resources that either program could need.
+func (d *duel) call(i, sender int, m route, args ...[]byte) tx.Transaction {
+	sig := m.sig
+	if i == 0 && m.other != "" {
+		sig = m.other
+	}
+	a := d.w[i].app(sender, method(sig), args...)
+	d.refer(&a, 0)
+	return a
+}
+
+func (d *duel) refer(a *tx.Transaction, index uint64) {
+	a.Boxes = []tx.BoxRef{{Index: index, Name: []byte(firstPage)}}
+	if d.contract == "issuer" {
+		a.ForeignApps = append(a.ForeignApps, d.helper, missing)
+		if d.coin != 0 {
+			a.ForeignAssets = []basics.AssetIndex{d.coin}
+		}
+		if len(a.ApplicationArgs) > 1 && len(a.ApplicationArgs[1]) == 32 && !alias(a.ApplicationArgs[1]) {
+			a.Accounts = []basics.Address{basics.Address(a.ApplicationArgs[1])}
+		}
+	}
+}
+
+const missing basics.AppIndex = 999_999
+
+func alias(b []byte) bool { return bytes.Equal(b[:24], make([]byte, 24)) }
+
+func through(d *duel, i int, a tx.Transaction) tx.Transaction {
+	b := d.w[i].app(1, "")
+	b.ApplicationID, b.Fee.Raw = d.helper, 3000
+	b.ApplicationArgs = append([][]byte{[]byte("c")}, a.ApplicationArgs...)
+	b.ForeignApps = []basics.AppIndex{a.ApplicationID}
+	d.refer(&b, 1)
+	return b
+}
+
+func (d *duel) one(of ...int) int { return of[d.r.Intn(len(of))] }
+func (d *duel) chance(percent int) bool {
+	return d.r.Intn(100) < percent
+}
+
+// turn is a call that was chosen once and is then made for both ledgers.
+type turn struct {
+	route    route
+	sender   int
+	args     [][]byte
+	oc       tx.OnCompletion
+	selector string // another selector instead of the method
+	bare     bool   // no arguments
+	inner    bool
+	fee      uint64
+	pay      *tx.Transaction // a payment instead of a call
+	stash    []byte          // the helper leaves these bytes in the slot
+}
+
+func (d *duel) build(i int, list []turn) []tx.Transaction {
+	var group []tx.Transaction
+	for _, m := range list {
+		if m.pay != nil {
+			group = append(group, *m.pay)
+			continue
+		}
+		if m.stash != nil {
+			a := d.w[i].app(1, "")
+			a.ApplicationID, a.ApplicationArgs = d.helper, [][]byte{[]byte("s"), m.stash}
+			group = append(group, a)
+			continue
+		}
+		args := m.args
+		if i == 0 && d.contract == "wire" && len(args) > 0 && len(args[0]) > 0 {
+			// The original takes a uint64 for each narrower integer.
+			args = slices.Clone(args)
+			args[0] = append(make([]byte, 6), args[0]...)
+		}
+		a := d.call(i, m.sender, m.route, args...)
+		if m.selector != "" {
+			a.ApplicationArgs = [][]byte{[]byte(m.selector)}
+		}
+		if m.bare {
+			a.ApplicationArgs = nil
+		}
+		if a.OnCompletion = m.oc; m.oc == tx.UpdateApplicationOC {
+			a.ApprovalProgram, a.ClearStateProgram = d.w[i].code.approval, d.w[i].code.clear
+		}
+		a.Fee.Raw = m.fee
+		if m.inner {
+			a = through(d, i, a)
+		}
+		group = append(group, a)
+	}
+	return group
+}
+
+// choose makes a valid call most of the time and otherwise one with a single defect.
+func (d *duel) choose(routes []route) (turn, string) {
+	m := turn{route: routes[d.r.Intn(len(routes))], sender: d.one(0, 0, 0, 1, 2, 3), fee: 2000}
+	for _, f := range m.route.args {
+		m.args = append(m.args, f(d))
+	}
+	at, label := 0, m.route.sig
+	if len(m.args) > 0 {
+		at = d.r.Intn(len(m.args))
+	}
+	switch defect := d.r.Intn(40); {
+	case defect == 0 && len(m.args) > 0:
+		m.args, label = m.args[:len(m.args)-1], "missing argument"
+	case defect == 1 && len(m.args) > 0:
+		m.args[at], label = m.args[at][:len(m.args[at])-1], "short argument"
+	case defect == 2 && len(m.args) > 0:
+		m.args[at], label = append(slices.Clone(m.args[at]), 0), "long argument"
+	case defect == 3 && len(m.args) > 0:
+		m.args[at], label = []byte{}, "empty argument"
+	case defect == 4:
+		m.oc = []tx.OnCompletion{tx.OptInOC, tx.CloseOutOC, tx.ClearStateOC, tx.UpdateApplicationOC, tx.DeleteApplicationOC}[d.r.Intn(5)]
+		label = "action " + m.oc.String()
+	case defect == 5:
+		m.bare = d.chance(25)
+		m.selector, label = []string{"\x01\x02\x03\x04", "\x01", string(unhex(method(m.route.sig))) + "\x00"}[d.r.Intn(3)], "selector"
+	case defect == 6:
+		m.fee, label = 1000, "one fee "+label
+	case defect < 10 && d.contract != "counter": // see TestPuyaSolDifferences
+		m.inner, label = true, "inner "+label
+	}
+	return m, label
+}
+
+// value goes to the application right before a call. That is how the original
+// receives msg.value.
+func (d *duel) value(to basics.Address) turn {
+	a := d.w[0].pay(1, uint64(d.one(0, 1, 5000)))
+	a.Receiver = to
+	return turn{pay: &a}
+}
+
+func (d *duel) random(routes []route, groups int) {
+	for range groups {
+		var list []turn
+		var labels []string
+		for range d.one(1, 1, 1, 2, 3, 4) {
+			switch n := d.r.Intn(30); {
+			case n == 0:
+				list, labels = append(list, d.value(d.w[0].id.Address())), append(labels, "value")
+			case n == 1:
+				list, labels = append(list, d.value(d.w[0].addrs[5])), append(labels, "payment")
+			case n < 6 && d.contract == "staged":
+				list, labels = append(list, turn{stash: [][]byte{word(77), []byte("x")}[d.r.Intn(2)]}), append(labels, "stash")
+			}
+			m, label := d.choose(routes)
+			list, labels = append(list, m), append(labels, label)
+		}
+		d.step(strings.Join(labels, " + "), func(i int) []tx.Transaction { return d.build(i, list) })
+		if d.contract == "issuer" && d.coin == 0 {
+			if id := d.w[1].state()["asset"].Uint; id != 0 {
+				d.coin = basics.AssetIndex(id)
+				d.step("join", func(i int) []tx.Transaction { return []tx.Transaction{d.w[i].move(7, 7, d.coin, 0)} })
+			}
+		}
+	}
+}
+
+func word32(n uint64) []byte { return append(make([]byte, 24), word(n)...) }
+
+// Generators of arguments.
+
+func wideArg(d *duel) []byte {
+	n := new(big.Int).Rand(d.r, new(big.Int).Lsh(big.NewInt(1), uint(d.one(1, 8, 64, 255, 256))))
+	switch d.r.Intn(12) {
+	case 0:
+		n.SetInt64(0)
+	case 1:
+		n.Sub(new(big.Int).Lsh(big.NewInt(1), 256), big.NewInt(1))
+	case 2:
+		n.Lsh(big.NewInt(1), uint(d.r.Intn(256)))
+	case 3, 4: // what is left up to the largest sum, or one more
+		var key string
+		if d.contract == "tally" {
+			key = "total"
+		} else if d.contract == "counter" {
+			key = "count"
+		}
+		now := new(big.Int).SetBytes([]byte(d.w[1].state()[key].Bytes))
+		n.Sub(new(big.Int).Lsh(big.NewInt(1), 256), now)
+		n.Sub(n, big.NewInt(int64(1-d.r.Intn(2))))
+		if n.BitLen() > 256 {
+			n.SetInt64(1)
+		}
+	}
+	return n.FillBytes(make([]byte, 32))
+}
+
+func wordArg(d *duel) []byte {
+	return word([]uint64{0, 1, 5, 11, 1_000_000, 1_000_001, 1 << 63, ^uint64(0), d.r.Uint64()}[d.r.Intn(9)])
+}
+
+func smallArg(d *duel) []byte { return word(uint64(d.r.Intn(5))) }
+
+func shortArg(d *duel) []byte {
+	return word([]uint64{0, 1, 255, 256, 65535, uint64(d.r.Intn(65536))}[d.r.Intn(6)])[6:]
+}
+
+func accountArg(d *duel) []byte {
+	w := d.w[0]
+	id := func(n basics.AppIndex) []byte { return append(make([]byte, 24), word(uint64(n))...) }
+	self := w.id.Address()
+	return [][]byte{w.addrs[7][:], w.addrs[7][:], w.addrs[7][:], w.addrs[2][:], self[:], id(w.id), id(d.helper), id(missing), make([]byte, 32)}[d.r.Intn(9)]
+}
+
+type gen = func(*duel) []byte
+
+var routesOf = map[string][]route{
+	"counter": {{sig: "count()uint256"}, {sig: "owner()address"}, {sig: "increment(uint256)uint256", args: []gen{wideArg}}, {sig: "increment(uint256)uint256", args: []gen{wideArg}},
+		{sig: "__postInit(uint256)void", args: []gen{wideArg}}},
+	"admin":   {{sig: "calls()uint64"}, {sig: "adminOnly()void"}},
+	"issuer":  {{sig: "asset()uint64"}, {sig: "create()uint64"}, {sig: "send(address,uint64)void", args: []gen{accountArg, wordArg}}, {sig: "send(address,uint64)void", args: []gen{accountArg, wordArg}}},
+	"bitmath": {{sig: "msb(uint256)uint256", args: []gen{wideArg}}, {sig: "lsb(uint256)uint256", args: []gen{wideArg}}},
+	"staged":  {{sig: "stage(uint64)void", args: []gen{wordArg}}, {sig: "read(uint64)uint64", args: []gen{smallArg}}},
+	"wire":    {{sig: "roundTrip(uint16,address)(uint16,address)", other: "roundTrip(uint64,address)(uint16,address)", args: []gen{shortArg, accountArg}}},
+	"tally":   {{sig: "total()uint256"}, {sig: "add(uint256)uint256", args: []gen{wideArg}}},
+}
+
+var originals = map[string]string{
+	"counter": "Counter", "admin": "Admin", "issuer": "Issuer", "bitmath": "BitMathCaller", "staged": "Staged",
+	"wire": "Wire", "tally": "Tally", "lowfee": "LowFeeOnly", "hashlock": "HashLock", "callone": "CallOneApp",
+}
+
+func needPrograms(t *testing.T) {
+	if os.Getenv("PUYASOL_PROGRAMS") == "" {
+		t.Skip("no programs of puya-sol, see MIT/puya-sol-examples/README.md")
+	}
+}
+
+func TestPuyaSol(t *testing.T) {
+	needPrograms(t)
+	for _, name := range []string{"counter", "admin", "issuer", "bitmath", "staged", "wire", "tally"} {
+		t.Run(name, func(t *testing.T) {
+			routes, s := routesOf[name], newScore()
+			var d *duel
+			for ledger := range 6 { // a sum near the limit refuses most of what follows
+				d = newDuel(t, name, originals[name], s, rand.New(rand.NewSource(int64(ledger+1))))
+				d.fund()
+				if name == "counter" {
+					for _, m := range routes[:3] {
+						d.step("early "+m.sig, func(i int) []tx.Transaction {
+							return []tx.Transaction{d.call(i, 0, m, [][]byte{word32(1)}[:len(m.args)]...)}
+						})
+					}
+					d.step("early bare", func(i int) []tx.Transaction { return []tx.Transaction{d.w[i].app(0, "")} })
+					start := route{sig: "__postInit(uint256)void"}
+					first := wideArg(d)
+					for _, sender := range []int{1, 0, 0} {
+						// Unlike a constructor in Solidity this one takes a payment, in both.
+						label, paid := start.sig, ledger%2 == 1 && sender == 0
+						if paid {
+							label = "value + " + label
+						}
+						d.step(label, func(i int) []tx.Transaction {
+							group := []tx.Transaction{d.call(i, sender, start, first)}
+							if paid {
+								group = append([]tx.Transaction{d.w[i].pay(0, 5000)}, group...)
+							}
+							return group
+						})
+					}
+				}
+				if name == "issuer" {
+					d.step("mint", func(i int) []tx.Transaction { return []tx.Transaction{d.w[i].mint(1, "other")} })
+					other := d.last[0].Txns[0].Txn.ApplyData.ConfigAsset
+					for _, assets := range [][]basics.AssetIndex{nil, {other}} { // asset 0 is also the first of the list
+						d.step("early send", func(i int) []tx.Transaction {
+							a := d.call(i, 0, routes[2], d.w[i].addrs[7][:], word(0))
+							a.ForeignAssets, a.Fee.Raw = assets, 2000
+							return []tx.Transaction{a}
+						})
+					}
+					d.step("value + create()uint64", func(i int) []tx.Transaction {
+						return []tx.Transaction{d.w[i].pay(0, 1), d.build(i, []turn{{route: routes[1], fee: 2000}})[0]}
+					})
+				}
+				if name == "staged" {
+					list := []turn{{route: routes[0], args: [][]byte{word(9)}, fee: 1000}, d.value(d.w[0].id.Address()), {route: routes[1], args: [][]byte{word(0)}, fee: 1000}}
+					list[1].pay.Amount.Raw = 1
+					d.step("stage(uint64)void + value + read(uint64)uint64", func(i int) []tx.Transaction { return d.build(i, list) })
+				}
+				d.random(routes, 80)
+			}
+			for _, m := range routes {
+				if n := s.seen[m.sig]; n[1] == 0 {
+					t.Errorf("%s was never approved", m.sig)
+				}
+			}
+			t.Log(s.seen)
+			t.Logf("UNREACHED %s: puya-sol %s", name, strings.Join(d.missed(0), "; "))
+			t.Logf("UNREACHED %s: TealGo %s", name, strings.Join(d.missed(1), "; "))
+			d.report(len(d.w[0].code.approval), len(d.w[0].code.clear), len(d.w[1].code.approval), len(d.w[1].code.clear))
+		})
+	}
+	for _, name := range []string{"lowfee", "hashlock", "callone"} {
+		t.Run(name, func(t *testing.T) { signatureDuel(t, name) })
+	}
+}
+
+func (d *duel) report(sizes ...int) {
+	d.t.Logf("FIGURES %s: %d groups, %d approved, bytes %v, highest cost of a call %d and %d, cost of all single calls %d and %d",
+		d.contract, d.groups, d.approved, sizes, d.peak[0], d.peak[1], d.sum[0], d.sum[1])
+}
+
+// Signature programs. An account signed both programs, so that the
+// transactions are equal to the last byte. The accounts of the programs
+// themselves have different addresses.
+func signatureDuel(t *testing.T, name string) {
+	c := signed(t, name)
+	programs := [2][]byte{solProgram(t, originals[name], originals[name]+".bin"), c.pair.approval}
+	s := newScore()
+	d := &duel{t: t, contract: name, c: c, score: s, r: rand.New(rand.NewSource(7))}
+	for i, arm := range []string{"puya-sol", "TealGo"} {
+		w := open(t, arm, pair{programs[i], nil})
+		t.Cleanup(func() { w.l.Close() })
+		w.light = true
+		d.w[i] = w
+		if name == "callone" {
+			w.fill1234()
+		}
+		fund := w.pay(1, 5_000_000)
+		fund.Receiver = basics.Address(avm.HashProgram(programs[i]))
+		w.must("fund", fund)
+	}
+	run := func(i int, a tx.Transaction, args [][]byte, delegate, keep bool) (bool, int) {
+		w := d.w[i]
+		a.GenesisHash, a.FirstValid = gh, w.l.Latest()+1
+		a.LastValid += a.FirstValid
+		if !delegate {
+			a.Sender = basics.Address(avm.HashProgram(programs[i]))
+		}
+		stxn := tx.SignedTxn{Txn: a, Lsig: tx.LogicSig{Logic: programs[i], Args: args}}
+		if delegate {
+			stxn.Lsig.Sig = w.keys[1].Sign(avm.Program(programs[i]))
+		}
+		res, e := w.simulate([]tx.SignedTxn{stxn})
+		if e != nil {
+			d.last[i] = simulation.TxnGroupResult{FailureMessage: e.Error()}
+			return false, 0
+		}
+		d.last[i] = res.TxnGroups[0]
+		if res.Block == nil {
+			return false, 0
+		}
+		if keep {
+			check(t, w.l.AddValidatedBlock(*res.Block, agreement.Certificate{}))
+		}
+		return true, res.TxnGroups[0].Txns[0].LogicSigBudgetConsumed
+	}
+	compare := func(a tx.Transaction, args [][]byte, delegate, keep bool) bool {
+		t.Helper()
+		d.groups++
+		x, costX := run(0, a, args, delegate, keep)
+		y, costY := run(1, a, args, delegate, keep)
+		if x != y {
+			d.differs("signature", fmt.Sprintf("outcome of %+v %x", a, args), x, y)
+		}
+		if x {
+			d.approved++
+			for i, cost := range []int{costX, costY} {
+				d.sum[i] += cost
+				d.peak[i] = max(d.peak[i], cost)
+			}
+			own := func(i int) uint64 { return d.w[i].balance(basics.Address(avm.HashProgram(programs[i]))) }
+			if own(0) != own(1) || d.holdings(0) != d.holdings(1) {
+				d.differs("signature", "balances", own(0), own(1))
+			}
+		}
+		return x
+	}
+	for range 400 {
+		a, args := d.transaction()
+		compare(a, args, d.chance(80), false)
+	}
+	// These are kept. The last one closes the account where a program allows it.
+	good := d.approvedTransaction()
+	args := d.secret()
+	for _, delegate := range []bool{true, false} {
+		if !compare(good, args, delegate, true) {
+			t.Fatal("not approved", delegate, d.last[0].FailureMessage)
+		}
+	}
+	closing := good
+	if closing.Type == protocol.PaymentTx {
+		closing.CloseRemainderTo = d.w[0].addrs[4]
+		if compare(closing, args, false, true) != (name == "lowfee") {
+			t.Fatal("close")
+		}
+	}
+
+	// Without a ledger every field can have any value, also the last round.
+	proto := config.Consensus[d.w[0].proto]
+	evals, passed := 0, 0
+	for range 4000 {
+		a, args := d.transaction()
+		if d.chance(50) {
+			a = d.approvedTransaction()
+			args = d.secret()
+			d.disturb(&a)
+		}
+		a.LastValid = []basics.Round{1000, 59_999_999, 60_000_000, 60_000_001, basics.Round(d.r.Uint64())}[d.r.Intn(5)]
+		var pass [2]bool
+		for i, p := range programs {
+			ep := avm.NewSigEvalParams([]tx.SignedTxn{{Txn: a, Lsig: tx.LogicSig{Logic: p, Args: args}}}, &proto, avm.NoHeaderLedger{})
+			ok, _, e := avm.EvalSignatureProgram(p, args, 0, ep)
+			pass[i] = ok && e == nil
+		}
+		if evals++; pass[0] != pass[1] {
+			d.differs("evaluation", fmt.Sprintf("outcome of %+v %x", a, args), pass[0], pass[1])
+		}
+		if pass[0] {
+			passed++
+		}
+	}
+	if passed == 0 || passed == evals {
+		t.Fatal("one sided sample", passed)
+	}
+	t.Logf("EVALUATIONS %s: %d, %d approved", name, evals, passed)
+	d.report(len(programs[0]), len(programs[1]))
+}
+
+func (d *duel) approvedTransaction() tx.Transaction {
+	w := d.w[0]
+	a := w.pay(1, 5)
+	a.Receiver = w.addrs[3]
+	if d.contract == "callone" {
+		a = w.app(1, "")
+		a.ApplicationID = 1234
+	}
+	a.LastValid = 100
+	return a
+}
+
+// secret opens HashLock. The ledger refuses an argument that nobody reads.
+func (d *duel) secret() [][]byte {
+	if d.contract != "hashlock" {
+		return nil
+	}
+	return [][]byte{blob([]byte("open sesame"))}
+}
+
+// disturb changes at most one field.
+func (d *duel) disturb(a *tx.Transaction) {
+	w := d.w[0]
+	switch d.r.Intn(9) {
+	case 0:
+		a.Fee.Raw = uint64(d.one(0, 999, 1001, 1999, 2000, 2001, 5000))
+	case 1:
+		a.RekeyTo = w.addrs[4]
+	case 2:
+		if a.Type == protocol.PaymentTx {
+			a.CloseRemainderTo = w.addrs[4]
+		} else {
+			a.OnCompletion = tx.OnCompletion(d.r.Intn(6))
+		}
+	case 3:
+		if a.Type == protocol.ApplicationCallTx {
+			a.ApplicationID = basics.AppIndex(d.one(0, 1001, 1233, 1235))
+		} else {
+			a.Amount.Raw = d.r.Uint64()
+		}
+	case 4:
+		a.Note = []byte("note")
+	case 5:
+		a.Lease[0] = 1
+	}
+}
+
+// transaction makes any type, with fields that matter to the programs.
+func (d *duel) transaction() (tx.Transaction, [][]byte) {
+	w := d.w[0]
+	a := d.approvedTransaction()
+	if d.chance(35) {
+		h := a.Header
+		switch d.r.Intn(6) {
+		case 0:
+			a = w.mint(1, "coin")
+		case 1:
+			a = w.move(1, 1, 7, 0)
+			if d.chance(50) {
+				a.AssetCloseTo = w.addrs[4]
+			}
+		case 2:
+			a = tx.Transaction{Type: protocol.KeyRegistrationTx}
+		case 3:
+			a = tx.Transaction{Type: protocol.AssetFreezeTx}
+			a.FreezeAsset, a.FreezeAccount = 7, w.addrs[2]
+		case 4:
+			a = w.pay(1, 5)
+			a.Receiver = w.addrs[3]
+		case 5:
+			a = w.app(1, "")
+			a.ApplicationID = basics.AppIndex(d.one(1001, 1234))
+		}
+		h.Sender, a.Header = w.addrs[1], h
+	}
+	d.disturb(&a)
+	args := d.secret()
+	if d.contract == "hashlock" && d.chance(50) {
+		secret := args[0]
+		args = [][][]byte{nil, {[]byte("open sesame")}, {append(slices.Clone(secret), 0)}, {secret[:len(secret)-1]}, {{0}}, {{}}, {blob(nil)},
+			{blob([]byte("open sesamo"))}, {secret, []byte("more")}, {blob(make([]byte, 100))}, {append([]byte{1}, secret[1:]...)}}[d.r.Intn(11)]
+	}
+	return a, args
+}
+
+// Where the two programs differ on purpose. The README lists these.
+func TestPuyaSolDifferences(t *testing.T) {
+	needPrograms(t)
+	start := func(contract string) *duel {
+		return newDuel(t, contract, originals[contract], newScore(), rand.New(rand.NewSource(1)))
+	}
+	// both runs a group and wants an approval of the named sides alone.
+	both := func(d *duel, want [2]bool, reason string, make func(i int) tx.Transaction) {
+		t.Helper()
+		for i := range d.w {
+			if ok := d.only(i, "difference", make(i)); ok != want[i] {
+				t.Fatalf("%s %s: %s", d.contract, d.w[i].arm, d.last[i].FailureMessage)
+			}
+			if !want[i] {
+				contains(t, d.last[i].FailureMessage, reason)
+			}
+		}
+	}
+	t.Run("caller", func(t *testing.T) {
+		// The original names a calling application by 24 zero bytes and its
+		// number, the example by its account.
+		d := start("counter")
+		d.fund()
+		init := route{sig: "__postInit(uint256)void"}
+		d.step("start", func(i int) []tx.Transaction { return []tx.Transaction{d.call(i, 0, init, word32(5))} })
+		both(d, [2]bool{true, true}, "", func(i int) tx.Transaction {
+			return through(d, i, d.call(i, 1, route{sig: "increment(uint256)uint256"}, word32(2)))
+		})
+		account := d.helper.Address()
+		for i, caller := range [][]byte{word32(uint64(d.helper)), account[:]} {
+			got := d.last[i].Txns[0].Txn.EvalDelta.InnerTxns[0].EvalDelta.Logs
+			event := string(unhex(method("Incremented(address,uint256)"))) + string(caller) + string(word32(7))
+			if !slices.Equal(got, []string{event, "\x15\x1f\x7c\x75" + string(word32(7))}) {
+				t.Fatalf("%s logs %x", d.w[i].arm, got)
+			}
+		}
+		if d.stored(0) != d.stored(1) {
+			t.Fatal("stored values")
+		}
+	})
+	t.Run("box", func(t *testing.T) {
+		// The original keeps its variables in a box. The call must name it and
+		// the application must hold the minimum balance for it.
+		d := start("tally")
+		add := func(i int) tx.Transaction { return d.call(i, 1, route{sig: "add(uint256)uint256"}, word32(2)) }
+		both(d, [2]bool{false, true}, "below min", add)
+		d.only(0, "fund", d.w[0].pay(0, 2_000_000))
+		both(d, [2]bool{false, true}, "invalid Box reference", func(i int) tx.Transaction {
+			a := add(i)
+			a.Boxes = nil
+			return a
+		})
+	})
+	t.Run("selector", func(t *testing.T) {
+		// A Solidity uint16 is a uint64 in the signature of the original.
+		d := start("wire")
+		m := routesOf["wire"][0]
+		here, there := d.w[0].app(1, method(m.sig), word(7)[6:], d.w[0].addrs[1][:]), d.w[0].app(1, method(m.other), word(7), d.w[0].addrs[1][:])
+		for n, a := range []tx.Transaction{there, here} {
+			for i := range d.w {
+				if d.only(i, "selector", a) != (n == i) {
+					t.Fatal(n, i, d.last[i].FailureMessage)
+				}
+			}
+		}
+		// The original refuses what does not fit, here it cannot be written.
+		if d.only(0, "too large", d.w[0].app(1, method(m.other), word(65536), d.w[0].addrs[1][:])) {
+			t.Fatal("65536 fits")
+		}
+	})
+}

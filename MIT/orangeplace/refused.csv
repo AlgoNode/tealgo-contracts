@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1OrangePlace,frozen in,a payment to a frozen holding
+TestM1OrangePlace,missing from,a payment in an asset that somebody does not hold
+TestM1OrangePlace,read budget exceeded,a call with too few references for the box

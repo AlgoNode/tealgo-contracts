@@ -1,0 +1,1426 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Derived from algorandfoundation/xgov-beta-sc, tags v1.0.0, v2.0.0, v3.0.0 and
+# council-v1.1.2-mainnet. Copyright Algorand Foundation, the author that its
+# pyproject.toml names. License: GNU Affero General Public License version 3
+# (AGPL-3.0), see the file LICENSE. Changed on 2026-12-26: tables of the ports to TealGo, 2026-12-28: follow their newest text.
+family,pc,site,why
+v1,397,global byte slices,
+v1,402,global integers,
+v1,406,local byte slices,
+v1,410,local integers,
+v1,415,-,the sizes of the state were checked
+v1,419,-,the sizes of the state were checked
+v1,423,-,the sizes of the state were checked
+v1,427,-,the sizes of the state were checked
+v1,431,-,the sizes of the state were checked
+v1,435,-,the sizes of the state were checked
+v1,438,-,the sizes of the state were checked
+v1,441,-,the sizes of the state were checked
+v1,445,-,the sizes of the state were checked
+v1,449,-,the sizes of the state were checked
+v1,453,-,the sizes of the state were checked
+v1,457,-,the sizes of the state were checked
+v1,461,-,the sizes of the state were checked
+v1,465,-,the sizes of the state were checked
+v1,469,-,the sizes of the state were checked
+v1,473,-,the sizes of the state were checked
+v1,477,-,the sizes of the state were checked
+v1,481,-,the sizes of the state were checked
+v1,485,-,the sizes of the state were checked
+v1,489,-,the sizes of the state were checked
+v1,493,-,the sizes of the state were checked
+v1,497,-,the sizes of the state were checked
+v1,501,-,the sizes of the state were checked
+v1,584,-,the call has arguments
+v1,620,return false,
+v1,624,action,
+v1,627,action,
+v1,633,action,
+v1,636,action,
+v1,652,action,
+v1,655,action,
+v1,664,action,
+v1,667,action,
+v1,681,action,
+v1,684,action,
+v1,685,too few arguments,
+v1,696,action,
+v1,699,action,
+v1,713,action,
+v1,716,action,
+v1,717,too few arguments,
+v1,721,"GetBit(txn.ApplicationArgs[1], 0)",
+v1,730,action,
+v1,733,action,
+v1,742,action,
+v1,745,action,
+v1,746,too few arguments,
+v1,749,too few arguments,
+v1,752,too few arguments,
+v1,768,action,
+v1,771,action,
+v1,772,too few arguments,
+v1,783,action,
+v1,786,action,
+v1,795,action,
+v1,798,action,
+v1,812,action,
+v1,815,action,
+v1,816,too few arguments,
+v1,819,too few arguments,
+v1,830,action,
+v1,833,action,
+v1,837,txn.GroupIndex - 1,
+v1,839,-,the group has an earlier transaction
+v1,843,payment expected,
+v1,844,too few arguments,
+v1,847,too few arguments,
+v1,850,too few arguments,
+v1,853,too few arguments,
+v1,864,creation,
+v1,868,creation,
+v1,869,too few arguments,
+v1,893,proposal.VoteOpenedAt,
+v1,894,global.LatestTimestamp - proposal.VoteOpenedAt|proposal.VoteOpenedAt,
+v1,903,proposal.Category,
+v1,905,proposal.Category,
+v1,958,CellUint(value),
+v1,1042,proposer only,
+v1,1046,Status,
+v1,1048,Status,
+v1,1055,Finalized,
+v1,1056,Finalized,
+v1,1060,wrong status,
+v1,1099,missing setting,
+v1,1102,"CellUint(value)|amount * Setting(""proposal_commitment_bps"")",
+v1,1114,Registry,
+v1,1117,"OtherGlobalRaw(Registry, key)|Registry",
+v1,1163,Registry,
+v1,1166,"OtherGlobalRaw(Registry, key)|Registry",
+v1,1167,missing setting,
+v1,1191,missing setting,
+v1,1192,CellUint(value),
+v1,1193,registry is paused,
+v1,1201,Proposer,
+v1,1202,Proposer,
+v1,1212,CellBytes(value),
+v1,1216,"AsAddress(SettingBytes(""xgov_daemon""))",
+v1,1225,Registry,
+v1,1226,Registry,
+v1,1234,Locked,
+v1,1238,Receiver: to|AsAddress(Proposer)|AsAddress(proposal.Proposer)|Proposer|proposal.Proposer,
+v1,1246,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+v1,1255,Locked,
+v1,1265,-,the same call has read or written this value
+v1,1272,-,the group has this transaction
+v1,1277,another application,
+v1,1280,Group(at).ApplicationArgs[0],
+v1,1283,-,the router has read it before
+v1,1287,another method,
+v1,1297,applications only,
+v1,1302,proposal.Proposer = txn.ApplicationArgs[1],
+v1,1307,-,the same call has read or written this value
+v1,1315,CellBytes(value),
+v1,1373,CellUint(size),
+v1,1436,CellUint(votes),
+v1,1476,-,the same call has read or written this value
+v1,1481,-,the same call has read or written this value
+v1,1486,-,the same call has read or written this value
+v1,1503,proposer only,
+v1,1507,proposal.Status,
+v1,1508,proposal.Status,
+v1,1514,proposal.Finalized,
+v1,1515,proposal.Finalized,
+v1,1519,wrong status,
+v1,1522,txn.ApplicationArgs[1][2:],
+v1,1529,Btoi(txn.ApplicationArgs[2]),
+v1,1535,Btoi(txn.ApplicationArgs[3]),
+v1,1544,title is too long,
+v1,1549,title is empty,
+v1,1563,funding type,
+v1,1591,missing setting,
+v1,1625,missing setting,
+v1,1631,CellUint(value),
+v1,1632,amount is too low,
+v1,1636,CellUint(value),
+v1,1637,amount is too high,
+v1,1644,-,the group has an earlier transaction
+v1,1650,-,the same call has read it before
+v1,1652,payment sender,
+v1,1655,-,the group has an earlier transaction
+v1,1660,payment receiver,
+v1,1663,-,the group has an earlier transaction
+v1,1666,payment amount,
+v1,1671,proposal.Title = name,
+v1,1705,missing setting,
+v1,1743,missing setting,
+v1,1744,CellUint(value),
+v1,1751,"proposal.Category = proposal.CategoryOf(amount, large)",
+v1,1756,proposal.FundingType = kind,
+v1,1764,proposal.Requested = amount,
+v1,1767,Btoi(txn.ApplicationArgs[4]),
+v1,1771,proposal.Focus = Btoi(txn.ApplicationArgs[4]),
+v1,1778,proposal.Locked = deposit,
+v1,1783,proposal.OpenedAt = global.LatestTimestamp,
+v1,1786,-,the same call has read or written this value
+v1,1799,"proposal.Category = proposal.CategoryOf(amount, large)",
+v1,1807,"proposal.Category = proposal.CategoryOf(amount, large)",
+v1,1831,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v1,1833,empty part,
+v1,1837,Uploaded = 1,
+v1,1848,BoxDelete(metadata),
+v1,1852,-,the call has read the first two bytes
+v1,1858,-,one reference allows more than the longest argument
+v1,1862,BoxLen(metadata),
+v1,1863,no description,
+v1,1866,-,the same call has used this box before
+v1,1867,-,the same call has seen that the box exists
+v1,1870,-,"a box has at most 32,768 bytes"
+v1,1874,"BoxResize(metadata, size+added)",
+v1,1877,-,the call has read the first two bytes
+v1,1884,"BoxReplace(metadata, size, part)",
+v1,1893,registry only,
+v1,1897,Status,
+v1,1899,Status,
+v1,1906,Finalized,
+v1,1907,Finalized,
+v1,1929,Proposer,
+v1,1935,BoxDelete(metadata),
+v1,1939,-,the same call has read or written this value
+v1,1965,proposal.OpenedAt,
+v1,1966,global.LatestTimestamp-proposal.OpenedAt|proposal.OpenedAt,
+v1,1975,proposal.Category,
+v1,1977,proposal.Category,
+v1,2017,missing setting,
+v1,2020,CellUint(value),
+v1,2021,too early,
+v1,2024,-,the same call has read or written this value
+v1,2029,proposal.SubmittedAt = global.LatestTimestamp,
+v1,2054,missing setting,
+v1,2059,proposal.Uploaded,
+v1,2060,no description|proposal.Uploaded,
+v1,2096,missing setting,
+v1,2103,CellBytes(value),
+v1,2107,"AsAddress(proposal.SettingBytes(""xgov_daemon""))",
+v1,2110,CellUint(value)|fee*share,
+v1,2205,daemon only,
+v1,2209,proposal.Status,
+v1,2211,proposal.Status,
+v1,2212,wrong status,
+v1,2249,txn.ApplicationArgs[1][2:],
+v1,2265,-,the call has read the first two bytes
+v1,2275,-,"an index is less than 65,536"
+v1,2278,"Extract(voters, i*40, 40)",
+v1,2280,-,each element has 40 bytes
+v1,2286,-,each element has 40 bytes
+v1,2293,"BoxLen(""V"" + who)",
+v1,2297,voter has a box,
+v1,2300,no votes,
+v1,2307,-,the same call has used this box before
+v1,2312,assigned,
+v1,2314,assigned++|assigned,
+v1,2318,-,the same call has read or written this value
+v1,2323,proposal.AssignedVotes,
+v1,2324,proposal.AssignedVotes += votes|proposal.AssignedVotes,
+v1,2328,-,the same call has read or written this value
+v1,2340,assigned,
+v1,2345,proposal.Members,
+v1,2346,proposal.Members|assigned,
+v1,2354,proposal.AssignedVotes,
+v1,2359,proposal.MemberVotes,
+v1,2360,proposal.MemberVotes|proposal.AssignedVotes,
+v1,2361,sum of votes,
+v1,2365,-,the same call has read or written this value
+v1,2370,proposal.VoteOpenedAt = global.LatestTimestamp,
+v1,2391,registry only,
+v1,2395,proposal.Status,
+v1,2398,proposal.Status,
+v1,2420,Btoi(txn.ApplicationArgs[2]),
+v1,2425,Btoi(txn.ApplicationArgs[3]),
+v1,2436,"BoxGet(""V"" + txn.ApplicationArgs[1])",
+v1,2482,-,the same call has used this box before
+v1,2483,-,the same call has seen that the box exists
+v1,2485,-,the box has nine bytes
+v1,2495,"BoxPut(""V""+txn.ApplicationArgs[1], Itob(votes)+""\x80"")",
+v1,2500,proposal.Voted,
+v1,2502,proposal.Voted++|proposal.Voted,
+v1,2506,-,the same call has read or written this value
+v1,2508,-,the box has nine bytes
+v1,2514,-,the voter has enough votes
+v1,2520,-,the voter has enough votes
+v1,2525,proposal.Approvals,
+v1,2528,proposal.Approvals += yes|proposal.Approvals,
+v1,2532,-,the same call has read or written this value
+v1,2537,proposal.Rejections,
+v1,2540,proposal.Rejections += no|proposal.Rejections,
+v1,2544,-,the same call has read or written this value
+v1,2549,proposal.Nulls,
+v1,2550,proposal.Nulls += rest|proposal.Nulls,
+v1,2554,-,the same call has read or written this value
+v1,2561,-,the same call has used this box before
+v1,2568,-,the same call has seen that the box exists
+v1,2571,"GetBit(box, 64)",
+v1,2618,-,the box has nine bytes
+v1,2625,yes+no,
+v1,2627,-,both numbers have eight bytes
+v1,2737,proposal.Status,
+v1,2740,proposal.Status,
+v1,2741,wrong status,
+v1,2747,missing setting,
+v1,2755,proposal.Voted,
+v1,2760,proposal.Members,
+v1,2761,proposal.Members|proposal.Voted,
+v1,2766,vote is open,
+v1,2777,-,the same call has read it before
+v1,2806,missing setting,
+v1,2811,proposal.Members,
+v1,2812,"proposal.Setting(forCategory(""quorum_"")) * proposal.Members|CellUint(value)|proposal.Members",
+v1,2828,-,the same call has read it before
+v1,2866,missing setting,
+v1,2871,proposal.Approvals,
+v1,2876,proposal.Rejections,
+v1,2877,proposal.Approvals + proposal.Rejections|proposal.Approvals|proposal.Rejections,
+v1,2882,proposal.Nulls,
+v1,2883,proposal.Approvals + proposal.Rejections + proposal.Nulls|proposal.Nulls,
+v1,2890,proposal.MemberVotes,
+v1,2891,share * proposal.MemberVotes|CellUint(value)|proposal.MemberVotes,
+v1,2901,proposal.Voted,
+v1,2904,proposal.Voted,
+v1,2920,-,the same call has read it before
+v1,2925,-,the same call has read it before
+v1,2933,-,the same call has read or written this value
+v1,2938,-,the same call has read or written this value
+v1,2943,Proposer,
+v1,3097,CellBytes(value),
+v1,3101,"AsAddress(proposal.SettingBytes(""xgov_council""))",
+v1,3103,council only,
+v1,3107,proposal.Status,
+v1,3110,proposal.Status,
+v1,3111,wrong status,
+v1,3120,-,the same call has read or written this value
+v1,3125,-,the same call has read it before
+v1,3126,-,the same call has read a setting of this application
+v1,3128,-,the same call has read a setting of this application
+v1,3136,-,the same call has read or written this value
+v1,3145,registry only,
+v1,3149,proposal.Status,
+v1,3152,proposal.Status,
+v1,3174,-,the same call has read or written this value
+v1,3179,proposal.Proposer,
+v1,3202,proposal.Status,
+v1,3204,proposal.Status,
+v1,3211,daemon only,
+v1,3248,txn.ApplicationArgs[1][2:],
+v1,3264,-,the call has read the first two bytes
+v1,3271,-,"an index is less than 65,536"
+v1,3274,"Extract(voters, i*32, 32)",
+v1,3282,BoxGet(name),
+v1,3292,assigned,
+v1,3294,assigned--|assigned,
+v1,3298,-,the same call has read or written this value
+v1,3303,proposal.AssignedVotes,
+v1,3309,-,the same call has used this box before
+v1,3310,-,the same call has seen that the box exists
+v1,3312,"ExtractUint64(box, 0)",
+v1,3313,"proposal.AssignedVotes -= ExtractUint64(box, 0)|proposal.AssignedVotes",
+v1,3317,-,the same call has read or written this value
+v1,3318,-,the same call has used this box before
+v1,3340,-,the same call has read it before
+v1,3350,-,the same call has read it before
+v1,3360,-,the same call has read it before
+v1,3370,proposal.Finalized,
+v1,3371,proposal.Finalized,
+v1,3375,wrong status,
+v1,3390,registry only,
+v1,3394,proposal.Finalized,
+v1,3395,proposal.Finalized,
+v1,3401,proposal.Status,
+v1,3402,proposal.Status,
+v1,3408,-,the same call has read it before
+v1,3417,-,the same call has read it before
+v1,3427,-,the same call has read it before
+v1,3437,-,the same call has read it before
+v1,3463,assigned,
+v1,3464,assigned,
+v1,3522,-,the same call has read it before
+v1,3532,proposal.Proposer,
+v1,3540,-,the same call has read it before
+v1,3541,-,the calling application is available
+v1,3543,-,the calling application exists
+v1,3546,-,an application can always read its own account
+v1,3548,no balance,
+v1,3551,-,an application can always read its own account
+v1,3553,-,the same call has seen the account
+v1,3554,proposal.Balance()-MinBalance(app.Address),
+v1,3560,-,the same call has read or written this value
+v1,3573,daemon only,
+v1,3577,Finalized,
+v1,3578,not finalized|Finalized,
+v1,3581,BoxDelete(metadata),
+v1,3587,-,the same call has read it before
+v1,3588,-,the same call has read a setting of this application
+v1,3590,-,the same call has read a setting of this application
+v1,3593,-,an application can always read its own account
+v1,3595,no balance,
+v1,3604,proposal.Proposer,
+v1,3609,proposal.Registry,
+v1,3610,proposal.Registry,
+v1,3615,proposal.Title,
+v1,3617,proposal.Title,
+v1,3628,proposal.OpenedAt,
+v1,3629,proposal.OpenedAt,
+v1,3634,proposal.SubmittedAt,
+v1,3635,proposal.SubmittedAt,
+v1,3640,proposal.VoteOpenedAt,
+v1,3641,proposal.VoteOpenedAt,
+v1,3645,proposal.Status,
+v1,3646,proposal.Status,
+v1,3650,proposal.Finalized,
+v1,3656,"SetBit(""\x00"", 0, proposal.Finalized)|proposal.Finalized",
+v1,3661,proposal.Category,
+v1,3662,proposal.Category,
+v1,3667,proposal.Focus,
+v1,3668,proposal.Focus,
+v1,3674,Narrow[uint8](proposal.Focus),
+v1,3682,proposal.FundingType,
+v1,3683,proposal.FundingType,
+v1,3688,proposal.Requested,
+v1,3689,proposal.Requested,
+v1,3694,proposal.Locked,
+v1,3695,proposal.Locked,
+v1,3700,proposal.Committee,
+v1,3705,proposal.Members,
+v1,3706,proposal.Members,
+v1,3711,proposal.MemberVotes,
+v1,3712,proposal.MemberVotes,
+v1,3717,proposal.Voted,
+v1,3718,proposal.Voted,
+v1,3723,proposal.Approvals,
+v1,3724,proposal.Approvals,
+v1,3729,proposal.Rejections,
+v1,3730,proposal.Rejections,
+v1,3735,proposal.Nulls,
+v1,3736,proposal.Nulls,
+v1,3741,proposal.Proposer,
+v1,3779,proposal.Committee,
+v2,590,global byte slices,
+v2,596,global integers,
+v2,600,local byte slices,
+v2,604,local integers,
+v2,608,-,the sizes of the state were checked
+v2,612,-,the sizes of the state were checked
+v2,617,-,the sizes of the state were checked
+v2,621,-,the sizes of the state were checked
+v2,625,-,the sizes of the state were checked
+v2,629,-,the sizes of the state were checked
+v2,633,-,the sizes of the state were checked
+v2,637,-,the sizes of the state were checked
+v2,641,-,the sizes of the state were checked
+v2,645,-,the sizes of the state were checked
+v2,648,-,the sizes of the state were checked
+v2,651,-,the sizes of the state were checked
+v2,655,-,the sizes of the state were checked
+v2,660,-,the sizes of the state were checked
+v2,664,-,the sizes of the state were checked
+v2,668,-,the sizes of the state were checked
+v2,672,-,the sizes of the state were checked
+v2,676,-,the sizes of the state were checked
+v2,680,-,the sizes of the state were checked
+v2,684,-,the sizes of the state were checked
+v2,688,-,the sizes of the state were checked
+v2,692,-,the sizes of the state were checked
+v2,696,-,the sizes of the state were checked
+v2,700,-,the sizes of the state were checked
+v2,704,-,the sizes of the state were checked
+v2,708,-,the sizes of the state were checked
+v2,712,-,the sizes of the state were checked
+v2,716,-,the sizes of the state were checked
+v2,720,-,the sizes of the state were checked
+v2,727,txn.ApplicationArgs[0],
+v2,737,action,
+v2,820,-,the same call has read it before
+v2,855,Trap(),
+v2,864,-,the same call has read it before
+v2,871,no method,
+v2,880,action,
+v2,884,txn.ApplicationArgs[at],
+v2,891,Decode[address](txn.ApplicationArgs[at]),
+v2,894,applications only,
+v2,897,-,the same call has read or written this value
+v2,902,-,the same call has read or written this value
+v2,911,CellBytes(value),
+v2,920,CellUint(value),
+v2,929,CellUint(value),
+v2,938,CellUint(value),
+v2,947,CellUint(value),
+v2,952,-,the same call has written it
+v2,1004,txn.GroupIndex - 1,
+v2,1006,-,the group has an earlier transaction
+v2,1010,payment expected,
+v2,1011,txn.ApplicationArgs[1],
+v2,1017,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v2,1024,array length,
+v2,1025,txn.ApplicationArgs[at],
+v2,1033,Decode[uint64](txn.ApplicationArgs[at]),
+v2,1034,txn.ApplicationArgs[at],
+v2,1042,Decode[uint64](txn.ApplicationArgs[at]),
+v2,1043,txn.ApplicationArgs[4],
+v2,1050,focus width,
+v2,1056,CellUint(value),
+v2,1057,registry is paused,
+v2,1061,proposer only,
+v2,1065,proposal.Status,
+v2,1066,proposal.Status,
+v2,1072,proposal.Finalized,
+v2,1073,proposal.Finalized,
+v2,1077,wrong status,
+v2,1104,title is too long,
+v2,1108,title is empty,
+v2,1123,funding type,
+v2,1141,CellUint(value),
+v2,1142,amount is too low,
+v2,1145,CellUint(value),
+v2,1146,amount is too high,
+v2,1177,"CellUint(value)|amount * Setting(""proposal_commitment_bps"")",
+v2,1184,-,the group has an earlier transaction
+v2,1189,-,the same call has read it before
+v2,1191,payment sender,
+v2,1193,-,the group has an earlier transaction
+v2,1198,payment receiver,
+v2,1199,-,the group has an earlier transaction
+v2,1205,payment amount,
+v2,1210,proposal.Title = name,
+v2,1276,CellUint(value),
+v2,1284,proposal.Category = class,
+v2,1289,proposal.FundingType = kind,
+v2,1294,proposal.Requested = amount,
+v2,1300,proposal.Focus = area,
+v2,1305,proposal.Locked = deposit,
+v2,1316,-,the same call has written it
+v2,1318,-,"a category is 10, 20 or 30"
+v2,1323,-,the same call has written it
+v2,1324,amount is zero,
+v2,1363,"CellUint(value)|DiscussionTime = term(class, ""discussion_duration_"")",
+v2,1374,-,the same call has written it
+v2,1409,"CellUint(value)|VotingTime = term(class, ""voting_duration_"")",
+v2,1446,"proposal.Setting(name+""large"") - low|CellUint(value)",
+v2,1459,-,the amount lies between the two settings
+v2,1464,-,the same call has written it
+v2,1467,-,the amount lies between the two settings
+v2,1470,more*(amount-least),
+v2,1472,more*(amount-least)/span,
+v2,1473,-,the sum is at most the setting for large requests
+v2,1478,proposal.Members,
+v2,1479,"share(amount, ""quorum_"") * proposal.Members|proposal.Members",
+v2,1486,"Quorum = share(amount, ""quorum_"") * proposal.Members / proposal.Whole",
+v2,1541,"proposal.Setting(name+""large"") - low|CellUint(value)",
+v2,1554,-,the amount lies between the two settings
+v2,1559,-,the same call has written it
+v2,1562,-,the amount lies between the two settings
+v2,1565,more*(amount-least),
+v2,1567,-,the same call has divided by this number before
+v2,1568,-,the sum is at most the setting for large requests
+v2,1573,proposal.MemberVotes,
+v2,1574,"share(amount, ""weighted_quorum_"") * proposal.MemberVotes|proposal.MemberVotes",
+v2,1581,"WeightedQuorum = share(amount, ""weighted_quorum_"") * proposal.MemberVotes / proposal.Whole",
+v2,1584,-,the same call has read or written this value
+v2,1589,proposal.OpenedAt = global.LatestTimestamp,
+v2,1594,-,the same call has written it
+v2,1601,-,"the value is 10, 20 or 30"
+v2,1609,-,the same call has written it
+v2,1615,-,the same call has written it
+v2,1622,-,"the value is 10, 20 or 30"
+v2,1810,txn.ApplicationArgs[1],
+v2,1816,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v2,1828,array length,
+v2,1829,txn.ApplicationArgs[2],
+v2,1836,flag width,
+v2,1842,CellUint(value),
+v2,1843,registry is paused,
+v2,1848,empty part,
+v2,1852,Uploaded = 1,
+v2,1861,BoxDelete(metadata),
+v2,1868,-,the box is gone already
+v2,1873,-,one reference allows more than the longest argument
+v2,1878,BoxLen(metadata),
+v2,1879,no description,
+v2,1883,-,"a box has at most 32,768 bytes"
+v2,1887,"BoxResize(metadata, size+added)",
+v2,1896,-,the box has room for this part
+v2,1905,registry only,
+v2,1909,Status,
+v2,1911,Status,
+v2,1918,Finalized,
+v2,1919,Finalized,
+v2,1946,Proposer,
+v2,1952,BoxDelete(metadata),
+v2,1956,-,the same call has read or written this value
+v2,1973,CellUint(value),
+v2,1974,registry is paused,
+v2,1984,proposal.OpenedAt,
+v2,1985,global.LatestTimestamp-proposal.OpenedAt|proposal.OpenedAt,
+v2,1990,DiscussionTime,
+v2,1991,DiscussionTime,
+v2,1992,too early,
+v2,1997,proposal.Uploaded,
+v2,1998,no description|proposal.Uploaded,
+v2,2005,CellBytes(value),
+v2,2008,"AsAddress(proposal.SettingBytes(""xgov_daemon""))",
+v2,2013,OpenFee,
+v2,2018,DaemonShare,
+v2,2019,OpenFee*DaemonShare|DaemonShare|OpenFee,
+v2,2029,-,the same call has read or written this value
+v2,2034,proposal.SubmittedAt = global.LatestTimestamp,
+v2,2040,txn.ApplicationArgs[1],
+v2,2046,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v2,2059,array length,
+v2,2063,daemon only,
+v2,2067,proposal.Status,
+v2,2070,proposal.Status,
+v2,2071,wrong status,
+v2,2131,-,the length of the array was checked
+v2,2138,-,each element has 40 bytes
+v2,2145,"BoxLen(""V"" + who)",
+v2,2149,voter has a box,
+v2,2152,no votes,
+v2,2156,-,the same call has used this box before
+v2,2161,Assigned,
+v2,2163,Assigned++|Assigned,
+v2,2167,-,the same call has read or written this value
+v2,2172,proposal.AssignedVotes,
+v2,2173,proposal.AssignedVotes += votes|proposal.AssignedVotes,
+v2,2177,-,the same call has read or written this value
+v2,2189,Assigned,
+v2,2194,proposal.Members,
+v2,2195,proposal.Members|Assigned,
+v2,2203,proposal.AssignedVotes,
+v2,2208,proposal.MemberVotes,
+v2,2209,proposal.MemberVotes|proposal.AssignedVotes,
+v2,2210,sum of votes,
+v2,2214,-,the same call has read or written this value
+v2,2221,proposal.VoteOpenedAt = now,
+v2,2228,VotingTime,
+v2,2231,VotingTime + now|VotingTime,
+v2,2237,Quorum,
+v2,2238,Quorum,
+v2,2243,Narrow[uint32](Quorum),
+v2,2251,WeightedQuorum,
+v2,2252,WeightedQuorum,
+v2,2257,Narrow[uint32](WeightedQuorum),
+v2,2295,txn.ApplicationArgs[at],
+v2,2302,Decode[address](txn.ApplicationArgs[at]),
+v2,2303,txn.ApplicationArgs[at],
+v2,2311,Decode[uint64](txn.ApplicationArgs[at]),
+v2,2312,txn.ApplicationArgs[at],
+v2,2320,Decode[uint64](txn.ApplicationArgs[at]),
+v2,2324,registry only,
+v2,2328,proposal.Status,
+v2,2331,proposal.Status,
+v2,2375,"BoxGet(""V"" + who)",
+v2,2421,-,the same call has used this box before
+v2,2422,-,the same call has seen that the box exists
+v2,2423,-,the same call has read this number before
+v2,2428,proposal.Voted,
+v2,2430,proposal.Voted++|proposal.Voted,
+v2,2434,-,the same call has read or written this value
+v2,2441,-,the voter has enough votes
+v2,2447,-,the voter has enough votes
+v2,2452,proposal.Approvals,
+v2,2455,proposal.Approvals += yes|proposal.Approvals,
+v2,2459,-,the same call has read or written this value
+v2,2464,proposal.Rejections,
+v2,2467,proposal.Rejections += no|proposal.Rejections,
+v2,2471,-,the same call has read or written this value
+v2,2476,proposal.Nulls,
+v2,2477,proposal.Nulls += rest|proposal.Nulls,
+v2,2481,-,the same call has read or written this value
+v2,2501,-,the key has 33 bytes
+v2,2506,-,the width of the argument was checked
+v2,2511,-,the same call has written it
+v2,2517,Narrow[uint32](proposal.Voted),
+v2,2525,-,the same call has written it
+v2,2531,Narrow[uint32](proposal.Approvals),
+v2,2539,-,the same call has written it
+v2,2545,Narrow[uint32](proposal.Rejections),
+v2,2553,-,the same call has written it
+v2,2559,Narrow[uint32](proposal.Nulls),
+v2,2592,-,the same call has used this box before
+v2,2593,-,the same call has seen that the box exists
+v2,2594,Btoi(box),
+v2,2599,yes+no,
+v2,2691,CellUint(value),
+v2,2692,registry is paused,
+v2,2696,proposal.Status,
+v2,2699,proposal.Status,
+v2,2700,wrong status,
+v2,2714,vote is open,
+v2,2743,-,the same call has read or written this value
+v2,2778,-,the same call has read or written this value
+v2,2782,Proposer,
+v2,2799,txn.ApplicationArgs[at],
+v2,2807,flag width,
+v2,2830,CellBytes(value),
+v2,2833,"AsAddress(proposal.SettingBytes(""xgov_council""))",
+v2,2835,council only,
+v2,2839,proposal.Status,
+v2,2842,proposal.Status,
+v2,2843,wrong status,
+v2,2848,Assigned,
+v2,2849,Assigned,
+v2,2850,voters are left,
+v2,2857,-,the same call has read or written this value
+v2,2862,-,the same call has read it before
+v2,2863,-,the same call has read a setting of this application
+v2,2865,-,the same call has read a setting of this application
+v2,2884,-,the same call has read or written this value
+v2,2888,proposal.Proposer,
+v2,2900,registry only,
+v2,2904,proposal.Status,
+v2,2907,proposal.Status,
+v2,2935,-,the same call has read or written this value
+v2,2953,txn.ApplicationArgs[1],
+v2,2959,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v2,2971,array length,
+v2,2975,proposal.Status,
+v2,2978,proposal.Status,
+v2,2985,daemon only,
+v2,3040,-,the length of the array was checked
+v2,3051,"BoxGet(""V"" + who)",
+v2,3059,-,the same call has used this box before
+v2,3060,-,the same call has seen that the box exists
+v2,3061,Btoi(box),
+v2,3089,-,the same call has read it before
+v2,3099,-,the same call has read it before
+v2,3109,proposal.Finalized,
+v2,3110,proposal.Finalized,
+v2,3114,wrong status,
+v2,3127,registry only,
+v2,3131,proposal.Finalized,
+v2,3132,proposal.Finalized,
+v2,3138,proposal.Status,
+v2,3139,proposal.Status,
+v2,3145,-,the same call has read it before
+v2,3154,-,the same call has read it before
+v2,3164,-,the same call has read it before
+v2,3174,-,the same call has read it before
+v2,3206,Assigned,
+v2,3207,Assigned,
+v2,3266,-,the same call has read it before
+v2,3275,proposal.Proposer,
+v2,3283,-,the same call has read it before
+v2,3284,-,the calling application is available
+v2,3286,-,the calling application exists
+v2,3289,-,an application can always read its own account
+v2,3291,no balance,
+v2,3294,-,an application can always read its own account
+v2,3296,-,the same call has seen the account
+v2,3297,proposal.Balance()-MinBalance(app.Address),
+v2,3303,-,the same call has read or written this value
+v2,3318,daemon only,
+v2,3322,Finalized,
+v2,3323,not finalized|Finalized,
+v2,3326,BoxDelete(metadata),
+v2,3332,-,the same call has read it before
+v2,3333,-,the same call has read a setting of this application
+v2,3335,-,the same call has read a setting of this application
+v2,3338,-,an application can always read its own account
+v2,3340,no balance,
+v2,3349,proposal.Proposer,
+v2,3354,proposal.Registry,
+v2,3355,proposal.Registry,
+v2,3360,proposal.Title,
+v2,3362,proposal.Title,
+v2,3373,proposal.OpenedAt,
+v2,3374,proposal.OpenedAt,
+v2,3379,proposal.SubmittedAt,
+v2,3380,proposal.SubmittedAt,
+v2,3385,proposal.VoteOpenedAt,
+v2,3386,proposal.VoteOpenedAt,
+v2,3390,proposal.Status,
+v2,3391,proposal.Status,
+v2,3395,proposal.Finalized,
+v2,3401,"SetBit(""\x00"", 0, proposal.Finalized)|proposal.Finalized",
+v2,3406,proposal.Category,
+v2,3407,proposal.Category,
+v2,3412,proposal.Focus,
+v2,3413,proposal.Focus,
+v2,3419,Narrow[uint8](proposal.Focus),
+v2,3427,proposal.FundingType,
+v2,3428,proposal.FundingType,
+v2,3433,proposal.Requested,
+v2,3434,proposal.Requested,
+v2,3439,proposal.Locked,
+v2,3440,proposal.Locked,
+v2,3445,proposal.Committee,
+v2,3450,proposal.Members,
+v2,3451,proposal.Members,
+v2,3456,proposal.MemberVotes,
+v2,3457,proposal.MemberVotes,
+v2,3462,proposal.Voted,
+v2,3463,proposal.Voted,
+v2,3468,proposal.Approvals,
+v2,3469,proposal.Approvals,
+v2,3474,proposal.Rejections,
+v2,3475,proposal.Rejections,
+v2,3480,proposal.Nulls,
+v2,3481,proposal.Nulls,
+v2,3486,proposal.Proposer,
+v2,3524,proposal.Committee,
+v2,3551,txn.ApplicationArgs[at],
+v2,3558,Decode[address](txn.ApplicationArgs[at]),
+v2,3564,"BoxGet(""V"" + Voter(1))",
+v2,3574,-,the same call has used this box before
+v2,3575,-,the same call has seen that the box exists
+v2,3576,Btoi(box),
+v2,3600,later.Quorum,
+v2,3601,later.Quorum,
+v2,3606,Narrow[uint32](later.Quorum),
+v2,3614,later.WeightedQuorum,
+v2,3615,later.WeightedQuorum,
+v2,3620,Narrow[uint32](later.WeightedQuorum),
+v2,3628,proposal.Voted,
+v2,3629,proposal.Voted,
+v2,3634,Narrow[uint32](proposal.Voted),
+v2,3642,proposal.Approvals,
+v2,3643,proposal.Approvals,
+v2,3648,Narrow[uint32](proposal.Approvals),
+v2,3656,proposal.Rejections,
+v2,3657,proposal.Rejections,
+v2,3662,Narrow[uint32](proposal.Rejections),
+v2,3670,proposal.Nulls,
+v2,3671,proposal.Nulls,
+v2,3676,Narrow[uint32](proposal.Nulls),
+v2,3774,Registry,
+v2,3777,"OtherGlobalRaw(Registry, key)|Registry",
+v2,3778,missing setting,
+v2,3787,Registry,
+v2,3790,"OtherGlobalRaw(Registry, key)|Registry",
+v2,3791,missing setting,
+v2,3799,proposal.VoteOpenedAt,
+v2,3800,global.LatestTimestamp-proposal.VoteOpenedAt|proposal.VoteOpenedAt,
+v2,3805,VotingTime,
+v2,3806,VotingTime,
+v2,3812,proposal.Voted,
+v2,3817,proposal.Members,
+v2,3818,proposal.Members|proposal.Voted,
+v2,3823,proposer only,
+v2,3827,Status,
+v2,3829,Status,
+v2,3836,Finalized,
+v2,3837,Finalized,
+v2,3841,wrong status,
+v2,3852,Proposer,
+v2,3853,Proposer,
+v2,3863,CellBytes(value),
+v2,3866,"AsAddress(SettingBytes(""xgov_daemon""))",
+v2,3875,Registry,
+v2,3876,Registry,
+v2,3884,Locked,
+v2,3888,Receiver: to|AsAddress(Proposer)|AsAddress(proposal.Proposer)|Proposer|proposal.Proposer,
+v2,3896,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+v2,3905,Locked,
+v2,3915,-,the same call has read or written this value
+v2,3922,-,the group has this transaction
+v2,3927,another application,
+v2,3930,Group(at).ApplicationArgs[0],
+v2,3933,-,the router has read it before
+v2,3937,another method,
+v2,3943,later.Quorum,
+v2,3948,proposal.Voted,
+v2,3951,later.Quorum|proposal.Voted,
+v2,3958,WeightedQuorum,
+v2,3963,proposal.Approvals,
+v2,3968,proposal.Rejections,
+v2,3969,proposal.Approvals+proposal.Rejections|proposal.Approvals|proposal.Rejections,
+v2,3974,proposal.Nulls,
+v2,3975,proposal.Approvals+proposal.Rejections+proposal.Nulls|proposal.Nulls,
+v2,3978,WeightedQuorum,
+v2,3985,-,the same call has read it before
+v2,3990,-,the same call has read it before
+v2,4000,later.Assigned,
+v2,4002,later.Assigned--|later.Assigned,
+v2,4006,-,the same call has read or written this value
+v2,4011,proposal.AssignedVotes,
+v2,4014,proposal.AssignedVotes -= votes|proposal.AssignedVotes,
+v2,4018,-,the same call has read or written this value
+v2,4024,-,the same call has used this box before
+v3,624,global byte slices,
+v3,630,global integers,
+v3,634,local byte slices,
+v3,638,local integers,
+v3,642,-,the sizes of the state were checked
+v3,646,-,the sizes of the state were checked
+v3,650,-,the sizes of the state were checked
+v3,654,-,the sizes of the state were checked
+v3,658,-,the sizes of the state were checked
+v3,662,-,the sizes of the state were checked
+v3,666,-,the sizes of the state were checked
+v3,670,-,the sizes of the state were checked
+v3,674,-,the sizes of the state were checked
+v3,678,-,the sizes of the state were checked
+v3,681,-,the sizes of the state were checked
+v3,684,-,the sizes of the state were checked
+v3,688,-,the sizes of the state were checked
+v3,692,-,the sizes of the state were checked
+v3,696,-,the sizes of the state were checked
+v3,700,-,the sizes of the state were checked
+v3,704,-,the sizes of the state were checked
+v3,708,-,the sizes of the state were checked
+v3,712,-,the sizes of the state were checked
+v3,716,-,the sizes of the state were checked
+v3,720,-,the sizes of the state were checked
+v3,724,-,the sizes of the state were checked
+v3,728,-,the sizes of the state were checked
+v3,732,-,the sizes of the state were checked
+v3,736,-,the sizes of the state were checked
+v3,740,-,the sizes of the state were checked
+v3,744,-,the sizes of the state were checked
+v3,748,-,the sizes of the state were checked
+v3,752,-,the sizes of the state were checked
+v3,756,-,the sizes of the state were checked
+v3,763,txn.ApplicationArgs[0],
+v3,773,action,
+v3,861,-,the same call has read it before
+v3,898,Trap(),
+v3,907,-,the same call has read it before
+v3,914,no method,
+v3,923,action,
+v3,927,txn.ApplicationArgs[at],
+v3,934,Decode[address](txn.ApplicationArgs[at]),
+v3,937,applications only,
+v3,940,-,the same call has read or written this value
+v3,945,-,the same call has read or written this value
+v3,954,CellBytes(value),
+v3,963,CellUint(value),
+v3,972,CellUint(value),
+v3,981,CellUint(value),
+v3,990,CellUint(value),
+v3,999,txn.GroupIndex - 1,
+v3,1001,-,the group has an earlier transaction
+v3,1005,payment expected,
+v3,1006,txn.ApplicationArgs[1],
+v3,1011,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v3,1019,array length,
+v3,1023,txn.ApplicationArgs[at],
+v3,1031,Decode[uint64](txn.ApplicationArgs[at]),
+v3,1033,txn.ApplicationArgs[at],
+v3,1041,Decode[uint64](txn.ApplicationArgs[at]),
+v3,1043,txn.ApplicationArgs[4],
+v3,1050,focus width,
+v3,1056,CellUint(value),
+v3,1057,registry is paused,
+v3,1061,proposer only,
+v3,1065,proposal.Status,
+v3,1066,proposal.Status,
+v3,1072,proposal.Finalized,
+v3,1073,proposal.Finalized,
+v3,1077,wrong status,
+v3,1085,title is too long,
+v3,1088,title is empty,
+v3,1105,funding type,
+v3,1123,CellUint(value),
+v3,1124,amount is too low,
+v3,1127,CellUint(value),
+v3,1128,amount is too high,
+v3,1159,"CellUint(value)|amount * Setting(""proposal_commitment_bps"")",
+v3,1166,-,the group has an earlier transaction
+v3,1171,-,the same call has read it before
+v3,1173,payment sender,
+v3,1175,-,the group has an earlier transaction
+v3,1180,payment receiver,
+v3,1181,-,the group has an earlier transaction
+v3,1187,payment amount,
+v3,1192,proposal.Title = name,
+v3,1258,CellUint(value),
+v3,1266,proposal.Category = class,
+v3,1271,proposal.FundingType = kind,
+v3,1276,proposal.Requested = amount,
+v3,1282,proposal.Focus = area,
+v3,1287,proposal.Locked = deposit,
+v3,1298,-,the same call has written it
+v3,1300,-,"a category is 10, 20 or 30"
+v3,1305,-,the same call has written it
+v3,1306,amount is zero,
+v3,1345,"CellUint(value)|DiscussionTime = term(class, ""discussion_duration_"")",
+v3,1356,-,the same call has written it
+v3,1394,"CellUint(value)|VotingTime = term(class, ""voting_duration_"")",
+v3,1431,"proposal.Setting(name+""large"") - low|CellUint(value)",
+v3,1444,-,the amount lies between the two settings
+v3,1449,-,the same call has written it
+v3,1452,-,the amount lies between the two settings
+v3,1455,more*(amount-least),
+v3,1457,more*(amount-least)/span,
+v3,1458,-,the sum is at most the setting for large requests
+v3,1463,proposal.Members,
+v3,1464,"share(amount, ""quorum_"") * proposal.Members|proposal.Members",
+v3,1471,"Quorum = share(amount, ""quorum_"") * proposal.Members / proposal.Whole",
+v3,1526,"proposal.Setting(name+""large"") - low|CellUint(value)",
+v3,1539,-,the amount lies between the two settings
+v3,1544,-,the same call has written it
+v3,1547,-,the amount lies between the two settings
+v3,1550,more*(amount-least),
+v3,1552,-,the same call has divided by this number before
+v3,1553,-,the sum is at most the setting for large requests
+v3,1558,proposal.MemberVotes,
+v3,1559,"share(amount, ""weighted_quorum_"") * proposal.MemberVotes|proposal.MemberVotes",
+v3,1566,"WeightedQuorum = share(amount, ""weighted_quorum_"") * proposal.MemberVotes / proposal.Whole",
+v3,1569,-,the same call has read or written this value
+v3,1574,proposal.OpenedAt = global.LatestTimestamp,
+v3,1579,-,the same call has written it
+v3,1586,-,"the value is 10, 20 or 30"
+v3,1594,-,the same call has written it
+v3,1599,-,the same call has written it
+v3,1606,-,"the value is 10, 20 or 30"
+v3,1801,txn.ApplicationArgs[1],
+v3,1806,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v3,1814,array length,
+v3,1819,txn.ApplicationArgs[at],
+v3,1826,flag width,
+v3,1834,CellUint(value),
+v3,1835,registry is paused,
+v3,1844,empty part,
+v3,1848,Uploaded = 1,
+v3,1854,BoxDelete(metadata),
+v3,1858,-,the box is gone already
+v3,1863,-,one reference allows more than the longest argument
+v3,1868,BoxLen(metadata),
+v3,1869,no description,
+v3,1873,-,"a box has at most 32,768 bytes"
+v3,1877,"BoxResize(metadata, size+added)",
+v3,1883,-,the box has room for this part
+v3,1891,registry only,
+v3,1895,Status,
+v3,1897,Status,
+v3,1904,Finalized,
+v3,1905,Finalized,
+v3,1937,Proposer,
+v3,1943,BoxDelete(metadata),
+v3,1947,-,the same call has read or written this value
+v3,1963,CellUint(value),
+v3,1964,registry is paused,
+v3,1974,proposal.OpenedAt,
+v3,1975,global.LatestTimestamp-proposal.OpenedAt|proposal.OpenedAt,
+v3,1980,DiscussionTime,
+v3,1981,DiscussionTime,
+v3,1982,too early,
+v3,1987,proposal.Uploaded,
+v3,1988,no description|proposal.Uploaded,
+v3,1995,CellBytes(value),
+v3,1998,"AsAddress(proposal.SettingBytes(""xgov_daemon""))",
+v3,2003,OpenFee,
+v3,2008,DaemonShare,
+v3,2009,OpenFee*DaemonShare|DaemonShare|OpenFee,
+v3,2019,-,the same call has read or written this value
+v3,2024,proposal.SubmittedAt = global.LatestTimestamp,
+v3,2029,txn.ApplicationArgs[1],
+v3,2035,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v3,2048,array length,
+v3,2052,daemon only,
+v3,2056,proposal.Status,
+v3,2059,proposal.Status,
+v3,2060,wrong status,
+v3,2120,-,the length of the array was checked
+v3,2127,-,each element has 40 bytes
+v3,2134,"BoxLen(""V"" + who)",
+v3,2138,voter has a box,
+v3,2141,no votes,
+v3,2145,-,the same call has used this box before
+v3,2150,Assigned,
+v3,2152,Assigned++|Assigned,
+v3,2156,-,the same call has read or written this value
+v3,2161,proposal.AssignedVotes,
+v3,2162,proposal.AssignedVotes += votes|proposal.AssignedVotes,
+v3,2166,-,the same call has read or written this value
+v3,2178,Assigned,
+v3,2183,proposal.Members,
+v3,2184,proposal.Members|Assigned,
+v3,2192,proposal.AssignedVotes,
+v3,2197,proposal.MemberVotes,
+v3,2198,proposal.MemberVotes|proposal.AssignedVotes,
+v3,2199,sum of votes,
+v3,2203,-,the same call has read or written this value
+v3,2210,proposal.VoteOpenedAt = now,
+v3,2215,VotingTime,
+v3,2218,VotingTime + now|VotingTime,
+v3,2223,Quorum,
+v3,2224,Quorum,
+v3,2229,Narrow[uint32](Quorum),
+v3,2237,WeightedQuorum,
+v3,2238,WeightedQuorum,
+v3,2243,Narrow[uint32](WeightedQuorum),
+v3,2280,txn.ApplicationArgs[at],
+v3,2287,Decode[address](txn.ApplicationArgs[at]),
+v3,2288,txn.ApplicationArgs[at],
+v3,2296,Decode[uint64](txn.ApplicationArgs[at]),
+v3,2298,txn.ApplicationArgs[at],
+v3,2306,Decode[uint64](txn.ApplicationArgs[at]),
+v3,2311,registry only,
+v3,2315,proposal.Status,
+v3,2318,proposal.Status,
+v3,2358,"BoxGet(""V"" + who)",
+v3,2377,-,the same call has used this box before
+v3,2378,-,the same call has seen that the box exists
+v3,2379,-,the same call has read this number before
+v3,2387,proposal.Voted,
+v3,2389,proposal.Voted++|proposal.Voted,
+v3,2393,-,the same call has read or written this value
+v3,2408,boycotted,
+v3,2410,boycotted++|boycotted,
+v3,2414,-,the same call has read or written this value
+v3,2439,-,the key has 33 bytes
+v3,2444,-,the width of the argument was checked
+v3,2452,Narrow[uint32](yes),
+v3,2463,Narrow[uint32](no),
+v3,2474,Narrow[uint32](rest),
+v3,2482,-,the same call has written it
+v3,2488,Narrow[uint32](proposal.Voted),
+v3,2496,boycotted,
+v3,2497,boycotted,
+v3,2502,Narrow[uint32](boycotted),
+v3,2510,proposal.Approvals,
+v3,2511,proposal.Approvals,
+v3,2516,Narrow[uint32](proposal.Approvals),
+v3,2524,proposal.Rejections,
+v3,2525,proposal.Rejections,
+v3,2530,Narrow[uint32](proposal.Rejections),
+v3,2538,proposal.Nulls,
+v3,2539,proposal.Nulls,
+v3,2544,Narrow[uint32](proposal.Nulls),
+v3,2601,-,the voter has enough votes
+v3,2607,-,the voter has enough votes
+v3,2617,proposal.Approvals,
+v3,2618,proposal.Approvals += yes|proposal.Approvals,
+v3,2622,-,the same call has read or written this value
+v3,2627,proposal.Rejections,
+v3,2628,proposal.Rejections += no|proposal.Rejections,
+v3,2632,-,the same call has read or written this value
+v3,2637,proposal.Nulls,
+v3,2638,proposal.Nulls += rest|proposal.Nulls,
+v3,2642,-,the same call has read or written this value
+v3,2653,-,the same call has used this box before
+v3,2654,-,the same call has seen that the box exists
+v3,2655,Btoi(box),
+v3,2663,yes+no,
+v3,2760,CellUint(value),
+v3,2761,registry is paused,
+v3,2765,proposal.Status,
+v3,2768,proposal.Status,
+v3,2769,wrong status,
+v3,2783,vote is open,
+v3,2812,-,the same call has read or written this value
+v3,2840,-,the same call has read or written this value
+v3,2844,Proposer,
+v3,2865,txn.ApplicationArgs[1],
+v3,2871,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v3,2883,array length,
+v3,2887,registry only,
+v3,2891,proposal.Status,
+v3,2894,proposal.Status,
+v3,2901,-,the same call has read it before
+v3,2911,proposal.Finalized,
+v3,2912,proposal.Finalized,
+v3,2964,-,the length of the array was checked
+v3,2975,"BoxGet(""V"" + who)",
+v3,2988,-,the same call has used this box before
+v3,2989,-,the same call has seen that the box exists
+v3,2990,Btoi(box),
+v3,3016,txn.ApplicationArgs[at],
+v3,3023,flag width,
+v3,3047,CellBytes(value),
+v3,3050,"AsAddress(proposal.SettingBytes(""xgov_council""))",
+v3,3052,council only,
+v3,3056,proposal.Status,
+v3,3059,proposal.Status,
+v3,3060,wrong status,
+v3,3065,Assigned,
+v3,3066,Assigned,
+v3,3067,voters are left,
+v3,3074,-,the same call has read or written this value
+v3,3079,-,the same call has read it before
+v3,3080,-,the same call has read a setting of this application
+v3,3082,-,the same call has read a setting of this application
+v3,3106,-,the same call has read or written this value
+v3,3110,proposal.Proposer,
+v3,3121,registry only,
+v3,3125,proposal.Status,
+v3,3128,proposal.Status,
+v3,3161,-,the same call has read or written this value
+v3,3177,txn.ApplicationArgs[1],
+v3,3183,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+v3,3195,array length,
+v3,3199,daemon only,
+v3,3203,proposal.Status,
+v3,3206,proposal.Status,
+v3,3207,wrong status,
+v3,3262,-,the length of the array was checked
+v3,3273,"BoxGet(""V"" + who)",
+v3,3281,-,the same call has used this box before
+v3,3282,-,the same call has seen that the box exists
+v3,3283,Btoi(box),
+v3,3312,registry only,
+v3,3316,proposal.Finalized,
+v3,3317,proposal.Finalized,
+v3,3323,proposal.Status,
+v3,3324,proposal.Status,
+v3,3330,-,the same call has read it before
+v3,3339,-,the same call has read it before
+v3,3349,-,the same call has read it before
+v3,3359,-,the same call has read it before
+v3,3396,Assigned,
+v3,3397,Assigned,
+v3,3454,-,the same call has read it before
+v3,3463,proposal.Proposer,
+v3,3471,-,the same call has read it before
+v3,3472,-,the calling application is available
+v3,3474,-,the calling application exists
+v3,3477,-,an application can always read its own account
+v3,3479,no balance,
+v3,3482,-,an application can always read its own account
+v3,3484,-,the same call has seen the account
+v3,3485,proposal.Balance()-MinBalance(app.Address),
+v3,3491,-,the same call has read or written this value
+v3,3505,daemon only,
+v3,3509,Finalized,
+v3,3510,not finalized|Finalized,
+v3,3513,BoxDelete(metadata),
+v3,3519,-,the same call has read it before
+v3,3520,-,the same call has read a setting of this application
+v3,3522,-,the same call has read a setting of this application
+v3,3525,-,an application can always read its own account
+v3,3527,no balance,
+v3,3536,proposal.Proposer,
+v3,3541,proposal.Registry,
+v3,3546,proposal.Title,
+v3,3551,proposal.OpenedAt,
+v3,3556,proposal.SubmittedAt,
+v3,3561,proposal.VoteOpenedAt,
+v3,3565,proposal.Status,
+v3,3569,proposal.Finalized,
+v3,3574,proposal.Category,
+v3,3579,proposal.Focus,
+v3,3580,proposal.Focus,
+v3,3586,Narrow[uint8](proposal.Focus),
+v3,3594,proposal.FundingType,
+v3,3599,proposal.Requested,
+v3,3604,proposal.Locked,
+v3,3609,proposal.Committee,
+v3,3614,proposal.Members,
+v3,3619,proposal.MemberVotes,
+v3,3624,proposal.Voted,
+v3,3629,boycotted,
+v3,3634,proposal.Approvals,
+v3,3639,proposal.Rejections,
+v3,3644,proposal.Nulls,
+v3,3647,proposal.Registry,
+v3,3651,proposal.Proposer,
+v3,3654,proposal.Title,
+v3,3670,proposal.OpenedAt,
+v3,3674,proposal.SubmittedAt,
+v3,3678,proposal.VoteOpenedAt,
+v3,3682,proposal.Status,
+v3,3689,"SetBit(""\x00"", 0, proposal.Finalized)|proposal.Finalized",
+v3,3693,proposal.Category,
+v3,3700,proposal.FundingType,
+v3,3704,proposal.Requested,
+v3,3708,proposal.Locked,
+v3,3712,proposal.Committee,
+v3,3715,proposal.Members,
+v3,3719,proposal.MemberVotes,
+v3,3723,proposal.Voted,
+v3,3727,boycotted,
+v3,3731,proposal.Approvals,
+v3,3735,proposal.Rejections,
+v3,3739,proposal.Nulls,
+v3,3750,txn.ApplicationArgs[at],
+v3,3757,Decode[address](txn.ApplicationArgs[at]),
+v3,3763,"BoxGet(""V"" + Voter(1))",
+v3,3773,-,the same call has used this box before
+v3,3774,-,the same call has seen that the box exists
+v3,3775,Btoi(box),
+v3,3799,later.Quorum,
+v3,3800,later.Quorum,
+v3,3805,Narrow[uint32](later.Quorum),
+v3,3813,later.WeightedQuorum,
+v3,3814,later.WeightedQuorum,
+v3,3819,Narrow[uint32](later.WeightedQuorum),
+v3,3827,proposal.Voted,
+v3,3828,proposal.Voted,
+v3,3833,Narrow[uint32](proposal.Voted),
+v3,3841,boycotted,
+v3,3842,boycotted,
+v3,3847,Narrow[uint32](boycotted),
+v3,3855,proposal.Approvals,
+v3,3856,proposal.Approvals,
+v3,3861,Narrow[uint32](proposal.Approvals),
+v3,3869,proposal.Rejections,
+v3,3870,proposal.Rejections,
+v3,3875,Narrow[uint32](proposal.Rejections),
+v3,3883,proposal.Nulls,
+v3,3884,proposal.Nulls,
+v3,3889,Narrow[uint32](proposal.Nulls),
+v3,3960,Registry,
+v3,3963,"OtherGlobalRaw(Registry, key)|Registry",
+v3,3964,missing setting,
+v3,3973,Registry,
+v3,3976,"OtherGlobalRaw(Registry, key)|Registry",
+v3,3977,missing setting,
+v3,3985,proposal.VoteOpenedAt,
+v3,3986,global.LatestTimestamp-proposal.VoteOpenedAt|proposal.VoteOpenedAt,
+v3,3991,VotingTime,
+v3,3992,VotingTime,
+v3,4021,proposal.Voted,
+v3,4026,proposal.Members,
+v3,4027,proposal.Members|proposal.Voted,
+v3,4032,proposer only,
+v3,4036,Status,
+v3,4038,Status,
+v3,4045,Finalized,
+v3,4046,Finalized,
+v3,4050,wrong status,
+v3,4061,Proposer,
+v3,4062,Proposer,
+v3,4072,CellBytes(value),
+v3,4075,"AsAddress(SettingBytes(""xgov_daemon""))",
+v3,4084,Registry,
+v3,4085,Registry,
+v3,4093,Locked,
+v3,4097,Receiver: to|AsAddress(Proposer)|AsAddress(proposal.Proposer)|Proposer|proposal.Proposer,
+v3,4105,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: fee})",
+v3,4114,Locked,
+v3,4124,-,the same call has read or written this value
+v3,4131,-,the group has this transaction
+v3,4136,another application,
+v3,4139,Group(at).ApplicationArgs[0],
+v3,4142,-,the router has read it before
+v3,4146,another method,
+v3,4152,later.Quorum,
+v3,4157,proposal.Voted,
+v3,4162,boycotted,
+v3,4163,proposal.Voted-boycotted|boycotted|proposal.Voted,
+v3,4166,later.Quorum,
+v3,4173,WeightedQuorum,
+v3,4178,proposal.Approvals,
+v3,4183,proposal.Rejections,
+v3,4184,proposal.Approvals+proposal.Rejections|proposal.Approvals|proposal.Rejections,
+v3,4189,proposal.Nulls,
+v3,4190,proposal.Approvals+proposal.Rejections+proposal.Nulls|proposal.Nulls,
+v3,4193,WeightedQuorum,
+v3,4200,-,the same call has read it before
+v3,4205,-,the same call has read it before
+v3,4217,-,the same call has used this box before
+v3,4220,-,the same call has seen that the box exists
+v3,4223,no votes,
+v3,4228,later.Assigned,
+v3,4230,later.Assigned--|later.Assigned,
+v3,4234,-,the same call has read or written this value
+v3,4239,proposal.AssignedVotes,
+v3,4242,proposal.AssignedVotes -= votes|proposal.AssignedVotes,
+v3,4246,-,the same call has read or written this value
+v3,4247,-,the same call has used this box before
+council,50,global byte slices,
+council,55,global integers,
+council,59,local byte slices,
+council,63,local integers,
+council,66,-,the sizes of the state were checked
+council,69,-,the sizes of the state were checked
+council,76,txn.ApplicationArgs[0],
+council,86,action,
+council,114,-,the router has read it before
+council,127,Trap(),
+council,136,-,the router has read it before
+council,143,no method,
+council,152,action,
+council,156,txn.ApplicationArgs[1],
+council,164,Decode[uint64](txn.ApplicationArgs[1]),
+council,165,-,the width was checked
+council,167,no Registry,
+council,170,-,the sizes of the state were checked
+council,173,-,the sizes of the state were checked
+council,196,CellBytes(value),
+council,199,AsAddress(CellBytes(value)),
+council,201,not allowed,
+council,204,txn.ApplicationArgs[1],
+council,211,Decode[address](txn.ApplicationArgs[1]),
+council,215,not allowed,
+council,218,-,33 bytes
+council,220,BoxLen(name),
+council,224,already a member,
+council,227,-,an empty box needs no more than the reference that box_len used
+council,230,-,the own state is always readable
+council,231,members,
+council,233,members|members++,
+council,236,-,the call has read this value
+council,239,txn.ApplicationArgs[1],
+council,246,Decode[address](txn.ApplicationArgs[1]),
+council,250,not allowed,
+council,253,-,33 bytes
+council,255,BoxLen(name),
+council,258,not a member,
+council,259,-,the same call has seen that the box exists
+council,263,-,the own state is always readable
+council,264,members,
+council,266,members|members--,
+council,269,-,the call has read this value
+council,276,txn.ApplicationArgs[1],
+council,285,Decode[uint64](txn.ApplicationArgs[1]),
+council,286,-,the width was checked
+council,288,txn.ApplicationArgs[2],
+council,298,flag width,
+council,300,-,the flag has one byte
+council,305,-,33 bytes
+council,306,"BoxLen(""M"" + mine[:32])",
+council,309,not a member,
+council,315,-,nine bytes
+council,317,BoxLen(name),
+council,326,-,the own state is always readable
+council,327,registry,
+council,328,ApplicationID: registry|registry,
+council,336,-,four bytes
+council,340,-,eight bytes
+council,349,"Registry{ApplicationID: registry, Fee: 0}.Is_proposal(id)",
+council,360,"OtherGlobalRaw(id, ""status"")",
+council,361,not a Proposal,
+council,364,CellUint(status),
+council,365,status,
+council,370,-,33 bytes
+council,376,-,35 bytes
+council,380,-,the call has a reference to the box
+council,383,-,35 bytes fit into what one reference allows
+council,388,-,the own state is always readable
+council,389,members,
+council,391,members,
+council,393,-,half of a number plus one fits
+council,408,"BoxExtract(name, 0, 2)",
+council,409,-,two bytes
+council,427,-,"a count below 65,536"
+council,429,-,"a count below 65,536"
+council,435,"BoxExtract(name, i*entry+2, entry)",
+council,437,-,the entry has 33 bytes
+council,443,voted before,
+council,447,-,the entry has 33 bytes
+council,452,-,one bit
+council,461,-,"a count below 65,537"
+council,467,-,"a count below 65,537"
+council,476,-,"a count below 65,537"
+council,484,BoxGet(name),
+council,485,-,the same call has read from the box
+council,490,-,33 bytes
+council,494,all+mine,
+council,497,-,the box has more than two bytes
+council,499,-,"a count below 65,537"
+council,501,-,eight bytes
+council,504,-,the box has more than two bytes
+council,508,-,the call has a reference to the box
+council,510,"BoxPut(name, value)",
+council,537,-,one bit
+council,540,ApplicationID: id,
+council,548,-,four bytes
+council,550,-,one byte
+council,559,"Proposal{ApplicationID: id, Fee: 0}.Review(against >= majority)",
+council,561,-,the call has a reference to the box
+council,571,-,the own state is always readable
+council,572,registry,
+council,575,"OtherGlobalRaw(registry, role)|registry",
+council,576,missing setting,
+council,603,CellBytes(value),
+council,606,AsAddress(CellBytes(value)),

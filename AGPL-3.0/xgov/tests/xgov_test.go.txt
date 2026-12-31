@@ -1,0 +1,851 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Derived from algorandfoundation/xgov-beta-sc, releases v1.0.0, v2.0.0 and
+// v3.0.0. Copyright Algorand Foundation, the author that its pyproject.toml
+// names. License: GNU Affero General Public License version 3 (AGPL-3.0), see
+// the file ../LICENSE. Changed on 2026-12-26: new tests for the ports to TealGo.
+
+package logic
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	"github.com/algorand/go-algorand/data/bookkeeping"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	avm "github.com/algorand/go-algorand/data/transactions/logic"
+	"github.com/algorand/go-algorand/ledger/simulation"
+	"github.com/algorand/go-algorand/protocol"
+)
+
+// xgovRelease names what differs between the releases.
+type xgovRelease struct {
+	name             string
+	approval         string // digest of the deployed program
+	uints            uint64
+	create, getState string // results
+	voting           string // result of get_voting_state, empty without it
+	boycott          bool   // votes for both sides, and removal of absentees
+	unreached        []int  // instructions of the original that no call can reach
+}
+
+// first tells whether it is the first release. That one reads the terms from
+// the Registry when it needs them and has fewer views.
+func (v *xgovRelease) first() bool { return v.voting == "" }
+
+const xgovClear = "d17be8c9ad6dedb5b4394a8fdc00273a4deb4725415ff8ce151a12544b4a280a"
+
+const (
+	grantOwner   = iota // of the stand-in for the Registry
+	xgovProposer        // proposes
+	xgovDaemon
+	xgovCouncil
+	grantStranger
+)
+
+const (
+	xgovEmpty     = 0
+	xgovDraft     = 10
+	xgovSubmitted = 20
+	xgovVoting    = 25
+	xgovApproved  = 30
+	xgovRejected  = 40
+	xgovReviewed  = 45
+	xgovFunded    = 50
+	xgovBlocked   = 60
+)
+
+// xgov has an application that stands for the Registry. It holds any global
+// state, creates proposals and passes calls on to them.
+type xgov struct {
+	*world
+	p        *pilot
+	v        *xgovRelease
+	registry basics.AppIndex
+	settings map[string]any
+	fund     uint64 // balance of a placed proposal
+	padded   int    // the program is filled up to this size
+	begin    []genesisChange
+	spent    []spent
+	idle     basics.AppIndex // brings more budget, only without the optimizer
+}
+
+// quiet starts a chain that pays no rewards.
+func quiet(_ bookkeeping.GenesisBalances, b *bookkeeping.Block) {
+	b.RewardsState.RewardsRate, b.RewardsState.RewardsRecalculationRound = 0, 1<<40
+}
+
+// ago is a time before the first call to a placed proposal.
+type ago int64
+
+func xgovOriginal(t *testing.T, v *xgovRelease) pair {
+	t.Helper()
+	load := func(file, digest string) []byte {
+		b, e := os.ReadFile(filepath.Join(os.Getenv("XGOV_ORIGINALS"), v.name+".0.0", "proposal", file))
+		check(t, e)
+		if sha(b) != digest {
+			t.Fatalf("%s %s is not the deployed program", v.name, file)
+		}
+		return b
+	}
+	return pair{load("Proposal.approval.bin", v.approval), load("Proposal.clear.bin", xgovClear)}
+}
+
+// voter returns the address of a member and its votes: 10, 20, 30, 40.
+func voter(i int) []byte {
+	h := sha256.Sum256([]byte{'v', byte(i)})
+	return h[:]
+}
+func voterVotes(i int) uint64 { return uint64(i+1) * 10 }
+
+var xgovCommittee = bytes.Repeat([]byte{0xc0}, 32)
+
+func (x *xgov) defaults() map[string]any {
+	return map[string]any{
+		"paused_registry": 0, "xgov_daemon": x.addrs[xgovDaemon][:], "xgov_council": x.addrs[xgovCouncil][:],
+		"committee_id": xgovCommittee, "committee_members": 4, "committee_votes": 100,
+		"open_proposal_fee": 10_000_000, "daemon_operation_funding_bps": 500, "proposal_commitment_bps": 300,
+		"min_requested_amount": 1_000_000, "max_requested_amount_small": 10_000_000,
+		"max_requested_amount_medium": 50_000_000, "max_requested_amount_large": 100_000_000,
+		"discussion_duration_small": 50, "discussion_duration_medium": 75, "discussion_duration_large": 100,
+		"voting_duration_small": 200, "voting_duration_medium": 300, "voting_duration_large": 400,
+		"quorum_small": 3000, "quorum_medium": 4000, "quorum_large": 7000,
+		"weighted_quorum_small": 5000, "weighted_quorum_medium": 6000, "weighted_quorum_large": 7000,
+	}
+}
+
+// The box "P" holds the length of the program, the clear program and the
+// program.
+const grantStand = `txn ApplicationID
+bz done
+txna ApplicationArgs 0
+pushbytess "u" "b" "d" "x" "n" "c" "o"
+uncover 7
+match uint text drop box create call open
+err
+open:
+b done
+uint:
+txna ApplicationArgs 1
+txna ApplicationArgs 2
+btoi
+app_global_put
+b done
+text:
+txna ApplicationArgs 1
+txna ApplicationArgs 2
+app_global_put
+b done
+drop:
+txna ApplicationArgs 1
+app_global_del
+b done
+box:
+byte "P"
+int 8192
+box_create
+pop
+byte "P"
+txna ApplicationArgs 1
+btoi
+txna ApplicationArgs 2
+box_replace
+b done
+create: // integers, byte slices, pages, action, payment, arguments
+itxn_begin
+int appl
+itxn_field TypeEnum
+int 0
+itxn_field Fee
+byte "P"
+int 8
+int 4
+box_extract
+itxn_field ClearStateProgramPages
+byte "P"
+int 0
+int 8
+box_extract
+btoi
+store 1
+int 0
+store 2
+page:
+int 2048
+load 1
+load 2
+-
+dup
+int 2048
+<
+select
+store 3
+byte "P"
+int 12
+load 2
++
+load 3
+box_extract
+itxn_field ApprovalProgramPages
+load 2
+load 3
++
+store 2
+load 2
+load 1
+<
+bnz page
+txna ApplicationArgs 1
+btoi
+itxn_field GlobalNumUint
+txna ApplicationArgs 2
+btoi
+itxn_field GlobalNumByteSlice
+txna ApplicationArgs 3
+btoi
+itxn_field ExtraProgramPages
+txna ApplicationArgs 4
+btoi
+itxn_field OnCompletion
+int 6
+callsub pass
+itxn_submit
+txna ApplicationArgs 5
+btoi
+bz done
+itxn CreatedApplicationID
+app_params_get AppAddress
+assert
+itxn_begin
+itxn_field Receiver
+int pay
+itxn_field TypeEnum
+int 0
+itxn_field Fee
+txna ApplicationArgs 5
+btoi
+itxn_field Amount
+itxn_submit
+b done
+call: // application, action, arguments
+itxn_begin
+int appl
+itxn_field TypeEnum
+int 0
+itxn_field Fee
+txna ApplicationArgs 1
+btoi
+itxn_field ApplicationID
+txna ApplicationArgs 2
+btoi
+itxn_field OnCompletion
+int 3
+callsub pass
+itxn_submit
+done:
+int 1
+return
+pass:
+store 0
+next:
+load 0
+txn NumAppArgs
+<
+bz passed
+load 0
+txnas ApplicationArgs
+itxn_field ApplicationArgs
+load 0
+int 1
++
+store 0
+b next
+passed:
+retsub`
+
+func newXgov(w *world, p *pilot, v *xgovRelease, begin ...genesisChange) *xgov {
+	w.t.Helper()
+	x := &xgov{world: w, p: p, v: v, fund: 20_000_000, begin: begin}
+	w.light = true
+	x.furnish()
+	return x
+}
+
+// furnish makes the stand-in with the usual settings and the program.
+func (x *xgov) furnish() {
+	x.t.Helper()
+	x.id, x.boxes, x.earlier = 1, nil, nil // the first application is not the tested one
+	a := x.app(grantOwner, "")
+	a.ApplicationID, a.ApprovalProgram, a.ClearStateProgram = 0, teal(x.t, 10, grantStand), teal(x.t, 10, "int 1")
+	a.GlobalStateSchema = basics.StateSchema{NumUint: 34, NumByteSlice: 30}
+	r := x.must("setup.stand", a)
+	x.registry = r.Txns[0].Txn.ApplyData.ApplicationID
+	x.addrs = append(x.addrs, x.registry.Address())
+	pay := x.pay(grantOwner, 1_000_000_000_000)
+	pay.Receiver = x.registry.Address()
+	x.must("setup.stand", pay)
+	if xgovPlain() {
+		a.ApprovalProgram, a.GlobalStateSchema = teal(x.t, 10, "int 1"), basics.StateSchema{}
+		x.idle = x.must("setup.stand", a).Txns[0].Txn.ApplyData.ApplicationID
+	}
+	x.settings = x.defaults()
+	x.set(x.settings)
+	x.load()
+	x.id = 0
+}
+
+// load puts the program into the box. The records leave this out, since the
+// programs differ. The box always has the same size.
+func (x *xgov) load() {
+	x.t.Helper()
+	code := x.code.approval
+	if x.padded > len(code) {
+		code = append(bytes.Clone(code), make([]byte, x.padded-len(code))...)
+	}
+	data := slices.Concat(word(uint64(len(code))), x.code.clear, code)
+	data = append(data, make([]byte, 7600-len(data))...) // the same number of calls
+	var group []tx.Transaction
+	for at := 0; at < len(data); at += 1900 {
+		a := x.stand(grantOwner, "x", word(uint64(at)), data[at:min(at+1900, len(data))])
+		a.Boxes = []tx.BoxRef{{Name: []byte("P")}, {}, {}, {}, {}, {}, {}, {}}
+		group = append(group, a)
+	}
+	res, e := x.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{x.sign(group)}})
+	check(x.t, e)
+	if res.Block == nil {
+		x.t.Fatal(res.TxnGroups[0].FailureMessage)
+	}
+	check(x.t, x.l.AddValidatedBlock(*res.Block, agreement.Certificate{}))
+}
+
+// stand calls the stand-in.
+func (x *xgov) stand(from int, what string, args ...[]byte) tx.Transaction {
+	a := x.app(from, hexOf(what), args...)
+	a.ApplicationID = x.registry
+	return a
+}
+
+// set changes settings. A nil value removes one.
+func (x *xgov) set(values map[string]any) {
+	x.t.Helper()
+	var group []tx.Transaction
+	for _, k := range slices.Sorted(maps.Keys(values)) {
+		switch v := values[k].(type) {
+		case nil:
+			group = append(group, x.stand(grantOwner, "d", []byte(k)))
+		case []byte:
+			group = append(group, x.stand(grantOwner, "b", []byte(k), v))
+		default:
+			group = append(group, x.stand(grantOwner, "u", []byte(k), word(integer(v))))
+		}
+	}
+	for part := range slices.Chunk(group, 16) {
+		x.must("setup.set", part...)
+	}
+}
+
+func integer(v any) uint64 {
+	switch n := v.(type) {
+	case int:
+		return uint64(n)
+	case int64:
+		return uint64(n)
+	case uint64:
+		return n
+	}
+	panic(fmt.Sprintf("%T", v))
+}
+
+// xcall is a call to the proposal, by the stand-in or directly.
+type xcall struct {
+	from   int
+	sig    string
+	args   [][]byte
+	oc     tx.OnCompletion
+	inner  bool
+	raw    [][]byte // all arguments with the selector, instead of the right ones
+	pieces int      // references to the metadata box
+}
+
+// resources adds what the call needs.
+func (x *xgov) make(c xcall) tx.Transaction {
+	args := c.raw
+	if args == nil {
+		args = append([][]byte{unhex(method(c.sig))}, c.args...)
+	}
+	name, _, _ := strings.Cut(c.sig, "(")
+	var a tx.Transaction
+	var own uint64 // place of the proposal among the applications
+	if c.inner {
+		a = x.stand(c.from, "c", append([][]byte{word(uint64(x.id)), word(uint64(c.oc))}, args...)...)
+		a.ForeignApps, own = []basics.AppIndex{x.id}, 1
+	} else {
+		a = x.app(c.from, "")
+		a.ApplicationArgs, a.OnCompletion = args, c.oc
+		a.ForeignApps = []basics.AppIndex{x.registry}
+	}
+	a.Fee.Raw = 4000
+	box := func(name string) { a.Boxes = append(a.Boxes, tx.BoxRef{Index: own, Name: []byte(name)}) }
+	switch name {
+	case "vote", "get_voter_box":
+		box("V" + string(c.args[0]))
+	case "assign_voters", "unassign_voters", "unassign_absentees":
+		size := 32
+		if name == "assign_voters" {
+			size = 40
+		}
+		for i := 2; i+size <= len(c.args[0]) && len(a.Boxes) < 6; i += size {
+			box("V" + string(c.args[0][i:i+32]))
+		}
+	case "upload_metadata", "drop", "delete":
+		box("M")
+		for range c.pieces {
+			a.Boxes = append(a.Boxes, tx.BoxRef{})
+		}
+	}
+	if slices.Contains([]string{"submit", "drop", "scrutiny", "review", "finalize"}, name) || name == "fund" && x.v.first() {
+		a.Accounts = []basics.Address{x.addrs[xgovProposer], x.addrs[xgovDaemon]}
+	}
+	return a
+}
+
+var xgovInner = []string{"vote", "drop", "fund", "finalize", "unassign_absentees"}
+
+// call makes a call in the usual way and from the usual account.
+func (x *xgov) call(sig string, args ...[]byte) xcall {
+	name, _, _ := strings.Cut(sig, "(")
+	c := xcall{sig: sig, args: args, inner: slices.Contains(xgovInner, name), pieces: 1}
+	switch name {
+	case "open", "upload_metadata", "submit":
+		c.from = xgovProposer
+	case "assign_voters", "unassign_voters", "delete":
+		c.from = xgovDaemon
+	case "review":
+		c.from = xgovCouncil
+	default:
+		c.from = grantStranger
+	}
+	if name == "delete" {
+		c.oc = tx.DeleteApplicationOC
+	}
+	return c
+}
+
+// do sends a group and repairs its record. A port without the optimizer needs
+// more than the budget of one call to open a proposal. So both programs get that
+// of another call. It cannot go into every group, since some methods refuse it.
+func (x *xgov) do(group ...tx.Transaction) simulation.TxnGroupResult {
+	x.t.Helper()
+	opens := slices.ContainsFunc(group, func(a tx.Transaction) bool {
+		return len(a.ApplicationArgs) > 0 && string(a.ApplicationArgs[0]) == string(unhex(method(xgovOpen)))
+	})
+	if x.idle != 0 && opens && len(group) < 16 {
+		more := x.app(grantOwner, "")
+		more.ApplicationID, more.Fee.Raw = x.idle, 1000
+		group = append(slices.Clip(group), more)
+	}
+	r := x.run(fmt.Sprintf("%04d", len(x.records)), group...)
+	x.repair(r)
+	return r
+}
+
+func (x *xgov) good(group ...tx.Transaction) simulation.TxnGroupResult {
+	x.t.Helper()
+	r := x.do(group...)
+	if r.FailureMessage != "" {
+		x.t.Fatalf("%s: group %d: %s", x.arm, len(x.records), r.FailureMessage)
+	}
+	return r
+}
+
+func (x *xgov) bad(group ...tx.Transaction) {
+	x.t.Helper()
+	if x.do(group...).FailureMessage == "" {
+		x.t.Fatalf("%s: group %d passed", x.arm, len(x.records))
+	}
+}
+
+// repair blanks the programs in the results of the last group, finds the place
+// of a failure inside an inner call and counts what inner calls reached.
+func (x *xgov) repair(r simulation.TxnGroupResult) {
+	x.t.Helper()
+	rec := &x.records[len(x.records)-1]
+	for i, raw := range rec.Result.Effects {
+		var d tx.ApplyData
+		check(x.t, protocol.Decode(raw, &d))
+		blankPrograms(&d)
+		rec.Result.Effects[i] = protocol.Encode(&d)
+	}
+	// The original deletes the metadata box twice before a new description. The
+	// second time changes nothing.
+	gone := ""
+	rec.Result.Writes = slices.DeleteFunc(rec.Result.Writes, func(w string) bool {
+		again := w == gone
+		if gone = ""; strings.Contains(w, fmt.Sprintf("/%d/%d/%x/", avm.BoxState, avm.AppStateDelete, "M")) {
+			gone = w
+		}
+		return again
+	})
+	own := crypto.Digest(crypto.Hash(x.code.approval))
+	if r.FailureMessage == "" {
+		for _, a := range r.Txns {
+			if args := a.Txn.Txn.ApplicationArgs; a.Trace != nil && a.Txn.Txn.ApplicationID == x.id && len(args) > 0 {
+				x.spent = append(x.spent, spent{fmt.Sprintf("%x", args[0]), int(a.AppBudgetConsumed)})
+			} else if a.Trace != nil && len(a.Trace.InnerTraces) == 1 && len(args) > 3 && a.Trace.InnerTraces[0].ApprovalProgramHash == own {
+				x.spent = append(x.spent, spent{fmt.Sprintf("%x", args[3]), int(a.AppBudgetConsumed)})
+			}
+		}
+	}
+	var reach func(tr *simulation.TransactionTrace)
+	reach = func(tr *simulation.TransactionTrace) {
+		for i := range tr.InnerTraces {
+			inner := &tr.InnerTraces[i]
+			if inner.ApprovalProgramHash == own {
+				for _, op := range inner.ApprovalProgramTrace {
+					x.p.reached[op.PC] = true
+				}
+			}
+			reach(inner)
+		}
+	}
+	if x.arm == "R2" && x.p != nil {
+		x.p.lock.Lock()
+		for i := range r.Txns {
+			if tr := r.Txns[i].Trace; tr != nil {
+				reach(tr)
+			}
+		}
+		x.p.lock.Unlock()
+	}
+	if strings.Contains(r.FailureMessage, "txgroup with ") {
+		rec.InnerFailurePC = -3 // the group pays too little, whatever it did
+		return
+	}
+	if rec.Result.Outcome == "post-validation" || len(r.FailedAt) == 0 || r.Txns[r.FailedAt[0]].Trace == nil {
+		return
+	}
+	tr := r.Txns[r.FailedAt[0]].Trace
+	place, tried := 0, false
+	look := func(tr *simulation.TransactionTrace) {
+		ops := tr.ApprovalProgramTrace
+		if len(ops) == 0 {
+			return
+		}
+		if last := ops[len(ops)-1].PC; tr.ApprovalProgramHash == own {
+			place, tried = last, len(ops[len(ops)-1].StateChanges) > 0
+		} else if place <= 0 {
+			place = -1000 - last // in the program that called
+		}
+	}
+	look(tr)
+	for _, i := range r.FailedAt[1:] {
+		if int(i) >= len(tr.InnerTraces) {
+			break
+		}
+		tr = &tr.InnerTraces[i]
+		look(tr)
+	}
+	rec.InnerFailurePC = place
+	// The original stores a setting of the wrong kind and fails there. The port
+	// checks the kind first. The failing instruction writes nothing, but the
+	// record has its attempt twice.
+	if tried {
+		rec.Result.Writes = rec.Result.Writes[:len(rec.Result.Writes)-1]
+	}
+	var d tx.ApplyData
+	last := r.FailedAt[0]
+	check(x.t, protocol.Decode(rec.Result.Effects[last], &d))
+	withoutState(&d)
+	rec.Result.Effects[last] = protocol.Encode(&d)
+}
+
+func blankPrograms(d *tx.ApplyData) {
+	for i := range d.EvalDelta.InnerTxns {
+		inner := &d.EvalDelta.InnerTxns[i]
+		inner.Txn.ApprovalProgram, inner.Txn.ClearStateProgram = nil, nil
+		blankPrograms(&inner.ApplyData)
+	}
+}
+
+func withoutState(d *tx.ApplyData) {
+	d.EvalDelta.GlobalDelta = nil
+	for i := range d.EvalDelta.InnerTxns {
+		withoutState(&d.EvalDelta.InnerTxns[i].ApplyData)
+	}
+}
+
+// forget moves on to another proposal.
+func (x *xgov) forget() {
+	if x.id != 0 {
+		x.earlier = append(x.earlier, x.id)
+	}
+	x.id, x.boxes = 0, nil
+}
+
+// next is the number that the application made by the first call will have,
+// after some transactions of the group and as an inner one.
+func (x *xgov) next(before int) basics.AppIndex {
+	h, e := x.l.BlockHdr(x.l.Latest())
+	check(x.t, e)
+	return basics.AppIndex(h.TxnCounter + uint64(before) + 2)
+}
+
+// xgovPlain tells whether the port was built without the optimizer.
+func xgovPlain() bool { return strings.HasSuffix(os.Getenv("M1_BUILD"), "plain") }
+
+// xgovPages is the number of extra pages of a proposal. Without the optimizer
+// the port needs one more, so both programs get it.
+func xgovPages() uint64 {
+	if xgovPlain() {
+		return 3
+	}
+	return 2
+}
+
+// born makes the stand-in create a proposal with these arguments.
+func (x *xgov) born(uints, byteSlices uint64, oc tx.OnCompletion, fund uint64, args ...[]byte) tx.Transaction {
+	a := x.stand(xgovProposer, "n", append([][]byte{word(uints), word(byteSlices), word(xgovPages()), word(uint64(oc)), word(fund)}, args...)...)
+	a.Boxes = []tx.BoxRef{{Name: []byte("P")}, {}, {}, {}, {}}
+	a.Fee.Raw = 3000
+	return a
+}
+
+// start creates a proposal in the usual way.
+func (x *xgov) start() {
+	x.t.Helper()
+	x.forget()
+	x.id = x.next(0)
+	id := x.id
+	r := x.good(x.born(x.v.uints, 3, tx.NoOpOC, 9_000_000, unhex(method("create(address)"+x.v.create)), x.addrs[xgovProposer][:]))
+	if got := r.Txns[0].Txn.EvalDelta.InnerTxns[0].ApplicationID; got != id {
+		x.t.Fatalf("created %d, not %d", got, id)
+	}
+}
+
+// state reads the global state of the proposal from its creator.
+func (x *xgov) state() basics.TealKeyValue {
+	for _, who := range []basics.Address{x.registry.Address(), x.addrs[grantOwner]} {
+		if p, ok := x.account(who).AppParams[x.id]; ok {
+			return p.GlobalState
+		}
+	}
+	return nil
+}
+
+// keeps checks stored values, integers or bytes.
+func (x *xgov) keeps(want map[string]any) {
+	x.t.Helper()
+	state := x.state()
+	for k, v := range want {
+		got := state[k]
+		if b, ok := v.([]byte); ok && got.Bytes != string(b) || !ok && got.Uint != integer(v) {
+			x.t.Fatalf("%s: group %d: %s holds %v, want %v", x.arm, len(x.records), k, got, v)
+		}
+	}
+}
+
+// says checks the only log of the last transaction or of its inner call.
+func (x *xgov) says(r simulation.TxnGroupResult, want string) {
+	x.t.Helper()
+	d := r.Txns[len(r.Txns)-1].Txn.EvalDelta
+	if len(d.Logs) == 0 && len(d.InnerTxns) == 1 {
+		d = d.InnerTxns[0].EvalDelta
+	}
+	if len(d.Logs) == 0 || d.Logs[len(d.Logs)-1] != want {
+		x.t.Fatalf("%s: group %d logged %q, want %q", x.arm, len(x.records), d.Logs, want)
+	}
+}
+
+// seeded is the state of a proposal with a status in the middle of its life.
+func (x *xgov) seeded(status int) map[string]any {
+	m := map[string]any{
+		"proposer": x.addrs[xgovProposer][:], "registry_app_id": int(x.registry), "committee_id": xgovCommittee,
+		"committee_members": 4, "committee_votes": 100, "status": status, "finalized": 0,
+		"metadata_uploaded": 1, "title": []byte("A title"), "funding_category": 10, "focus": 7, "funding_type": 20,
+		"requested_amount": 10_000_000, "locked_amount": 300_000, "discussion_duration": 50, "voting_duration": 200,
+		"quorum_threshold": 2, "weighted_quorum_threshold": 60, "assigned_members": 0, "assigned_votes": 0,
+		"voted_members": 0, "approvals": 0, "rejections": 0, "nulls": 0,
+		"open_proposal_fee": 10_000_000, "daemon_operation_funding_bps": 500,
+		"open_timestamp": ago(300), "submission_timestamp": ago(200), "vote_opening_timestamp": ago(100),
+	}
+	if x.v.boycott {
+		m["boycotted_members"] = 0
+	}
+	defer func() {
+		if x.v.first() && status == xgovReviewed {
+			m["locked_amount"] = 300_000
+		}
+		x.fit(m)
+	}()
+	switch status {
+	case xgovEmpty, xgovDraft, xgovSubmitted:
+		m["vote_opening_timestamp"] = 0
+		if status != xgovSubmitted {
+			m["submission_timestamp"] = 0
+		}
+		if status == xgovEmpty {
+			maps.Copy(m, map[string]any{"open_timestamp": 0, "locked_amount": 0, "metadata_uploaded": 0, "title": []byte{}})
+		}
+	case xgovVoting:
+		m["assigned_members"], m["assigned_votes"] = 4, 100
+	case xgovApproved:
+		maps.Copy(m, map[string]any{"voted_members": 4, "approvals": 80, "rejections": 10, "nulls": 10})
+	case xgovRejected, xgovReviewed, xgovBlocked, xgovFunded:
+		m["locked_amount"] = 0
+	}
+	return m
+}
+
+// fit removes the values that the release does not have.
+func (x *xgov) fit(m map[string]any) {
+	if !x.v.boycott {
+		delete(m, "boycotted_members")
+	}
+	if !x.v.first() {
+		return
+	}
+	for _, k := range []string{"open_proposal_fee", "daemon_operation_funding_bps", "discussion_duration", "voting_duration", "quorum_threshold", "weighted_quorum_threshold"} {
+		delete(m, k)
+	}
+	if n, ok := m["assigned_members"]; ok {
+		m["voters_count"] = n
+		delete(m, "assigned_members")
+	}
+}
+
+const xgovSeed = `txn ApplicationID
+bz init
+txn NumAppArgs
+bz ready
+txna ApplicationArgs 0
+txna ApplicationArgs 1
+box_put
+b ready
+init:
+`
+
+// place creates a proposal with stored values and boxes and then installs the
+// tested program. It has room for exactly the stored kinds, as a real one. A
+// missing value keeps its room.
+func (x *xgov) place(state map[string]any, boxes map[string][]byte) {
+	x.t.Helper()
+	state = maps.Clone(state)
+	x.fit(state)
+	x.renew()
+	x.forget()
+	steps := uint64(3) // groups before the next call
+	var init strings.Builder
+	room := basics.StateSchema{NumUint: x.v.uints, NumByteSlice: 3}
+	for _, k := range slices.Sorted(maps.Keys(state)) {
+		text := k == "proposer" || k == "title" || k == "committee_id"
+		switch v := state[k].(type) {
+		case nil:
+		case []byte:
+			if !text {
+				room.NumUint, room.NumByteSlice = room.NumUint-1, room.NumByteSlice+1
+			}
+			init.WriteString(setGlobal(k, tealBytes(v)))
+		case ago:
+			init.WriteString(setGlobal(k, fmt.Sprint("int ", int64(x.now()+25*steps)-int64(v))))
+		default:
+			if text {
+				room.NumUint, room.NumByteSlice = room.NumUint+1, room.NumByteSlice-1
+			}
+			init.WriteString(setGlobal(k, fmt.Sprint("int ", integer(v))))
+		}
+	}
+	a := x.app(grantOwner, "")
+	a.ApplicationID = 0
+	a.ApprovalProgram = teal(x.t, 8, xgovSeed+init.String()+"ready:\nint 1")
+	a.ClearStateProgram = teal(x.t, 8, "int 1")
+	a.GlobalStateSchema, a.ExtraProgramPages = room, 3
+	x.must("setup.create", a)
+	group := []tx.Transaction{x.pay(grantOwner, x.fund)}
+	for _, name := range slices.Sorted(maps.Keys(boxes)) {
+		put := x.app(grantOwner, "")
+		put.ApplicationArgs = [][]byte{[]byte(name), boxes[name]}
+		put.Boxes = []tx.BoxRef{{Name: []byte(name)}, {}}
+		group = append(group, put)
+	}
+	x.must("setup.fill", group...)
+	a = x.app(grantOwner, "")
+	a.OnCompletion, a.ApprovalProgram, a.ClearStateProgram = tx.UpdateApplicationOC, x.code.approval, x.code.clear
+	x.must("setup.update", a)
+	x.watch()
+}
+
+// renew opens a new ledger after many placed proposals, since each of them
+// makes a snapshot slower. All names stay the same.
+func (x *xgov) renew() {
+	x.t.Helper()
+	if len(x.earlier) < 30 {
+		return
+	}
+	w := openFrom(x.t, x.arm, x.code, x.begin...)
+	x.l.Close()
+	x.l, x.sim, x.addrs, x.keys = w.l, w.sim, w.addrs, w.keys
+	x.furnish()
+}
+
+// watch adds the boxes of the proposal to the snapshots.
+func (x *xgov) watch() {
+	x.boxes = []string{"M"}
+	for i := range 6 {
+		x.boxes = append(x.boxes, "V"+string(voter(i)))
+	}
+}
+
+// voters returns the boxes of some members.
+func (x *xgov) voters(who ...int) map[string][]byte {
+	m := map[string][]byte{}
+	for _, i := range who {
+		m["V"+string(voter(i))] = word(voterVotes(i))
+		if x.v.first() { // has not voted
+			m["V"+string(voter(i))] = append(word(voterVotes(i)), 0)
+		}
+	}
+	return m
+}
+
+func change(state map[string]any, more map[string]any) map[string]any {
+	state = maps.Clone(state)
+	maps.Copy(state, more)
+	return state
+}
+
+func counted(n int, parts ...[]byte) []byte {
+	return append(binary.BigEndian.AppendUint16(nil, uint16(n)), bytes.Join(parts, nil)...)
+}
+
+// assignment is the argument of assign_voters, addresses that of the others.
+func assignment(who ...int) []byte {
+	var parts [][]byte
+	for _, i := range who {
+		parts = append(parts, voter(i), word(voterVotes(i)))
+	}
+	return counted(len(who), parts...)
+}
+
+func addresses(who ...int) []byte {
+	var parts [][]byte
+	for _, i := range who {
+		parts = append(parts, voter(i))
+	}
+	return counted(len(who), parts...)
+}
+
+func abiText(s string) []byte { return counted(len(s), []byte(s)) }
+
+func answers(s string) string { return "\x15\x1f\x7c\x75" + string(abiText(s)) }

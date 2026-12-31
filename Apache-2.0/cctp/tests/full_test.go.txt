@@ -1,0 +1,568 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: Apache-2.0
+// Quotes Circle CCTP, Copyright (c) 2022, 2024 Circle Internet Financial
+// Limited and Copyright 2024 Circle Internet Group, Inc. See NOTICES.
+// License: Apache-2.0, see LICENSE.
+
+package logic
+
+import (
+	"bytes"
+	"crypto/sha256"
+	"encoding/binary"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	"github.com/algorand/go-algorand/data/bookkeeping"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/protocol"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4"
+	"github.com/decred/dcrd/dcrec/secp256k1/v4/ecdsa"
+	"golang.org/x/crypto/sha3"
+)
+
+func circleHash(input []byte) []byte {
+	h := sha3.NewLegacyKeccak256()
+	h.Write(input)
+	return h.Sum(nil)
+}
+func attesterKey(key *secp256k1.PrivateKey) []byte {
+	return append(make([]byte, 12), circleHash(key.PubKey().SerializeUncompressed()[1:])[12:]...)
+}
+func proofFor(message []byte, keys ...*secp256k1.PrivateKey) []byte {
+	var out []byte
+	for _, key := range keys {
+		sig := ecdsa.SignCompact(key, circleHash(message), false)
+		out = append(out, sig[1:]...)
+		out = append(out, sig[0])
+	}
+	return text(string(out))
+}
+
+func sentMessage(t *testing.T, delta tx.EvalDelta) []byte {
+	t.Helper()
+	for _, inner := range delta.InnerTxns {
+		for _, line := range inner.EvalDelta.Logs {
+			b := []byte(line)
+			if bytes.HasPrefix(b, unhex(method("MessageSent(byte[])"))) && len(b) >= 8 && binary.BigEndian.Uint16(b[4:]) == 2 && int(binary.BigEndian.Uint16(b[6:])) == len(b)-8 {
+				return bytes.Clone(b[8:])
+			}
+		}
+	}
+	t.Fatal("missing MessageSent")
+	return nil
+}
+
+func TestFullCircle(t *testing.T) {
+	for _, ver := range []string{"", "V2"} {
+		t.Run("CCTP"+ver, func(t *testing.T) {
+			w := open(t, "TealGo", built(t, "Token").pair)
+			defer w.l.Close()
+			w.light = true
+			u := appWord
+			small := func(n uint64) []byte { return word(n)[4:] }
+			short := func(id basics.AppIndex) []byte { return word(uint64(id)) }
+			large := func(id basics.AppIndex) []byte { return u(uint64(id)) }
+			one, two := secp256k1.PrivKeyFromBytes(u(101)), secp256k1.PrivKeyFromBytes(u(102))
+			if bytes.Compare(attesterKey(one), attesterKey(two)) > 0 {
+				one, two = two, one
+			}
+			admin, dest := w.addrs[0][:], w.addrs[1][:]
+			v2 := ver == "V2"
+			version := small(0)
+			if v2 {
+				version = small(1)
+			}
+			type domain struct {
+				number                                []byte
+				token, transmitter, minter, messenger basics.AppIndex
+			}
+			deploy := func(n uint64) domain {
+				d := domain{number: small(n)}
+				d.token = installApp(w, "Token", "create(uint256)void", u(10000))
+				if v2 {
+					d.transmitter = installApp(w, "MessageTransmitterV2", "create(uint32,uint32)void", d.number, version)
+					const init = "initialize(address,address,address,address,address[],uint256,uint256)void"
+					args := [][]byte{admin, admin, admin, admin, append([]byte{0, 1}, attesterKey(one)...), u(1), u(4096)}
+					appCall(w, d.transmitter, 1, init, args...)
+					appReject(w, d.transmitter, 0, init, args...)
+				} else {
+					d.transmitter = installApp(w, "MessageTransmitter", "createNative(uint32,address,uint32,uint32)void", d.number, attesterKey(one), small(4096), version)
+				}
+				d.minter = installApp(w, "TokenMinter"+ver, "create(address)void", admin)
+				d.messenger = installApp(w, "TokenMessenger"+ver, "createNative(uint64,uint32)void", short(d.transmitter), version)
+				if v2 {
+					appCall(w, d.messenger, 0, "initialize(address,address,address,address,uint64,uint32[],byte[32][])void", admin, admin, admin, admin, short(d.minter), []byte{0, 0}, []byte{0, 0})
+				} else {
+					appCall(w, d.messenger, 0, "addLocalMinter(uint64)void", short(d.minter))
+				}
+				appCall(w, d.token, 0, "setMinter(uint64)void", short(d.minter))
+				appCall(w, d.minter, 0, "addLocalTokenMessenger(uint64)void", short(d.messenger))
+				appCall(w, d.minter, 0, "setMaxBurnAmountPerMessage(uint64,uint256)void", short(d.token), u(1000))
+				return d
+			}
+			a, b := deploy(3), deploy(5)
+			link := func(local, remote domain) {
+				appCall(w, local.messenger, 0, "addRemoteTokenMessenger(uint32,byte[32])void", remote.number, large(remote.messenger))
+				appCall(w, local.minter, 0, "linkTokenPair(uint64,uint32,byte[32])void", short(local.token), remote.number, large(remote.token))
+				appRead(w, local.minter, short(local.token), "getLocalToken(uint32,byte[32])uint64", remote.number, large(remote.token))
+			}
+			link(a, b)
+			link(b, a)
+			appReject(w, b.minter, 0, "mint(uint32,byte[32],address,uint256)uint64", a.number, large(a.token), dest, u(123))
+			appReject(w, b.token, 1, "mint(address,uint256)bool", dest, u(123))
+			appCall(w, b.transmitter, 0, "enableAttester(address)void", attesterKey(two))
+			appCall(w, b.transmitter, 0, "setSignatureThreshold(uint256)void", u(2))
+			appRead(w, b.transmitter, u(2), "signatureThreshold()uint256")
+			appReject(w, b.transmitter, 0, "disableAttester(address)void", attesterKey(one))
+			params := [][]byte{u(250), b.number, dest, short(a.token), dest}
+			burn := "depositForBurnWithCaller(uint256,uint32,byte[32],uint64,byte[32])uint64"
+			if v2 {
+				burn = "depositForBurnWithHook(uint256,uint32,byte[32],uint64,byte[32],uint256,uint32,byte[])void"
+				params = append(params, u(15), small(500), text("call data"))
+			}
+			appReject(w, a.messenger, 0, burn, params...)
+			appCall(w, a.token, 0, "approve(address,uint256)bool", appAddr(a.messenger), u(2000))
+			params[0] = u(1001)
+			appReject(w, a.messenger, 0, burn, params...)
+			appRead(w, a.token, u(2000), "allowance(address,address)uint256", admin, appAddr(a.messenger))
+			appRead(w, a.token, u(10000), "balanceOf(address)uint256", admin)
+			params[0] = u(250)
+			if v2 {
+				appCall(w, a.messenger, 0, "denylist(address)void", admin)
+				appReject(w, a.messenger, 0, burn, params...)
+				appCall(w, a.messenger, 0, "unDenylist(address)void", admin)
+			}
+			msg := sentMessage(t, appCall(w, a.messenger, 0, burn, params...))
+			appRead(w, a.token, u(9750), "totalSupply()uint256")
+			appRead(w, a.token, u(1750), "allowance(address,address)uint256", admin, appAddr(a.messenger))
+			appRead(w, a.token, u(0), "balanceOf(address)uint256", appAddr(a.minter))
+			const receive = "receiveMessage(byte[],byte[])bool"
+			pack := func(m []byte) []byte { return text(string(m)) }
+			header := [][]byte{version, a.number, b.number, word(0), large(a.messenger), large(b.messenger), dest}
+			body := [][]byte{version, large(a.token), dest, u(250), admin}
+			if v2 {
+				header[3] = u(0)
+				header = append(header, small(500), small(0))
+				body = append(body, u(15), u(0), u(0), []byte("call data"))
+			}
+			if !bytes.Equal(msg, bytes.Join(append(header, body...), nil)) {
+				t.Fatalf("invalid message %x", msg)
+			}
+			nonce := circleHash(append(bytes.Clone(a.number), word(0)...))
+			if v2 {
+				nonce = u(821)
+				copy(msg[12:], nonce)
+				copy(msg[144:], small(499))
+				appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, one, two))
+				copy(msg[144:], small(500))
+				copy(msg[148+164:], u(16))
+				appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, one, two))
+				copy(msg[148+164:], u(10))
+				copy(msg[148+196:], u(1))
+				appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, one, two))
+				copy(msg[148+196:], u(0))
+			} else {
+				const replace = "replaceDepositForBurn(byte[],byte[],byte[32],byte[32])void"
+				appReject(w, a.messenger, 1, replace, pack(msg), proofFor(msg, one), admin, admin)
+				replacement := sentMessage(t, appCall(w, a.messenger, 0, replace, pack(msg), proofFor(msg, one), admin, admin))
+				if !bytes.Equal(replacement[:84], msg[:84]) || !bytes.Equal(replacement[84:116], admin) || !bytes.Equal(replacement[152:184], admin) {
+					t.Fatal("replacement fields")
+				}
+				appRead(w, a.transmitter, word(1), "nextAvailableNonce()uint64")
+			}
+			ok := proofFor(msg, one, two)
+			appReject(w, b.transmitter, 0, receive, pack(msg), ok)
+			appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, one))
+			appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, two, one))
+			appReject(w, b.transmitter, 1, receive, pack(msg), proofFor(msg, one, one))
+			appCall(w, b.minter, 0, "updatePauser(address)void", admin)
+			appCall(w, b.minter, 0, "pause()void")
+			appReject(w, b.transmitter, 1, receive, pack(msg), ok)
+			appRead(w, b.transmitter, u(0), "usedNonces(byte[32])uint256", nonce)
+			appRead(w, b.token, u(10000), "totalSupply()uint256")
+			appCall(w, b.minter, 0, "unpause()void")
+			appCall(w, b.transmitter, 1, receive, pack(msg), ok)
+			appReject(w, b.transmitter, 1, receive, pack(msg), ok)
+			appRead(w, b.transmitter, u(1), "usedNonces(byte[32])uint256", nonce)
+			appRead(w, b.token, u(10250), "totalSupply()uint256")
+			fee := uint64(0)
+			if v2 {
+				fee = 10
+			}
+			appRead(w, b.token, u(250-fee), "balanceOf(address)uint256", dest)
+			appRead(w, b.token, u(10000+fee), "balanceOf(address)uint256", admin)
+			// Send the minted funds back using the plain deposit route. The
+			// reverse leg has no fee or restricted caller and uses one attester.
+			appCall(w, b.token, 1, "approve(address,uint256)bool", appAddr(b.messenger), u(250-fee))
+			reverseSig := "depositForBurn(uint256,uint32,byte[32],uint64)uint64"
+			reverseArgs := [][]byte{u(250 - fee), a.number, admin, short(b.token)}
+			if v2 {
+				reverseSig = "depositForBurn(uint256,uint32,byte[32],uint64,byte[32],uint256,uint32)void"
+				reverseArgs = append(reverseArgs, u(0), u(0), small(2000))
+			}
+			back := sentMessage(t, appCall(w, b.messenger, 1, reverseSig, reverseArgs...))
+			if v2 {
+				copy(back[12:], u(822))
+				copy(back[144:], small(2000))
+			}
+			appReject(w, a.transmitter, 0, receive, pack(back), proofFor(back, two))
+			appCall(w, a.transmitter, 0, receive, pack(back), proofFor(back, one))
+			appRead(w, b.token, u(0), "balanceOf(address)uint256", dest)
+			appRead(w, b.token, u(10000+fee), "totalSupply()uint256")
+			appRead(w, a.token, u(10000-fee), "balanceOf(address)uint256", admin)
+			appRead(w, a.token, u(10000-fee), "totalSupply()uint256")
+			appCall(w, b.messenger, 0, "transferOwnership(address)void", dest)
+			appReject(w, b.messenger, 0, "acceptOwnership()void")
+			appCall(w, b.messenger, 1, "acceptOwnership()void")
+			appRead(w, b.messenger, dest, "owner()address")
+
+			// A fresh signed transfer tests Solidity's bytes32-to-address
+			// conversion at dispatch, independently of mint destination.
+			converted := bytes.Clone(msg)
+			recipient := 52
+			if v2 {
+				copy(converted[12:], u(823))
+				recipient = 76
+			} else {
+				copy(converted[12:], word(1))
+			}
+			converted[recipient] = 1
+			converted[recipient+12] = 1
+			appReject(w, b.transmitter, 1, receive, pack(converted), proofFor(converted, one, two))
+			converted[recipient+12] = 0
+			zeroID := bytes.Clone(converted)
+			copy(zeroID[recipient+24:], word(0))
+			appReject(w, b.transmitter, 1, receive, pack(zeroID), proofFor(zeroID, one, two))
+			appCall(w, b.transmitter, 1, receive, pack(converted), proofFor(converted, one, two))
+			appRead(w, b.token, u(250-fee), "balanceOf(address)uint256", dest)
+			t.Logf("%d signed groups, two independent domains", len(w.records))
+		})
+	}
+}
+
+// A signed top-level call to this test-only forwarder approves first,
+// then burns from its own balance. Its origin differs from the direct
+// caller of authorizeDeposit. Every explicit box comes from the ledger.
+func TestFullCircleOrigin(t *testing.T) {
+	w := open(t, "TealGo", built(t, "Token").pair)
+	defer w.l.Close()
+	w.light = true
+	admin, origin := w.addrs[0][:], w.addrs[1][:]
+	token := installApp(w, "Token", "create(uint256)void", appWord(1000))
+	tr := installApp(w, "MessageTransmitterV2", "create(uint32,uint32)void", word(0)[4:], word(1)[4:])
+	minter := installApp(w, "TokenMinterV2", "create(address)void", admin)
+	relay := installApp(w, "TokenMessengerV2", "create(uint64,uint32)void", word(uint64(tr)), word(1)[4:])
+	appCall(w, tr, 0, "initialize(address,address,address,address,address[],uint256,uint256)void", admin, admin, admin, admin, append([]byte{0, 1}, attesterKey(secp256k1.PrivKeyFromBytes(appWord(101)))...), appWord(1), appWord(4096))
+	appCall(w, relay, 1, "initialize(address,address,address,address,uint64,uint32[],byte[32][])void", admin, admin, admin, admin, word(uint64(minter)), []byte{0, 1, 0, 0, 0, 1}, append([]byte{0, 1}, appWord(222)...))
+	appCall(w, token, 0, "setMinter(uint64)void", word(uint64(minter)))
+	appCall(w, minter, 0, "addLocalTokenMessenger(uint64)void", word(uint64(relay)))
+	appCall(w, minter, 0, "setMaxBurnAmountPerMessage(uint64,uint256)void", word(uint64(token)), appWord(1000))
+	approval := [][]byte{unhex(method("approve(address,uint256)bool")), appAddr(relay), appWord(500)}
+	burn := [][]byte{unhex(method("depositForBurn(uint256,uint32,byte[32],uint64,byte[32],uint256,uint32)void")), appWord(80), word(1)[4:], origin, word(uint64(token)), appWord(0), appWord(0), word(500)[4:]}
+	call := func(id basics.AppIndex, args [][]byte) string {
+		var s strings.Builder
+		fmt.Fprintf(&s, "itxn_begin\nint appl\nitxn_field TypeEnum\nint %d\nitxn_field ApplicationID\nint 0\nitxn_field Fee\n", id)
+		for _, arg := range args {
+			fmt.Fprintf(&s, "byte 0x%x\nitxn_field ApplicationArgs\n", arg)
+		}
+		return s.String() + "itxn_submit\n"
+	}
+	body := "txn ApplicationID\nbz done\n" + call(token, approval) + call(relay, burn) + "txn NumAppArgs\nbz done\n" + strings.Repeat(call(relay, burn), 3) + "done:\nint 1"
+	w.code = pair{teal(t, 14, body), teal(t, 14, "int 1")}
+	fwd := w.must("create forwarding application", w.create(0, 0, 0, 0, "")).Txns[0].Txn.ApplyData.ApplicationID
+	appCall(w, token, 0, "transfer(address,uint256)bool", appAddr(fwd), appWord(500))
+	group := func(index int, extra ...int) []tx.Transaction {
+		g := make([]tx.Transaction, 8)
+		for i := range g {
+			g[i] = w.app(0, "")
+		}
+		g[0].ForeignApps = []basics.AppIndex{relay, tr, minter}
+		allowance := sha256.Sum256(append(appAddr(fwd), appAddr(relay)...))
+		g[0].Boxes = []tx.BoxRef{{Name: append([]byte("a"), allowance[:]...)}, {Name: append([]byte("b"), appAddr(fwd)...)}, {Name: append([]byte("b"), appAddr(minter)...)}, {Index: 3, Name: append([]byte("limit"), word(uint64(token))...)}, {Index: 1, Name: append([]byte("remote"), word(1)[4:]...)}}
+		g[1].ForeignApps = []basics.AppIndex{relay}
+		g[1].Boxes = []tx.BoxRef{{Index: 1, Name: append([]byte("denied"), origin...)}, {Index: 1, Name: append([]byte("denied"), appAddr(fwd)...)}}
+		if index >= 0 {
+			inner := tx.Transaction{Type: protocol.ApplicationCallTx}
+			inner.Sender = fwd.Address()
+			inner.FirstValid = w.l.Latest() + 1
+			inner.LastValid = inner.FirstValid + 100
+			inner.ApplicationID = relay
+			inner.ApplicationArgs = burn
+			var steps [][]byte
+			for i, child := range append([]int{index}, extra...) {
+				if i != 0 {
+					steps = append(steps, nil)
+				}
+				steps = append(steps, append(word(uint64(child)), protocol.Encode(&inner)...))
+			}
+			path := binary.BigEndian.AppendUint16(nil, uint16(len(steps)))
+			var tail []byte
+			for _, step := range steps {
+				path = binary.BigEndian.AppendUint16(path, uint16(2*len(steps)+len(tail)))
+				tail = append(tail, text(string(step))...)
+			}
+			path = append(path, tail...)
+			g[6] = w.app(0, method("authorizeDeposit(byte[][])void"), path)
+			g[6].ApplicationID = relay
+		}
+		g[7] = w.app(1, "")
+		g[7].ApplicationID = fwd
+		g[7].Fee.Raw = 50000
+		if len(extra) > 0 {
+			g[7].ApplicationArgs = [][]byte{{1}}
+		}
+		return g
+	}
+	reject := func(name string, index int, extra ...int) {
+		t.Helper()
+		r := w.run(name, group(index, extra...)...)
+		if !strings.Contains(r.FailureMessage, "assert failed") {
+			t.Fatalf("%s: %s", name, r.FailureMessage)
+		}
+	}
+	reject("unauthorized inner deposit", -1)
+	reject("wrong inner index", 0)
+	appCall(w, relay, 0, "denylist(address)void", origin)
+	reject("denied outer sender", 1)
+	appCall(w, relay, 0, "unDenylist(address)void", origin)
+	appCall(w, relay, 0, "denylist(address)void", appAddr(fwd))
+	reject("denied forwarder", 1)
+	appCall(w, relay, 0, "unDenylist(address)void", appAddr(fwd))
+	w.must("authorized inner deposit", group(1)...)
+	reject("replay consumed authorization", -1)
+	reject("wrong second path", 1, 3, 2, 4)
+	reject("missing fourth path", 1, 2, 3)
+	appRead(w, token, appWord(420), "balanceOf(address)uint256", appAddr(fwd))
+	appRead(w, token, appWord(920), "totalSupply()uint256")
+	committed := w.must("four authorized deposits", group(1, 2, 3, 4)...)
+	children := committed.Txns[7].Txn.EvalDelta.InnerTxns
+	if len(children) != 5 {
+		t.Fatalf("expected approval and four deposits, got %d calls", len(children))
+	}
+	forwarder := appWord(uint64(fwd))
+	for _, burn := range children[1:] {
+		msg := sentMessage(t, burn.EvalDelta)
+		if !bytes.Equal(msg[248:280], forwarder) || !bytes.Equal([]byte(burn.EvalDelta.Logs[0])[44:76], forwarder) {
+			t.Fatal("forwarded depositor does not match the caller app ID")
+		}
+	}
+	reject("replay consumed batch", -1)
+	appRead(w, token, appWord(100), "balanceOf(address)uint256", appAddr(fwd))
+	appRead(w, token, appWord(600), "totalSupply()uint256")
+}
+
+func TestFullCircleRescue(t *testing.T) {
+	w := open(t, "TealGo", built(t, "Token").pair)
+	defer w.l.Close()
+	w.light = true
+	admin, to := w.addrs[0][:], w.addrs[1][:]
+	token := installApp(w, "Token", "create(uint256)void", appWord(1000))
+	tr := installApp(w, "MessageTransmitter", "create(uint32,address,uint32,uint32)void", word(0)[4:], attesterKey(secp256k1.PrivKeyFromBytes(appWord(101))), word(4096)[4:], word(0)[4:])
+	appCall(w, token, 0, "transfer(address,uint256)bool", appAddr(tr), appWord(100))
+	appCall(w, tr, 0, "updateRescuer(address)void", admin)
+	const rescue = "rescueERC20(uint64,address,uint256)void"
+	appReject(w, tr, 1, rescue, word(uint64(token)), to, appWord(8))
+	appCall(w, tr, 0, rescue, word(uint64(token)), to, appWord(8))
+	appRead(w, token, appWord(92), "balanceOf(address)uint256", appAddr(tr))
+	appRead(w, token, appWord(8), "balanceOf(address)uint256", to)
+
+	// Public ERC20 response conventions. These tiny test-only contracts
+	// model channels of return data independently of the real token above.
+	for _, tc := range []struct {
+		name, reply string
+		ok          bool
+	}{
+		{"no data", "", true},
+		{"event only", "byte 0x11223344\nlog\n", true},
+		{"explicit false", "byte 0x151f7c7500\nlog\n", false},
+		{"malformed return", "byte 0x151f7c7501\nlog\n", false},
+	} {
+		code := "txn ApplicationID\nbz done\ntxna ApplicationArgs 0\nbyte 0x" + method("transfer(address,uint256)bool") + "\n==\nassert\n" + tc.reply + "done:\nint 1"
+		w.code = pair{teal(t, 14, code), teal(t, 14, "int 1")}
+		id := w.must(tc.name, w.create(0, 0, 0, 0, "")).Txns[0].Txn.ApplyData.ApplicationID
+		if tc.ok {
+			appCall(w, tr, 0, rescue, word(uint64(id)), to, appWord(1))
+		} else {
+			appReject(w, tr, 0, rescue, word(uint64(id)), to, appWord(1))
+		}
+	}
+}
+
+func TestFullCircleAdministration(t *testing.T) {
+	w := open(t, "TealGo", built(t, "Token").pair)
+	defer w.l.Close()
+	w.light = true
+	admin, manager, pauser := w.addrs[0][:], w.addrs[1][:], w.addrs[2][:]
+	token := installApp(w, "Token", "create(uint256)void", appWord(1000))
+	tr := installApp(w, "MessageTransmitterV2", "create(uint32,uint32)void", word(0)[4:], word(1)[4:])
+	minter := installApp(w, "TokenMinterV2", "create(address)void", manager)
+	relay := installApp(w, "TokenMessengerV2", "create(uint64,uint32)void", word(uint64(tr)), word(1)[4:])
+	const send = "sendMessage(uint32,byte[32],byte[32],uint32,byte[])void"
+	payload := [][]byte{word(1)[4:], admin, appWord(0), word(500)[4:], text("")}
+	appCall(w, tr, 0, send, payload...)
+	payload[4] = text("a")
+	appReject(w, tr, 0, send, payload...)
+	appRead(w, tr, word(0), "initializedVersion()uint64")
+	const init = "initialize(address,address,address,address,address[],uint256,uint256)void"
+	key := func(n uint64) []byte { return attesterKey(secp256k1.PrivKeyFromBytes(appWord(n))) }
+	one, two, three := key(101), key(102), key(103)
+	appReject(w, tr, 1, init, admin, pauser, admin, manager, append([]byte{0, 1}, admin...), appWord(1), appWord(8))
+	appRead(w, tr, word(0), "initializedVersion()uint64")
+	initLogs := appCall(w, tr, 1, init, admin, pauser, admin, manager, append([]byte{0, 1}, one...), appWord(1), appWord(8)).Logs
+	checkManagerChange(t, initLogs, appWord(0), manager)
+	appRead(w, tr, word(1), "initializedVersion()uint64")
+	appReject(w, tr, 0, "enableAttester(address)void", three)
+	appReject(w, tr, 1, "enableAttester(address)void", manager)
+	appCall(w, tr, 1, "enableAttester(address)void", two)
+	appCall(w, tr, 1, "enableAttester(address)void", three)
+	appReject(w, tr, 1, "enableAttester(address)void", three)
+	appCall(w, tr, 1, "disableAttester(address)void", one)
+	appRead(w, tr, three, "getEnabledAttester(uint256)address", appWord(0))
+	appRead(w, tr, []byte{0}, "isEnabledAttester(address)bool", one)
+	appCall(w, tr, 1, "disableAttester(address)void", two)
+	appRead(w, tr, appWord(1), "getNumEnabledAttesters()uint256")
+	appRead(w, tr, []byte{128}, "isEnabledAttester(address)bool", three)
+	appReject(w, tr, 0, "pause()void")
+	logs := appCall(w, tr, 2, "pause()void").Logs
+	if len(logs) != 1 || logs[0] != string(unhex(method("Pause()"))) {
+		t.Fatal("missing Pause event")
+	}
+	appReject(w, tr, 0, send, payload...)
+	logs = appCall(w, tr, 2, "unpause()void").Logs
+	if len(logs) != 1 || logs[0] != string(unhex(method("Unpause()"))) {
+		t.Fatal("missing Unpause event")
+	}
+	appCall(w, tr, 0, send, payload...)
+	appCall(w, tr, 0, "setMaxMessageBodySize(uint256)void", appWord(0))
+	appReject(w, tr, 0, send, payload...)
+
+	appCall(w, relay, 1, "initialize(address,address,address,address,uint64,uint32[],byte[32][])void", admin, admin, admin, admin, word(uint64(minter)), []byte{0, 0}, []byte{0, 0})
+	appCall(w, relay, 0, "updateDenylister(address)void", manager)
+	appReject(w, relay, 0, "denylist(address)void", pauser)
+	appCall(w, relay, 1, "denylist(address)void", pauser)
+	appRead(w, relay, []byte{128}, "isDenylisted(address)bool", pauser)
+	appCall(w, relay, 0, "setFeeRecipient(address)void", pauser)
+	appRead(w, relay, pauser, "feeRecipient()address")
+	appCall(w, relay, 0, "removeLocalMinter()void")
+	appRead(w, relay, word(0), "localMinter()uint64")
+	appReject(w, relay, 0, "removeLocalMinter()void")
+
+	appCall(w, minter, 0, "addLocalTokenMessenger(uint64)void", word(uint64(relay)))
+	appCall(w, minter, 0, "removeLocalTokenMessenger()void")
+	appRead(w, minter, word(0), "localTokenMessenger()uint64")
+	pair := [][]byte{word(uint64(token)), word(7)[4:], appWord(9)}
+	appReject(w, minter, 0, "linkTokenPair(uint64,uint32,byte[32])void", pair...)
+	appCall(w, minter, 1, "linkTokenPair(uint64,uint32,byte[32])void", pair...)
+	appCall(w, minter, 1, "unlinkTokenPair(uint64,uint32,byte[32])void", pair...)
+	appRead(w, minter, word(0), "getLocalToken(uint32,byte[32])uint64", pair[1:]...)
+}
+
+func checkManagerChange(t *testing.T, logs []string, from, to []byte) {
+	t.Helper()
+	prefix := unhex(method("AttesterManagerUpdated(address,address)"))
+	want := bytes.Join([][]byte{prefix, from, to}, nil)
+	n := 0
+	for _, log := range logs {
+		if bytes.HasPrefix([]byte(log), prefix) {
+			n++
+			if !bytes.Equal([]byte(log), want) {
+				t.Fatalf("unexpected manager event %x", log)
+			}
+		}
+	}
+	if n != 1 {
+		t.Fatalf("got %d manager events, expected one", n)
+	}
+}
+
+// The full-width account and its Ethereum suffix have distinct signing
+// keys. They must never authorize each other's native messages.
+func TestFullCircleReplacement(t *testing.T) {
+	padded := basics.Address(appWord(0x1234))
+	full := padded
+	full[0] = 1
+	actors := []basics.Address{padded, full}
+	var keys []*crypto.SignatureSecrets
+	w := openFrom(t, "TealGo", built(t, "Token").pair, func(bal bookkeeping.GenesisBalances, _ *bookkeeping.Block) {
+		for i, sender := range actors {
+			key := crypto.GenerateSignatureSecrets(crypto.Seed{byte(40 + i)})
+			keys = append(keys, key)
+			bal.Balances[sender] = basics.AccountData{MicroAlgos: basics.MicroAlgos{Raw: 1_000_000_000}, AuthAddr: basics.Address(key.SignatureVerifier)}
+		}
+	})
+	defer w.l.Close()
+	w.light = true
+	w.rekeyed = map[basics.Address]int{}
+	who := len(w.addrs)
+	for i, sender := range actors {
+		w.rekeyed[sender] = len(w.keys)
+		w.keys = append(w.keys, keys[i])
+		w.addrs = append(w.addrs, sender)
+	}
+	installApp(w, "Token", "create(uint256)void", appWord(1))
+	key := secp256k1.PrivKeyFromBytes(appWord(101))
+	v, source, target := word(0)[4:], word(3)[4:], word(5)[4:]
+	for _, mode := range []string{"create", "createNative"} {
+		native := mode == "createNative"
+		tr := installApp(w, "MessageTransmitter", mode+"(uint32,address,uint32,uint32)void", source, attesterKey(key), word(4096)[4:], v)
+		ms := installApp(w, "TokenMessenger", mode+"(uint64,uint32)void", word(uint64(tr)), v)
+		appReject(w, tr, 0, "enableAttester(address)void", full[:])
+		logs := appCall(w, tr, 0, "updateAttesterManager(address)void", w.addrs[1][:]).Logs
+		checkManagerChange(t, logs, w.addrs[0][:], w.addrs[1][:])
+		immediate := appWord(uint64(ms))
+		if !native {
+			immediate[0] = 2
+		}
+		// Burn token carries nonzero bits both above and below bit 160.
+		token := appWord(91)
+		token[0], token[12] = 3, 4
+		caller, recipient := appWord(22), appWord(33)
+		raw := bytes.Join([][]byte{v, source, target, word(42), immediate, appWord(9), appWord(0), v, token, appWord(1), appWord(12), full[:]}, nil)
+		signer, other := who, who+1
+		if native {
+			signer, other = other, signer
+		}
+		const replace = "replaceDepositForBurn(byte[],byte[],byte[32],byte[32])void"
+		args := [][]byte{text(string(raw)), proofFor(raw, key), caller, recipient}
+		appReject(w, ms, other, replace, args...)
+		bad := bytes.Clone(raw)
+		bad[51] ^= 1
+		appReject(w, ms, signer, replace, text(string(bad)), proofFor(bad, key), caller, recipient)
+		bad = bytes.Clone(raw)
+		bad[247] ^= 1
+		appReject(w, ms, signer, replace, text(string(bad)), proofFor(bad, key), caller, recipient)
+		delta := appCall(w, ms, signer, replace, args...)
+		expected := bytes.Clone(raw)
+		copy(expected[84:116], caller)
+		copy(expected[152:184], recipient)
+		if got := sentMessage(t, delta); !bytes.Equal(got, expected) {
+			t.Fatalf("%s changed authenticated bytes: %x", mode, got)
+		}
+		event := bytes.Join([][]byte{unhex(method("DepositForBurn(uint64,address,uint256,address,byte[32],uint32,byte[32],byte[32])")), word(42), make([]byte, 12), token[12:], appWord(12), w.addrs[signer][:], recipient, target, appWord(9), caller}, nil)
+		if len(delta.Logs) != 1 || !bytes.Equal([]byte(delta.Logs[0]), event) {
+			t.Fatalf("%s replacement event: %x", mode, delta.Logs)
+		}
+		appRead(w, tr, word(0), "nextAvailableNonce()uint64")
+
+		const send = "sendMessage(uint32,byte[32],byte[])uint64"
+		if !native {
+			appReject(w, tr, who+1, send, target, recipient, text(""))
+			appRead(w, tr, word(0), "nextAvailableNonce()uint64")
+		}
+		direct := appCall(w, tr, signer, send, target, recipient, text(""))
+		message := []byte(direct.Logs[0])[8:]
+		if !bytes.Equal(message[20:52], w.addrs[signer][:]) {
+			t.Fatalf("outgoing sender %x", message)
+		}
+		const change = "replaceMessage(byte[],byte[],byte[],byte[32])void"
+		changeArgs := [][]byte{text(string(message)), proofFor(message, key), text("a"), caller}
+		appReject(w, tr, other, change, changeArgs...)
+		appCall(w, tr, signer, change, changeArgs...)
+		appRead(w, tr, word(1), "nextAvailableNonce()uint64")
+	}
+}

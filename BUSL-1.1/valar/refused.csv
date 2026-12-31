@@ -1,0 +1,11 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1ValarAd,asset not found in account,the random life freezes an account without a holding
+TestM1ValarChain,asset not found in account,the random life freezes an account without a holding
+TestM1ValarNoticeboard,asset not found in account,the random life freezes an account without a holding
+TestM1ValarDelegator,asset not found in account,the random life freezes an account without a holding
+TestM1ValarDelegator,below min,a payment to a contract that has no algos and is too small to change that
+TestM1ValarDelegator,frozen in,a random payment from or to a frozen holding
+TestM1ValarDelegator,missing from,a random payment in an asset that somebody does not hold
+TestM1ValarDelegator,underflow on subtracting,a random payment of more than somebody has
+TestM1ValarLongArguments,length is too long,"an argument of 4,097 bytes, which the node does not take"

@@ -1,0 +1,86 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quotes the NTT and executor contracts of Folks Finance, Copyright 2025 Folks
+# Finance Private Foundation.
+# License: Apache-2.0, see the files LICENSE and LICENSE.apache. The packages
+# folks, limits, roles and upgrade are under the MIT License, see LICENSE.library.
+family,pc,site,why
+nttexecutor,96,"version = ""NttManagerWithExecutor-0.0.1""",
+nttexecutor,100,action,
+nttexecutor,112,txn.ApplicationArgs[0],
+nttexecutor,119,method,
+nttexecutor,123,txn.GroupIndex - before,
+nttexecutor,131,transaction type,
+nttexecutor,136,-,the group index is at least four
+nttexecutor,146,transaction type,
+nttexecutor,150,-,the group index is at least four
+nttexecutor,158,transaction type,
+nttexecutor,162,-,the group index is at least four
+nttexecutor,170,transaction type,
+nttexecutor,171,txn.ApplicationArgs[1],
+nttexecutor,179,Decode[uint64](txn.ApplicationArgs[1]),
+nttexecutor,183,txn.ApplicationArgs[2],
+nttexecutor,195,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,203,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,209,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,211,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,219,-,"the tail starts at byte 36 and has two bytes, so the argument is that long"
+nttexecutor,227,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,233,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,238,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,239,-,two numbers of two bytes
+nttexecutor,243,Decode[executorArgs](txn.ApplicationArgs[2]),
+nttexecutor,244,txn.ApplicationArgs[3],
+nttexecutor,254,Decode[feeArgs](txn.ApplicationArgs[3]),
+nttexecutor,259,Incorrect app on completion,
+nttexecutor,261,Group(call).ApplicationArgs[0],
+nttexecutor,289,Incorrect method,
+nttexecutor,296,log[:4],
+nttexecutor,301,no result,
+nttexecutor,308,Group(call).ApplicationArgs[2],
+nttexecutor,310,Btoi(Group(call).ApplicationArgs[2]),
+nttexecutor,317,Narrow[uint16](Btoi(Group(call).ApplicationArgs[2])),
+nttexecutor,318,-,itob gives eight bytes
+nttexecutor,329,Pay executor txn must be from same sender,
+nttexecutor,336,Unknown pay executor receiver,
+nttexecutor,350,Unknown pay referrer asset,
+nttexecutor,359,Pay referrer txn must be from same sender,
+nttexecutor,368,-,the argument has 34 bytes
+nttexecutor,376,-,32 bytes of 34
+nttexecutor,378,Unknown pay referrer receiver,
+nttexecutor,389,-,divides by a constant
+nttexecutor,393,-,the argument has 34 bytes
+nttexecutor,398,-,the greatest amount and part give 65.5 percent of 64 bits
+nttexecutor,401,-,a rest under 100000 times 16 bits
+nttexecutor,405,-,at most 65.5 percent of the amount
+nttexecutor,413,Incorrect pay referrer amount,
+nttexecutor,417,-,the third argument of that call has been read
+nttexecutor,419,Btoi(Group(call).ApplicationArgs[1]),
+nttexecutor,422,-,the part is less than the amount
+nttexecutor,424,Incorrect ntt transfer amount,
+nttexecutor,428,executorApp,
+nttexecutor,430,"AppParam(id, AppAddress)|executorApp",
+nttexecutor,432,Executor address unknown,
+nttexecutor,442,-,itob gives eight bytes
+nttexecutor,447,ApplicationID: source,
+nttexecutor,468,"manager{ApplicationID: source, Fee: 0}.Get_ntt_manager_peer(chain)",
+nttexecutor,472,get_ntt_manager_peer returned no result,
+nttexecutor,479,get_ntt_manager_peer returned no result|Get_ntt_manager_peer,
+nttexecutor,481,-,the answer has 37 bytes
+nttexecutor,486,get_ntt_manager_peer returned no result,
+nttexecutor,505,-,the answer has 37 bytes
+nttexecutor,511,-,the argument has more than 36 bytes
+nttexecutor,519,-,the bounds have been checked
+nttexecutor,523,ourChain,
+nttexecutor,531,ourChain,
+nttexecutor,535,-,at most 38 bytes and a log of at most 1024
+nttexecutor,541,-,itob gives eight bytes
+nttexecutor,548,ApplicationID: id,
+nttexecutor,586,"executor{ApplicationID: id, Fee: 0}.Request_execution(itxn.Payment{Receiver: where, Amount: Group(payment).Amount, Fee: 0}, chain, to.Contract, args.RefundAddress, args.SignedQuoteBytes, ""ERN1""+ourChain+Encode(Narrow[uint256](source))+message, args.RelayInstructions)",
+nttexecutor,599,txn.ApplicationArgs[0],
+nttexecutor,606,create.selector,
+nttexecutor,607,txn.ApplicationArgs[1],
+nttexecutor,614,Decode[[2]byte](txn.ApplicationArgs[1]),
+nttexecutor,615,txn.ApplicationArgs[2],
+nttexecutor,623,Decode[uint64](txn.ApplicationArgs[2]),
+nttexecutor,628,ourChain = Encode(chain),
+nttexecutor,631,executorApp = id,

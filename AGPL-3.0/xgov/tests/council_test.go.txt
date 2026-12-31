@@ -1,0 +1,841 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Derived from algorandfoundation/xgov-beta-sc, tag council-v1.1.2-mainnet.
+// Copyright Algorand Foundation, the author that its pyproject.toml names.
+// License: GNU Affero General Public License version 3 (AGPL-3.0), see the file
+// ../LICENSE. Changed on 2026-12-27: new tests for the port to TealGo.
+
+package logic
+
+import (
+	"bytes"
+	"fmt"
+	"maps"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+)
+
+const (
+	councilCreate = "create(uint64)void"
+	councilUpdate = "update_council()void"
+	councilAdd    = "add_member(address)void"
+	councilRemove = "remove_member(address)void"
+	councilVote   = "vote(uint64,bool)void"
+	councilOpUp   = "op_up()void"
+)
+
+const ( // accounts
+	councilOwner   = iota // of the stand-ins
+	councilManager        // may update
+	councilClerk          // adds and removes members
+	councilFirst          // of six members, the last account is a stranger
+	councilOther   = 9
+)
+
+// councilStand stands for the Registry and for a Proposal. It holds any state,
+// accepts or refuses what the Council asks and keeps the decision. It can also
+// pass a call on.
+const councilStand = `txn ApplicationID
+bz done
+txna ApplicationArgs 0
+pushbytess "u" "b" "d" "o" 0x26983200 0x212d9f07 "c"
+uncover 7
+match uint text drop done known review call
+err
+uint:
+txna ApplicationArgs 1
+txna ApplicationArgs 2
+btoi
+app_global_put
+b done
+text:
+txna ApplicationArgs 1
+txna ApplicationArgs 2
+app_global_put
+b done
+drop:
+txna ApplicationArgs 1
+app_global_del
+b done
+known:
+callsub willing
+byte "asked"
+txna ApplicationArgs 1
+app_global_put
+b done
+review:
+callsub willing
+byte "decision"
+txna ApplicationArgs 1
+app_global_put
+byte "status"
+int 45
+int 60
+txna ApplicationArgs 1
+int 0
+getbit
+select
+app_global_put
+b done
+call:
+itxn_begin
+int appl
+itxn_field TypeEnum
+txna ApplicationArgs 1
+btoi
+itxn_field ApplicationID
+txna ApplicationArgs 2
+itxn_field ApplicationArgs
+txna ApplicationArgs 3
+itxn_field ApplicationArgs
+txna ApplicationArgs 4
+itxn_field ApplicationArgs
+int 0
+itxn_field Fee
+itxn_submit
+done:
+int 1
+return
+willing:
+byte "refuse"
+app_global_get
+!
+assert
+retsub`
+
+const councilSeed = `txn ApplicationID
+bz init
+txn NumAppArgs
+bz ready
+txna ApplicationArgs 0
+txna ApplicationArgs 1
+btoi
+box_create
+pop
+txna ApplicationArgs 0
+txna ApplicationArgs 2
+btoi
+txna ApplicationArgs 3
+box_replace
+b ready
+init:
+`
+
+// council is the tested application between stand-ins for the others.
+type council struct {
+	*world
+	registry  basics.AppIndex
+	proposals []basics.AppIndex
+	fund      uint64
+	begin     []genesisChange
+	spent     []spent
+}
+
+func councilOriginal(t *testing.T) pair {
+	t.Helper()
+	load := func(file, digest string) []byte {
+		b, e := os.ReadFile(filepath.Join(os.Getenv("XGOV_ORIGINALS"), "council-v1.1.2-mainnet", "council", file))
+		check(t, e)
+		if sha(b) != digest {
+			t.Fatalf("%s is not the deployed program", file)
+		}
+		return b
+	}
+	return pair{load("Council.approval.bin", "c462556732cbbe43eeb068dc4ce9f19a976541ddc174ca555172e3fa344c6b95"), load("Council.clear.bin", xgovClear)}
+}
+
+func newCouncil(w *world, begin ...genesisChange) *council {
+	w.t.Helper()
+	x := &council{world: w, fund: 20_000_000, begin: begin}
+	w.light = true
+	x.furnish()
+	return x
+}
+
+// furnish makes a Registry and three approved Proposals.
+func (x *council) furnish() {
+	x.t.Helper()
+	x.id, x.boxes, x.earlier, x.proposals = 1, nil, nil, nil // the first application is not the tested one
+	for i := range 4 {
+		a := x.app(councilOwner, "")
+		a.ApplicationID, a.ApprovalProgram, a.ClearStateProgram = 0, teal(x.t, 10, councilStand), teal(x.t, 10, "int 1")
+		a.GlobalStateSchema = basics.StateSchema{NumUint: 8, NumByteSlice: 8}
+		id := x.must("setup.stand", a).Txns[0].Txn.ApplyData.ApplicationID
+		if i == 0 {
+			x.registry = id
+			x.set(id, map[string]any{"xgov_manager": x.addrs[councilManager][:], "committee_manager": x.addrs[councilClerk][:]})
+			fund := x.pay(councilOwner, 1_000_000)
+			fund.Receiver = id.Address()
+			x.must("setup.stand", fund)
+			continue
+		}
+		x.proposals = append(x.proposals, id)
+		x.set(id, map[string]any{"status": 30})
+	}
+	x.id = 0
+}
+
+func (x *council) stand(id basics.AppIndex, what string, args ...[]byte) tx.Transaction {
+	a := x.app(councilOwner, hexOf(what), args...)
+	a.ApplicationID = id
+	return a
+}
+
+// set changes the state of a stand-in. A nil value removes a key.
+func (x *council) set(id basics.AppIndex, values map[string]any) {
+	x.t.Helper()
+	var group []tx.Transaction
+	for _, k := range slices.Sorted(maps.Keys(values)) {
+		switch v := values[k].(type) {
+		case nil:
+			group = append(group, x.stand(id, "d", []byte(k)))
+		case []byte:
+			group = append(group, x.stand(id, "b", []byte(k), v))
+		default:
+			group = append(group, x.stand(id, "u", []byte(k), word(integer(v))))
+		}
+	}
+	x.must("setup.set", group...)
+}
+
+// call names all that a successful call needs.
+func (x *council) call(from int, sig string, args ...[]byte) tx.Transaction {
+	a := x.app(from, method(sig), args...)
+	a.Fee.Raw = 2000
+	if sig == councilUpdate {
+		a.OnCompletion, a.ApprovalProgram, a.ClearStateProgram = tx.UpdateApplicationOC, x.code.approval, x.code.clear
+	}
+	a.ForeignApps = []basics.AppIndex{x.registry}
+	switch sig {
+	case councilAdd, councilRemove:
+		a.Boxes = []tx.BoxRef{{Name: []byte("M" + string(args[0]))}}
+	case councilVote:
+		if id := basics.AppIndex(number64(args[0])); id != 0 && id != x.registry {
+			a.ForeignApps = append(a.ForeignApps, id)
+		}
+		a.Boxes = []tx.BoxRef{{Name: []byte("M" + string(a.Sender[:]))}, {Name: []byte("V" + string(args[0]))}, {}, {}, {}, {}}
+	}
+	return a
+}
+
+func number64(b []byte) (n uint64) {
+	for _, c := range b {
+		n = n<<8 | uint64(c)
+	}
+	return n
+}
+
+func (x *council) vote(i, proposal int, flag byte) tx.Transaction {
+	return x.call(councilFirst+i, councilVote, word(uint64(x.proposals[proposal])), []byte{flag})
+}
+
+func (x *council) do(group ...tx.Transaction) simulation.TxnGroupResult {
+	x.t.Helper()
+	r := x.run(fmt.Sprintf("%04d", len(x.records)), group...)
+	if strings.Contains(r.FailureMessage, "txgroup with ") {
+		x.records[len(x.records)-1].InnerFailurePC = -3 // the group pays too little, whatever it did
+	}
+	if r.FailureMessage == "" {
+		for _, a := range r.Txns {
+			if t := a.Txn.Txn; a.Trace != nil && len(t.ApplicationArgs) > 0 && (t.ApplicationID == x.id || t.ApplicationID == 0) {
+				x.spent = append(x.spent, spent{fmt.Sprintf("%x", t.ApplicationArgs[0]), int(a.AppBudgetConsumed)})
+			}
+		}
+	}
+	return r
+}
+
+func (x *council) good(group ...tx.Transaction) simulation.TxnGroupResult {
+	x.t.Helper()
+	r := x.do(group...)
+	if r.FailureMessage != "" {
+		x.t.Fatalf("%s: group %d: %s", x.arm, len(x.records), r.FailureMessage)
+	}
+	return r
+}
+
+func (x *council) bad(group ...tx.Transaction) {
+	x.t.Helper()
+	if x.do(group...).FailureMessage == "" {
+		x.t.Fatalf("%s: group %d passed", x.arm, len(x.records))
+	}
+}
+
+// more adds calls that only bring budget.
+func (x *council) more(calls int, group ...tx.Transaction) []tx.Transaction {
+	for range calls {
+		group = append(group, x.stand(x.registry, "o"))
+	}
+	return group
+}
+
+func (x *council) member(i int) []byte { return x.addrs[councilFirst+i][:] }
+
+// place makes a council with stored values and boxes. A missing value keeps its
+// room. The balance does not count the boxes.
+func (x *council) place(state map[string]any, boxes map[string][]byte) {
+	x.t.Helper()
+	if len(x.earlier) >= 30 { // a new ledger, since old applications make snapshots slow
+		w := openFrom(x.t, x.arm, x.code, x.begin...)
+		x.l.Close()
+		x.l, x.sim, x.addrs, x.keys = w.l, w.sim, w.addrs, w.keys
+		x.furnish()
+	}
+	state = change(map[string]any{"registry_app_id": uint64(x.registry), "member_count": 3}, state)
+	if x.id != 0 {
+		x.earlier = append(x.earlier, x.id)
+	}
+	x.id, x.boxes = 0, nil
+	var init strings.Builder
+	room := basics.StateSchema{NumUint: 2}
+	for _, k := range slices.Sorted(maps.Keys(state)) {
+		switch v := state[k].(type) {
+		case nil:
+		case []byte:
+			room.NumUint, room.NumByteSlice = room.NumUint-1, room.NumByteSlice+1
+			init.WriteString(setGlobal(k, tealBytes(v)))
+		default:
+			init.WriteString(setGlobal(k, fmt.Sprint("int ", integer(v))))
+		}
+	}
+	a := x.app(councilOwner, "")
+	a.ApprovalProgram, a.ClearStateProgram = teal(x.t, 8, councilSeed+init.String()+"ready:\nint 1"), teal(x.t, 8, "int 1")
+	a.GlobalStateSchema = room
+	x.must("setup.create", a)
+	group := []tx.Transaction{x.pay(councilOwner, x.fund)}
+	for _, name := range slices.Sorted(maps.Keys(boxes)) {
+		data := boxes[name]
+		for at := 0; at == 0 || at < len(data); at += 1500 {
+			put := x.app(councilOwner, "")
+			put.ApplicationArgs = [][]byte{[]byte(name), word(uint64(len(data))), word(uint64(at)), data[at:min(at+1500, len(data))]}
+			put.Boxes = []tx.BoxRef{{Name: []byte(name)}, {}, {}, {}, {}, {}, {}, {}}
+			group = append(group, put)
+		}
+	}
+	x.must("setup.fill", group...)
+	x.update()
+	x.watch()
+}
+
+func (x *council) watch() {
+	x.boxes = nil
+	for i := range 6 {
+		x.boxes = append(x.boxes, "M"+string(x.member(i)))
+	}
+	for _, id := range x.proposals {
+		x.boxes = append(x.boxes, "V"+string(word(uint64(id))))
+	}
+	x.boxes = append(x.boxes, "V"+string(word(0)), "V"+string(word(uint64(x.registry))))
+}
+
+// members returns the boxes of the first members, and with votes also that of
+// a Proposal.
+func (x *council) members(n int, more map[string][]byte) map[string][]byte {
+	m := map[string][]byte{}
+	for i := range n {
+		m["M"+string(x.member(i))] = nil
+	}
+	maps.Copy(m, more)
+	return m
+}
+
+func (x *council) votes(proposal int, value []byte) map[string][]byte {
+	return map[string][]byte{"V" + string(word(uint64(x.proposals[proposal]))): value}
+}
+
+// strangers have voted: some for the proposal and then some against it.
+func strangers(approve, block int) []byte {
+	var parts [][]byte
+	for i := range approve + block {
+		flag := byte(0)
+		if i >= approve {
+			flag = 0x80
+		}
+		parts = append(parts, append(voter(i), flag))
+	}
+	return counted(approve+block, parts...)
+}
+
+// usual returns a call that succeeds after place with these values.
+func (x *council) usual(i int) (tx.Transaction, map[string]any, map[string][]byte) {
+	switch i {
+	case 0:
+		return x.call(councilManager, councilUpdate), nil, nil
+	case 1:
+		return x.call(councilClerk, councilAdd, x.member(1)), nil, x.members(1, nil)
+	case 2:
+		return x.call(councilClerk, councilRemove, x.member(1)), nil, x.members(2, nil)
+	case 3:
+		return x.vote(0, 1, 0x80), nil, x.members(2, nil)
+	case 4: // no decision yet
+		return x.vote(0, 1, 0), map[string]any{"member_count": 5}, x.members(2, x.votes(1, strangers(1, 1)))
+	case 5:
+		return x.vote(0, 1, 0), nil, x.members(2, x.votes(1, strangers(1, 1)))
+	case 6:
+		return x.vote(0, 1, 0x80), nil, x.members(2, x.votes(1, strangers(0, 1)))
+	default:
+		return x.call(councilOther, councilOpUp), nil, nil
+	}
+}
+
+const councilUsual = 8
+
+func (x *council) ready(i int, more map[string]any) tx.Transaction {
+	x.t.Helper()
+	_, state, boxes := x.usual(i)
+	x.place(change(change(map[string]any{}, state), more), boxes)
+	a, _, _ := x.usual(i) // for this application
+	return a
+}
+
+func (x *council) born(sig string, args ...[]byte) tx.Transaction {
+	a := x.create(2, 0, 0, 0, method(sig), args...)
+	a.Fee.Raw = 2000
+	return a
+}
+
+// keeps checks the state and the boxes with values worked out by hand.
+func (x *council) keeps(members int, boxes map[string][]byte) {
+	x.t.Helper()
+	x.holds(map[string]basics.TealValue{"registry_app_id": u(uint64(x.registry)), "member_count": u(uint64(members))})
+	for _, name := range x.boxes {
+		want, exists := boxes[name]
+		if got := x.box(name); (got != nil) != exists || !bytes.Equal(got, want) {
+			x.t.Fatalf("%s: box %x holds %x, want %x", x.arm, name, got, want)
+		}
+	}
+}
+
+func (x *council) decided(proposal int, status uint64) {
+	x.t.Helper()
+	if got := x.account(x.addrs[councilOwner]).AppParams[x.proposals[proposal]].GlobalState["status"].Uint; got != status {
+		x.t.Fatalf("%s: status %d, want %d", x.arm, got, status)
+	}
+}
+
+// life builds a council of five, takes decisions and changes its members.
+func (x *council) life() {
+	x.id = x.good(x.born(councilCreate, word(uint64(x.registry)))).Txns[0].Txn.ApplyData.ApplicationID
+	x.watch()
+	x.keeps(0, nil)
+	x.bad(x.call(councilClerk, councilAdd, x.member(0))) // no money for the box
+	x.good(x.pay(councilOwner, 2_000_000))
+	x.bad(x.vote(0, 0, 0))
+	for i := range 5 {
+		x.good(x.call(councilClerk, councilAdd, x.member(i)))
+	}
+	x.bad(x.call(councilClerk, councilAdd, x.member(4)))
+	x.bad(x.call(councilManager, councilAdd, x.member(5)))
+	x.keeps(5, x.members(5, nil))
+	vote := func(i int, flag byte) []byte { return append(slices.Clone(x.member(i)), flag) }
+
+	// Three of five approve. Any first bit counts, the byte is kept as it came.
+	x.good(x.vote(1, 0, 0x7f))
+	x.keeps(5, x.members(5, x.votes(0, counted(1, vote(1, 0x7f)))))
+	x.bad(x.vote(1, 0, 0x80))
+	x.bad(x.vote(5, 0, 0x80))
+	x.good(x.vote(3, 0, 0xff))
+	x.good(x.vote(0, 0, 0))
+	x.keeps(5, x.members(5, x.votes(0, counted(3, vote(1, 0x7f), vote(3, 0xff), vote(0, 0)))))
+	x.decided(0, 30)
+	x.good(x.vote(2, 0, 0))
+	x.keeps(5, x.members(5, nil))
+	x.decided(0, 45)
+	x.bad(x.vote(4, 0, 0)) // too late
+
+	// Two decisions at the same time, one of them blocks.
+	x.good(x.vote(0, 1, 0x80), x.vote(0, 2, 0))
+	x.good(x.vote(1, 1, 0x80), x.vote(1, 2, 0))
+	x.good(x.vote(2, 1, 0x80))
+	x.decided(1, 60)
+	x.decided(2, 30)
+
+	// With fewer members the next vote is enough, whatever it says.
+	for _, i := range []int{4, 3, 1} {
+		x.good(x.call(councilClerk, councilRemove, x.member(i)))
+	}
+	x.bad(x.call(councilClerk, councilRemove, x.member(1)))
+	x.keeps(2, x.membersOf([]int{0, 2}, x.votes(2, counted(2, vote(0, 0), vote(1, 0)))))
+	x.good(x.vote(2, 2, 0x80))
+	x.decided(2, 45)
+	x.keeps(2, x.membersOf([]int{0, 2}, nil))
+	x.bad(x.call(councilClerk, councilUpdate))
+	x.good(x.call(councilManager, councilUpdate))
+	x.good(x.call(councilOther, councilOpUp))
+}
+
+func (x *council) membersOf(who []int, more map[string][]byte) map[string][]byte {
+	m := map[string][]byte{}
+	for _, i := range who {
+		m["M"+string(x.member(i))] = nil
+	}
+	maps.Copy(m, more)
+	return m
+}
+
+// creations tries every size of the state, argument, method and action.
+func (x *council) creations() {
+	x.place(nil, nil)
+	try := func(a tx.Transaction) {
+		// The second call fails, so that no application stays behind.
+		x.runAt(0, fmt.Sprintf("%04d", len(x.records)), a, x.app(councilOther, "deadbeef"))
+	}
+	for _, size := range [][4]uint64{{2, 0, 0, 0}, {1, 0, 0, 0}, {3, 0, 0, 0}, {2, 1, 0, 0}, {0, 2, 0, 0}, {2, 0, 1, 0}, {2, 0, 0, 1}} {
+		for _, sig := range []string{councilCreate, councilUpdate, councilOpUp} {
+			try(x.create(size[0], size[1], size[2], size[3], method(sig), word(uint64(x.registry))))
+		}
+	}
+	for _, sig := range []string{councilCreate, councilUpdate, councilAdd, councilRemove, councilVote, councilOpUp, "other()void"} {
+		for oc := range tx.DeleteApplicationOC + 1 {
+			a := x.born(sig, word(5), []byte{0})
+			a.OnCompletion = oc
+			try(a)
+		}
+	}
+	for _, args := range [][][]byte{nil, {{}}, {word(0)}, {word(1)}, {word(^uint64(0))}, {word(1)[1:]}, {append(word(1), 0)}, {word(1), word(2)}} {
+		try(x.born(councilCreate, args...))
+	}
+	a := x.born(councilCreate)
+	a.ApplicationArgs = nil
+	try(a)
+	for _, id := range []uint64{1, ^uint64(0), uint64(x.registry)} {
+		x.earlier, x.id = append(x.earlier, x.id), 0
+		x.id = x.good(x.born(councilCreate, word(id))).Txns[0].Txn.ApplyData.ApplicationID
+		x.watch()
+		x.do(x.call(councilManager, councilUpdate))
+		x.do(x.call(councilClerk, councilAdd, x.member(0)))
+		x.do(x.call(councilClerk, councilCreate, word(id)))
+	}
+}
+
+// forms sends one call in every malformed form.
+func (x *council) forms(i int) {
+	a := x.ready(i, nil)
+	x.tries(x.born(councilCreate), a)
+	for _, flag := range []byte{0, 1, 0x7f, 0x80, 0x81, 0xff} {
+		if len(a.ApplicationArgs) == 3 {
+			b := x.ready(i, nil)
+			b.ApplicationArgs = slices.Clone(b.ApplicationArgs)
+			b.ApplicationArgs[2] = []byte{flag}
+			x.do(b)
+		}
+	}
+	b := x.ready(i, nil)
+	b.ApplicationArgs = nil
+	x.do(b)
+	b.ApplicationArgs = [][]byte{{}}
+	x.do(b)
+	b.ApplicationArgs = [][]byte{unhex(method("other()void"))}
+	x.do(b)
+}
+
+// senders sends the call from every account and from an application.
+func (x *council) senders(i int) {
+	for from := range 10 {
+		a := x.ready(i, nil)
+		a.Sender = x.addrs[from]
+		if name := a.ApplicationArgs; string(name[0]) == string(unhex(method(councilVote))) {
+			a.Boxes[0].Name = []byte("M" + string(a.Sender[:]))
+		}
+		x.do(a)
+	}
+}
+
+// storedValues changes what the council, the Registry and the Proposal hold.
+func (x *council) storedValues(i int) {
+	for _, v := range []any{nil, 0, 1, uint64(x.registry) + 1, ^uint64(0), []byte{}, word(uint64(x.registry))} {
+		x.do(x.ready(i, map[string]any{"registry_app_id": v}))
+	}
+	for _, v := range []any{nil, 0, 1, 2, 3, 4, 5, ^uint64(0) - 1, ^uint64(0), []byte{}, word(3)} {
+		x.do(x.ready(i, map[string]any{"member_count": v}))
+	}
+	for who, k := range []string{councilManager: "xgov_manager", councilClerk: "committee_manager"} {
+		if k == "" {
+			continue
+		}
+		right := x.addrs[who][:]
+		for _, v := range []any{nil, 0, 1, []byte{}, right[:31], append(slices.Clone(right), 0), x.addrs[councilOther][:]} {
+			a := x.ready(i, nil)
+			x.set(x.registry, map[string]any{k: v})
+			x.do(a)
+			x.set(x.registry, map[string]any{k: right})
+		}
+	}
+	for _, v := range []any{nil, 0, 10, 25, 29, 31, 45, 60, ^uint64(0), []byte{}, word(30)} {
+		a := x.ready(i, nil)
+		x.set(x.proposals[1], map[string]any{"status": v})
+		x.do(a)
+		x.set(x.proposals[1], map[string]any{"status": 30})
+	}
+	for _, id := range []basics.AppIndex{x.registry, x.proposals[1]} {
+		a := x.ready(i, nil)
+		x.set(id, map[string]any{"refuse": 1})
+		x.do(a)
+		x.set(id, map[string]any{"refuse": nil})
+	}
+}
+
+// references leaves out what the call names, and money.
+func (x *council) references(i int) {
+	a := x.ready(i, nil)
+	for n := range a.ForeignApps {
+		b := x.ready(i, nil)
+		b.ForeignApps = slices.Delete(slices.Clone(b.ForeignApps), n, n+1)
+		x.do(b)
+		b.Fee.Raw = 10_000
+		x.do(b)
+	}
+	for n := range a.Boxes {
+		b := x.ready(i, nil)
+		b.Boxes = slices.Delete(slices.Clone(b.Boxes), n, n+1)
+		x.do(b)
+	}
+	b := x.ready(i, nil)
+	b.Boxes, b.ForeignApps = nil, nil
+	x.do(b)
+	for _, fee := range []uint64{0, 999, 1000, 1999, 2000} {
+		b := x.ready(i, nil)
+		b.Fee.Raw = fee
+		x.do(b)
+		b = x.ready(i, nil)
+		b.Fee.Raw = fee
+		x.do(b, x.pay(councilOwner, 1))
+	}
+	for _, more := range []int{-1, 0} { // around the balance that the boxes of the call need
+		for _, box := range []uint64{0, 15_700, 19_700, 32_900, 46_100} {
+			_, _, boxes := x.usual(i)
+			need := uint64(100_000)
+			for name, data := range boxes {
+				need += 2500 + 400*uint64(len(name)+len(data))
+			}
+			x.fund = uint64(int(need+box) + more)
+			if x.fund < need {
+				continue
+			}
+			x.do(x.ready(i, nil))
+		}
+	}
+	x.fund = 20_000_000
+}
+
+// majorities compares every split of up to six votes in councils of any size.
+func (x *council) majorities(members int) {
+	for approve := range 7 {
+		for block := range 7 - approve {
+			if approve+block == 0 {
+				continue
+			}
+			for _, flag := range []byte{0, 0x80} {
+				x.place(map[string]any{"member_count": members}, x.members(1, x.votes(1, strangers(approve, block))))
+				x.good(x.vote(0, 1, flag))
+				if flag == 0 {
+					approve++
+				} else {
+					block++
+				}
+				want := uint64(30)
+				if half := members/2 + 1; block >= half {
+					want = 60
+				} else if approve >= half {
+					want = 45
+				}
+				x.decided(1, want)
+				if flag == 0 {
+					approve--
+				} else {
+					block--
+				}
+				x.set(x.proposals[1], map[string]any{"status": 30, "decision": nil})
+			}
+		}
+	}
+}
+
+// collected tries boxes that no council can have written, and very large ones.
+func (x *council) collected() {
+	try := func(members int, value []byte, extra int) {
+		for _, flag := range []byte{0, 0x80} {
+			x.place(map[string]any{"member_count": members}, x.members(1, x.votes(1, value)))
+			x.do(x.more(extra, x.vote(0, 1, flag))...)
+			x.set(x.proposals[1], map[string]any{"status": 30, "decision": nil})
+		}
+	}
+	three := strangers(2, 1)
+	for _, value := range [][]byte{{}, {0}, {0, 0}, {0, 1}, {0, 0, 9}, three[:len(three)-1], three[:len(three)-33], append(slices.Clone(three), 1), append([]byte{0, 2}, three[2:]...), append([]byte{0, 4}, three[2:]...), append([]byte{0xff, 0xff}, three[2:]...)} {
+		try(3, value, 0)
+		try(9, value, 0)
+	}
+	// The voter is the first, one in the middle or the last of the others.
+	for at := range 4 {
+		value := strangers(2, 2)
+		copy(value[2+33*at:], x.member(0))
+		try(7, value, 0)
+	}
+	for _, votes := range []int{10, 122, 123, 124, 125, 200} {
+		try(2*votes+1, strangers(votes, 0), 14)
+		try(2*votes+1, strangers(0, votes), 14)
+		try(2*votes+2, strangers(votes, 0), 14)
+		try(^0, strangers(votes/2, votes/2), 14)
+	}
+	// Two large boxes in one group need more than their references allow.
+	for _, votes := range []int{60, 61, 62, 80, 92, 93, 100, 123} {
+		boxes := x.members(1, x.votes(1, strangers(votes, 0)))
+		maps.Copy(boxes, x.votes(2, strangers(0, votes)))
+		for refs := range 4 {
+			x.place(map[string]any{"member_count": 999}, boxes)
+			a, b := x.vote(0, 1, 0), x.vote(0, 2, 0x80)
+			a.Boxes, b.Boxes = a.Boxes[:2+refs], b.Boxes[1:2]
+			x.do(x.more(14, a, b)...)
+		}
+	}
+}
+
+// identities tries other applications in the place of the Proposal, small
+// numbers that could mean a reference, and an application as a member.
+func (x *council) identities() {
+	for _, seeded := range []bool{false, true} {
+		for _, id := range []uint64{0, 1, 2, 3, 4, uint64(x.registry), uint64(x.proposals[2]), 1 << 40, ^uint64(0)} {
+			x.place(nil, nil)
+			name := "V" + string(word(id))
+			boxes := x.members(1, nil)
+			if seeded {
+				boxes[name] = strangers(1, 0)
+			}
+			x.place(nil, boxes)
+			x.do(x.call(councilFirst, councilVote, word(id), []byte{0}))
+			a := x.call(councilFirst, councilVote, word(id), []byte{0x80})
+			a.ForeignApps = append(a.ForeignApps[:1:1], x.proposals...)
+			x.do(a)
+			for _, p := range x.proposals {
+				x.set(p, map[string]any{"status": 30, "decision": nil})
+			}
+		}
+		own := x.members(0, nil)
+		who := x.registry.Address()
+		own["M"+string(who[:])] = nil
+		x.place(nil, own)
+		x.set(x.registry, map[string]any{"status": 30})
+		pass := x.stand(x.registry, "c", word(uint64(x.id)), unhex(method(councilOpUp)), nil, nil)
+		pass.Fee.Raw, pass.ForeignApps = 5000, []basics.AppIndex{x.id}
+		x.must(fmt.Sprintf("%04d", len(x.records)), pass)
+		x.set(x.registry, map[string]any{"status": nil})
+	}
+	// The other stand-in is a member and votes.
+	who := x.proposals[2].Address()
+	x.must("setup.fund", func() tx.Transaction {
+		a := x.pay(councilOwner, 1_000_000)
+		a.Receiver = who
+		return a
+	}())
+	for _, value := range [][]byte{nil, strangers(1, 0), strangers(0, 1)} {
+		boxes := map[string][]byte{"M" + string(who[:]): nil}
+		if value != nil {
+			maps.Copy(boxes, x.votes(1, value))
+		}
+		x.place(nil, boxes)
+		id := word(uint64(x.proposals[1]))
+		a := x.stand(x.proposals[2], "c", word(uint64(x.id)), unhex(method(councilVote)), id, []byte{0})
+		a.Fee.Raw, a.ForeignApps = 5000, []basics.AppIndex{x.id, x.registry, x.proposals[1]}
+		a.Boxes = []tx.BoxRef{{Index: 1, Name: []byte("M" + string(who[:]))}, {Index: 1, Name: []byte("V" + string(id))}}
+		x.must(fmt.Sprintf("%04d", len(x.records)), a)
+		x.set(x.proposals[1], map[string]any{"status": 30, "decision": nil})
+	}
+}
+
+// groups puts several calls into one group.
+func (x *council) groups() {
+	x.place(map[string]any{"member_count": 0}, nil)
+	var join, leave []tx.Transaction
+	for i := range 6 {
+		join = append(join, x.call(councilClerk, councilAdd, x.member(i)))
+		leave = append(leave, x.call(councilClerk, councilRemove, x.member(i)))
+	}
+	x.good(join...)
+	x.good(x.vote(0, 0, 0), x.vote(1, 0, 0), x.vote(2, 0, 0x80), x.vote(3, 0, 0))
+	x.bad(x.vote(4, 0, 0), x.vote(5, 0, 0x80)) // the first decides
+	x.good(x.vote(4, 0, 0))
+	x.decided(0, 45)
+	x.bad(x.vote(0, 1, 0), x.vote(0, 1, 0))
+	x.good(x.vote(0, 1, 0x80), leave[0], x.vote(1, 1, 0x80), leave[1], leave[2], x.vote(3, 1, 0x80))
+	x.decided(1, 60)
+	x.bad(join[3])
+	x.good(join[0], leave[0], join[0])
+	x.good(slices.Concat(leave[:1], leave[3:])...)
+	x.keeps(0, nil)
+	x.bad(leave[0])
+}
+
+func (x *council) random(seed int64) {
+	r := rand.New(rand.NewSource(seed))
+	x.place(map[string]any{"member_count": 0}, nil)
+	for range 220 {
+		i, p := r.Intn(7), r.Intn(3)
+		switch pick := r.Intn(20); {
+		case pick < 4:
+			x.do(x.call(councilClerk, councilAdd, x.addrs[councilFirst+i][:]))
+		case pick < 6:
+			x.do(x.call(councilClerk, councilRemove, x.addrs[councilFirst+i][:]))
+		case pick < 14:
+			x.do(x.vote(i, p, []byte{0, 0, 0x80, byte(r.Intn(256))}[r.Intn(4)]))
+		case pick == 14:
+			x.do(x.vote(i, p, 0), x.vote(r.Intn(7), r.Intn(3), 0x80))
+		case pick == 15:
+			x.do(x.call(councilManager+r.Intn(2), councilUpdate))
+		case pick == 16:
+			x.do(x.call(councilFirst+i, councilOpUp))
+		case pick == 17:
+			x.do(x.call(councilOther, []string{councilAdd, councilRemove}[r.Intn(2)], x.member(r.Intn(6))))
+		default:
+			x.set(x.proposals[p], map[string]any{"status": []int{30, 30, 30, 25}[r.Intn(4)]})
+		}
+	}
+}
+
+func TestXgovCouncil(t *testing.T) {
+	p := newPilotIn(t, "AGPL-3.0/xgov/pilots.csv", "council", "council", councilOriginal(t))
+	costs := &xgovCosts{by: map[string]*xgovCost{}}
+	p.parallel(func() {
+		play := func(name string, exercise func(x *council), begin ...genesisChange) {
+			var old []spent
+			p.run(name, func(w *world) {
+				x := newCouncil(w, begin...)
+				exercise(x)
+				if old == nil {
+					old = x.spent
+				} else {
+					costs.add(old, x.spent)
+				}
+			}, begin...)
+		}
+		run := func(name string, exercise func(x *council)) { play(name, exercise, quiet) }
+		run("life", (*council).life)
+		run("create", (*council).creations)
+		run("collected", (*council).collected)
+		run("identities", (*council).identities)
+		run("groups", (*council).groups)
+		for i := range councilUsual {
+			run(fmt.Sprint("forms-", i), func(x *council) { x.forms(i) })
+			run(fmt.Sprint("senders-", i), func(x *council) { x.senders(i) })
+			run(fmt.Sprint("stored-", i), func(x *council) { x.storedValues(i) })
+			run(fmt.Sprint("references-", i), func(x *council) { x.references(i) })
+		}
+		for members := range 9 {
+			run(fmt.Sprint("majority-", members), func(x *council) { x.majorities(members) })
+		}
+		for seed := range 12 {
+			run(fmt.Sprint("random-", seed), func(x *council) { x.random(int64(seed)) })
+			play(fmt.Sprint("rewards-", seed), func(x *council) { x.random(int64(100 + seed)) })
+		}
+	})
+	p.done()
+	costs.save(t, "council")
+}

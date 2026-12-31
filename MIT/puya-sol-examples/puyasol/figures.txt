@@ -1,0 +1,54 @@
+AVM 13 UNREACHED counter: puya-sol 102 "assert" holds; intc_0 // 32; bzero; retsub; txn Sender; global CallerApplicationAddress; ==; bz label16; intc_3 // 24; bzero; global CallerApplicationID; itob; concat; frame_bury 0; retsub; txn NumApplications; bz label15; txna Applications 1; dup; frame_bury 1; app_params_get AppAddress; swap; frame_bury 0; bz label15; frame_dig 0; txn Sender; ==; bz label15; intc_3 // 24; bzero; frame_dig 1; itob; concat; frame_bury 0; retsub
+AVM 13 UNREACHED counter: TealGo 134 "creator" holds; 201 "Decode[uint256](value)" holds
+AVM 13 FIGURES counter: 552 groups, 164 approved, bytes [427 4 227 4], highest cost of a call 147 and 73, cost of all single calls 9066 and 4828
+AVM 13 UNREACHED admin: puya-sol 58 "assert" holds; retsub; frame_dig -3; frame_dig 1; box_resize
+AVM 13 UNREACHED admin: TealGo 58 "times" holds; 83 "times" holds
+AVM 13 FIGURES admin: 510 groups, 246 approved, bytes [321 4 125 4], highest cost of a call 98 and 60, cost of all single calls 10414 and 5104
+AVM 13 UNREACHED issuer: puya-sol 91 "assert" holds; 197 "assert" holds; pop; b label15; intc_0 // 0; b label16; retsub; frame_dig -3; frame_dig 1; box_resize
+AVM 13 UNREACHED issuer: TealGo 73 "coin" holds; 93 "coin" holds; 197 "coin" holds; 230 "missing asset" holds; 243 "transfer requires application sender" holds
+AVM 13 FIGURES issuer: 540 groups, 116 approved, bytes [550 4 354 4], highest cost of a call 135 and 119, cost of all single calls 5817 and 3649
+AVM 13 UNREACHED bitmath: puya-sol 29 "assert" holds
+AVM 13 UNREACHED bitmath: TealGo 
+AVM 13 FIGURES bitmath: 510 groups, 272 approved, bytes [199 4 183 4], highest cost of a call 156 and 112, cost of all single calls 15192 and 9910
+AVM 13 UNREACHED staged: puya-sol 21 "assert" holds
+AVM 13 UNREACHED staged: TealGo 
+AVM 13 FIGURES staged: 516 groups, 158 approved, bytes [110 4 115 4], highest cost of a call 80 and 64, cost of all single calls 4190 and 2772
+AVM 13 UNREACHED wire: puya-sol 93 "assert" holds; 101 "assert" holds; 112 "assert" holds
+AVM 13 UNREACHED wire: TealGo 92 "Decode[Pair](wire)" holds
+AVM 13 FIGURES wire: 510 groups, 351 approved, bytes [133 4 126 4], highest cost of a call 129 and 105, cost of all single calls 16872 and 12078
+AVM 13 UNREACHED tally: puya-sol 62 "assert" holds; frame_dig -3; frame_dig 1; box_resize
+AVM 13 UNREACHED tally: TealGo 113 "sum" holds; 118 "Decode[uint256](sum)" holds
+AVM 13 FIGURES tally: 510 groups, 231 approved, bytes [240 4 144 4], highest cost of a call 168 and 107, cost of all single calls 9812 and 6224
+AVM 13 EVALUATIONS lowfee: 4000, 3717 approved
+AVM 13 FIGURES lowfee: 403 groups, 259 approved, bytes [8 8], highest cost of a call 4 and 4, cost of all single calls 1036 and 1036
+AVM 13 EVALUATIONS hashlock: 4000, 2152 approved
+AVM 13 FIGURES hashlock: 403 groups, 103 approved, bytes [122 72], highest cost of a call 64 and 61, cost of all single calls 6592 and 6283
+AVM 13 EVALUATIONS callone: 4000, 1280 approved
+AVM 13 FIGURES callone: 402 groups, 166 approved, bytes [98 44], highest cost of a call 24 and 22, cost of all single calls 3984 and 3652
+AVM 14 UNREACHED counter: puya-sol 102 "assert" holds; intc_0 // 32; bzero; retsub; txn Sender; global CallerApplicationAddress; ==; bz label16; intc_3 // 24; bzero; global CallerApplicationID; itob; concat; frame_bury 0; retsub; txn NumApplications; bz label15; txna Applications 1; dup; frame_bury 1; app_params_get AppAddress; swap; frame_bury 0; bz label15; frame_dig 0; txn Sender; ==; bz label15; intc_3 // 24; bzero; frame_dig 1; itob; concat; frame_bury 0; retsub
+AVM 14 UNREACHED counter: TealGo 134 "creator" holds; 201 "Decode[uint256](value)" holds
+AVM 14 FIGURES counter: 552 groups, 164 approved, bytes [427 4 227 4], highest cost of a call 147 and 70, cost of all single calls 9066 and 5373
+AVM 14 UNREACHED admin: puya-sol 58 "assert" holds; retsub; frame_dig -3; frame_dig 1; box_resize
+AVM 14 UNREACHED admin: TealGo 58 "times" holds; 83 "times" holds
+AVM 14 FIGURES admin: 510 groups, 246 approved, bytes [321 4 125 4], highest cost of a call 98 and 64, cost of all single calls 10414 and 5688
+AVM 14 UNREACHED issuer: puya-sol 91 "assert" holds; 197 "assert" holds; pop; b label15; intc_0 // 0; b label16; retsub; frame_dig -3; frame_dig 1; box_resize
+AVM 14 UNREACHED issuer: TealGo 73 "coin" holds; 93 "coin" holds; 197 "coin" holds; 230 "missing asset" holds; 243 "transfer requires application sender" holds
+AVM 14 FIGURES issuer: 540 groups, 116 approved, bytes [550 4 354 4], highest cost of a call 135 and 125, cost of all single calls 5817 and 4123
+AVM 14 UNREACHED bitmath: puya-sol 29 "assert" holds
+AVM 14 UNREACHED bitmath: TealGo 
+AVM 14 FIGURES bitmath: 510 groups, 272 approved, bytes [199 4 183 4], highest cost of a call 156 and 100, cost of all single calls 15192 and 9231
+AVM 14 UNREACHED staged: puya-sol 21 "assert" holds
+AVM 14 UNREACHED staged: TealGo 
+AVM 14 FIGURES staged: 516 groups, 158 approved, bytes [110 4 115 4], highest cost of a call 80 and 68, cost of all single calls 4190 and 3128
+AVM 14 UNREACHED wire: puya-sol 93 "assert" holds; 101 "assert" holds; 112 "assert" holds
+AVM 14 UNREACHED wire: TealGo 92 "Decode[Pair](wire)" holds
+AVM 14 FIGURES wire: 510 groups, 351 approved, bytes [133 4 126 4], highest cost of a call 129 and 105, cost of all single calls 16872 and 12078
+AVM 14 UNREACHED tally: puya-sol 62 "assert" holds; frame_dig -3; frame_dig 1; box_resize
+AVM 14 UNREACHED tally: TealGo 113 "sum" holds; 118 "Decode[uint256](sum)" holds
+AVM 14 FIGURES tally: 510 groups, 231 approved, bytes [240 4 144 4], highest cost of a call 168 and 100, cost of all single calls 9812 and 6313
+AVM 14 EVALUATIONS lowfee: 4000, 3717 approved
+AVM 14 FIGURES lowfee: 403 groups, 259 approved, bytes [8 8], highest cost of a call 4 and 4, cost of all single calls 1036 and 1036
+AVM 14 EVALUATIONS hashlock: 4000, 2152 approved
+AVM 14 FIGURES hashlock: 403 groups, 96 approved, bytes [122 72], highest cost of a call 64 and 35, cost of all single calls 6144 and 3360
+AVM 14 EVALUATIONS callone: 4000, 1280 approved
+AVM 14 FIGURES callone: 402 groups, 166 approved, bytes [98 47], highest cost of a call 24 and 22, cost of all single calls 3984 and 3652

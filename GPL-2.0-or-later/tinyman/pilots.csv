@@ -1,0 +1,2584 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# Quotes contracts of Tinyman, (c) TM Distributed Development Ltd.
+# License: GPL-2.0-or-later since the change dates of their Business Source
+# Licenses, see LICENSE-GPL-2.0 and the notice of each port.
+#
+# Quotes the ports tinyman*.go and talgo*.go, whose terms apply.
+family,pc,site,why
+tinymanrewards,163,txn.ApplicationArgs[0],
+tinymanrewards,188,no such method,
+tinymanrewards,194,already created,
+tinymanrewards,195,txn.ApplicationArgs[i],
+tinymanrewards,198,-,it has 8 bytes
+tinymanrewards,199,txn.ApplicationArgs[i],
+tinymanrewards,202,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,214,wrong action,
+tinymanrewards,226,wrong action,
+tinymanrewards,227,txn.ApplicationArgs[i],
+tinymanrewards,230,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,231,txn.ApplicationArgs[i],
+tinymanrewards,234,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,235,txn.ApplicationArgs[3],
+tinymanrewards,249,wrong action,
+tinymanrewards,250,txn.ApplicationArgs[i],
+tinymanrewards,253,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,265,wrong action,
+tinymanrewards,266,txn.ApplicationArgs[1],
+tinymanrewards,269,txn.ApplicationArgs[2],
+tinymanrewards,272,txn.ApplicationArgs[i],
+tinymanrewards,275,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,287,wrong action,
+tinymanrewards,288,txn.ApplicationArgs[i],
+tinymanrewards,291,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,303,wrong action,
+tinymanrewards,304,txn.ApplicationArgs[1],
+tinymanrewards,312,-,short
+tinymanrewards,320,-,short
+tinymanrewards,321,-,short
+tinymanrewards,330,wrong action,
+tinymanrewards,331,txn.ApplicationArgs[i],
+tinymanrewards,339,Decode[address](txn.ApplicationArgs[i]),
+tinymanrewards,351,wrong action,
+tinymanrewards,352,txn.ApplicationArgs[i],
+tinymanrewards,360,Decode[address](txn.ApplicationArgs[i]),
+tinymanrewards,372,wrong action,
+tinymanrewards,373,txn.ApplicationArgs[i],
+tinymanrewards,376,Btoi(txn.ApplicationArgs[i]),
+tinymanrewards,404,tinyAssetID = token,
+tinymanrewards,421,vaultAppID = vault,
+tinymanrewards,445,rewardPeriodCount = 0,
+tinymanrewards,470,rewardHistoryCount = 0,
+tinymanrewards,497,firstPeriodTimestamp = 0,
+tinymanrewards,509,manager = txn.Sender,
+tinymanrewards,529,rewardsManager = txn.Sender,
+tinymanrewards,547,manager,
+tinymanrewards,548,only the manager,
+tinymanrewards,564,-,a value that always fits
+tinymanrewards,581,"ApplicationID: vaultAppID|vaultAppID",
+tinymanrewards,600,-,a value that always fits
+tinymanrewards,604,-,a value that always fits
+tinymanrewards,606,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""increase_budget""}, Fee: 0})",
+tinymanrewards,609,-,too small to overflow
+tinymanrewards,659,-,too small to overflow
+tinymanrewards,667,period is not over,
+tinymanrewards,718,-,short
+tinymanrewards,719,-,short
+tinymanrewards,720,-,short
+tinymanrewards,721,-,short
+tinymanrewards,735,no periods to claim,
+tinymanrewards,767,-,too small to overflow
+tinymanrewards,785,-,too small to overflow
+tinymanrewards,786,-,too small to overflow
+tinymanrewards,795,-,too small to overflow
+tinymanrewards,804,-,too small to overflow
+tinymanrewards,807,"Extract(powerIndexes, i*8, 8)",
+tinymanrewards,816,-,too small to overflow
+tinymanrewards,819,-,too small to overflow
+tinymanrewards,822,"Extract(powerIndexes, (i+1)*8, 8)",
+tinymanrewards,849,-,its length is known
+tinymanrewards,852,-,it has 8 bytes
+tinymanrewards,856,-,numbers of 16 bytes stay in range
+tinymanrewards,859,-,its length is known
+tinymanrewards,862,Big(period.TotalRewardAmount) * Big(delta) / Big(period.TotalCumulativePowerDelta),
+tinymanrewards,863,Narrow[uint64](Big(period.TotalRewardAmount) * Big(delta) / Big(period.TotalCumulativePowerDelta)),
+tinymanrewards,871,-,short
+tinymanrewards,878,total += amount,
+tinymanrewards,885,-,too small to overflow
+tinymanrewards,920,-,its length is known
+tinymanrewards,925,-,short
+tinymanrewards,926,-,short
+tinymanrewards,927,-,short
+tinymanrewards,928,-,short
+tinymanrewards,929,-,short
+tinymanrewards,930,-,short
+tinymanrewards,931,-,short
+tinymanrewards,959,rewardsManager,
+tinymanrewards,960,only the rewards manager,
+tinymanrewards,985,already initialized,
+tinymanrewards,992,-,divided by a constant
+tinymanrewards,997,-,too small to overflow
+tinymanrewards,1002,-,too small to overflow
+tinymanrewards,1031,-,the schema has room
+tinymanrewards,1067,-,short
+tinymanrewards,1068,-,short
+tinymanrewards,1069,-,short
+tinymanrewards,1097,rewardsManager,
+tinymanrewards,1098,only the rewards manager,
+tinymanrewards,1122,not initialized,
+tinymanrewards,1149,-,short
+tinymanrewards,1150,-,short
+tinymanrewards,1151,-,short
+tinymanrewards,1171,manager,
+tinymanrewards,1172,only the manager,
+tinymanrewards,1184,-,the schema has room
+tinymanrewards,1193,-,short
+tinymanrewards,1194,-,short
+tinymanrewards,1214,manager,
+tinymanrewards,1215,only the manager,
+tinymanrewards,1235,-,the schema has room
+tinymanrewards,1244,-,short
+tinymanrewards,1245,-,short
+tinymanrewards,1251,BoxGet(txn.ApplicationArgs[1]),
+tinymanrewards,1259,-,its length is known
+tinymanrewards,1278,-,its length is known
+tinymanrewards,1281,-,numbers of 16 bytes stay in range
+tinymanrewards,1282,-,short
+tinymanrewards,1288,-,its length is known
+tinymanrewards,1320,-,divided by a constant
+tinymanrewards,1327,-,divided by a constant
+tinymanrewards,1337,-,short
+tinymanrewards,1345,periods.Create(index / periodsInBox),
+tinymanrewards,1353,-,too small to overflow
+tinymanrewards,1356,-,the same box was used before
+tinymanrewards,1368,-,short
+tinymanrewards,1369,-,short
+tinymanrewards,1370,-,short
+tinymanrewards,1396,-,too small to overflow
+tinymanrewards,1397,-,the schema has room
+tinymanrewards,1405,-,divided by a constant
+tinymanrewards,1412,-,divided by a constant
+tinymanrewards,1422,-,short
+tinymanrewards,1431,-,too small to overflow
+tinymanrewards,1434,periods.Part(index / periodsInBox)[index%periodsInBox],
+tinymanrewards,1440,-,its length is known
+tinymanrewards,1452,-,short
+tinymanrewards,1458,-,its length is known
+tinymanrewards,1491,-,divided by a constant
+tinymanrewards,1498,-,divided by a constant
+tinymanrewards,1508,-,short
+tinymanrewards,1516,history.Create(index / historyInBox),
+tinymanrewards,1524,-,too small to overflow
+tinymanrewards,1527,-,the same box was used before
+tinymanrewards,1539,-,short
+tinymanrewards,1540,-,short
+tinymanrewards,1541,-,short
+tinymanrewards,1568,-,too small to overflow
+tinymanrewards,1569,-,the schema has room
+tinymanrewards,1577,-,divided by a constant
+tinymanrewards,1584,-,divided by a constant
+tinymanrewards,1594,-,short
+tinymanrewards,1603,-,too small to overflow
+tinymanrewards,1606,history.Part(index / historyInBox)[index%historyInBox],
+tinymanrewards,1612,-,its length is known
+tinymanrewards,1644,no such reward amount,
+tinymanrewards,1650,-,the period is over
+tinymanrewards,1660,-,its length is known
+tinymanrewards,1663,-,it has 8 bytes
+tinymanrewards,1667,reward amount starts after the period,
+tinymanrewards,1672,-,too small to overflow
+tinymanrewards,1704,-,too small to overflow
+tinymanrewards,1714,-,its length is known
+tinymanrewards,1717,-,it has 8 bytes
+tinymanrewards,1719,a later reward amount holds,
+tinymanrewards,1722,-,its length is known
+tinymanrewards,1725,-,it has 8 bytes
+tinymanrewards,1738,-,too small to overflow
+tinymanrewards,1739,-,divided by a constant
+tinymanrewards,1749,-,too small to overflow
+tinymanrewards,1750,-,divided by a constant
+tinymanrewards,1761,-,short
+tinymanrewards,1762,-,short
+tinymanrewards,1770,claims.Create(sheet),
+tinymanrewards,1774,-,the same box was used before
+tinymanrewards,1782,-,the place is inside
+tinymanrewards,1784,already claimed,
+tinymanrewards,1791,-,the place is inside
+tinymanrewards,1798,-,the same box was used before
+tinymanrewards,1833,index*ledger.Week,
+tinymanrewards,1834,firstPeriodTimestamp.GetOr(0) + index*ledger.Week,
+tinymanrewards,1849,-,a value that always fits
+tinymanrewards,1866,"ApplicationID: vaultAppID|vaultAppID",
+tinymanrewards,1904,-,a value that always fits
+tinymanrewards,1908,-,a value that always fits
+tinymanrewards,1913,-,a value that always fits
+tinymanrewards,1918,-,a value that always fits
+tinymanrewards,1922,-,a value that always fits
+tinymanrewards,1926,-,a value that always fits
+tinymanrewards,1930,-,a value that always fits
+tinymanrewards,1932,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_account_cumulative_power_delta"", AddressBytes(user), Itob(from), Itob(to), index1, index2}, Fee: 0})",
+tinymanrewards,1933,-,a call was made
+tinymanrewards,1935,"Extract(InnerField(0, LastLog), 4, 16)",
+tinymanrewards,1954,-,a value that always fits
+tinymanrewards,1971,"ApplicationID: vaultAppID|vaultAppID",
+tinymanrewards,2007,-,a value that always fits
+tinymanrewards,2012,-,a value that always fits
+tinymanrewards,2017,-,a value that always fits
+tinymanrewards,2021,-,a value that always fits
+tinymanrewards,2025,-,a value that always fits
+tinymanrewards,2029,-,a value that always fits
+tinymanrewards,2031,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_total_cumulative_power_delta"", Itob(from), Itob(to), index1, index2}, Fee: 0})",
+tinymanrewards,2032,-,a call was made
+tinymanrewards,2034,"Extract(InnerField(0, LastLog), 4, 16)",
+tinymanrewards,2051,-,a value that always fits
+tinymanrewards,2055,-,a value that always fits
+tinymanrewards,2059,-,a value that always fits
+tinymanrewards,2063,-,a value that always fits
+tinymanrewards,2081,Asset: tinyAssetID,
+tinymanrewards,2085,-,a value that always fits
+tinymanrewards,2087,"itxn.Submit(itxn.AssetTransfer{Receiver: receiver, Amount: amount, Asset: tinyAssetID, Fee: 0})",
+tinymanvoting,357,txn.ApplicationArgs[0],
+tinymanvoting,400,no such method,
+tinymanvoting,406,already created,
+tinymanvoting,407,txn.ApplicationArgs[i],
+tinymanvoting,410,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,422,wrong action,
+tinymanvoting,434,wrong action,
+tinymanvoting,435,txn.ApplicationArgs[1],
+tinymanvoting,443,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,444,txn.ApplicationArgs[i],
+tinymanvoting,447,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,448,txn.ApplicationArgs[3],
+tinymanvoting,462,wrong action,
+tinymanvoting,463,txn.ApplicationArgs[1],
+tinymanvoting,471,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,472,txn.ApplicationArgs[2],
+tinymanvoting,480,Decode[[34]byte](txn.ApplicationArgs[2]),
+tinymanvoting,481,txn.ApplicationArgs[i],
+tinymanvoting,489,Decode[address](txn.ApplicationArgs[i]),
+tinymanvoting,501,wrong action,
+tinymanvoting,502,txn.ApplicationArgs[i],
+tinymanvoting,505,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,517,wrong action,
+tinymanvoting,518,txn.ApplicationArgs[1],
+tinymanvoting,526,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,533,-,short
+tinymanvoting,541,-,short
+tinymanvoting,542,-,short
+tinymanvoting,551,wrong action,
+tinymanvoting,552,txn.ApplicationArgs[1],
+tinymanvoting,560,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,561,txn.ApplicationArgs[i],
+tinymanvoting,569,Decode[address](txn.ApplicationArgs[i]),
+tinymanvoting,580,-,short
+tinymanvoting,581,-,short
+tinymanvoting,590,wrong action,
+tinymanvoting,591,txn.ApplicationArgs[1],
+tinymanvoting,599,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,611,wrong action,
+tinymanvoting,612,txn.ApplicationArgs[1],
+tinymanvoting,620,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,632,wrong action,
+tinymanvoting,633,txn.ApplicationArgs[1],
+tinymanvoting,641,Decode[[59]byte](txn.ApplicationArgs[1]),
+tinymanvoting,653,wrong action,
+tinymanvoting,654,txn.ApplicationArgs[1],
+tinymanvoting,662,-,short
+tinymanvoting,670,-,short
+tinymanvoting,671,-,short
+tinymanvoting,680,wrong action,
+tinymanvoting,681,txn.ApplicationArgs[i],
+tinymanvoting,689,Decode[address](txn.ApplicationArgs[i]),
+tinymanvoting,701,wrong action,
+tinymanvoting,702,txn.ApplicationArgs[i],
+tinymanvoting,710,Decode[address](txn.ApplicationArgs[i]),
+tinymanvoting,722,wrong action,
+tinymanvoting,723,txn.ApplicationArgs[i],
+tinymanvoting,726,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,738,wrong action,
+tinymanvoting,739,txn.ApplicationArgs[i],
+tinymanvoting,742,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,754,wrong action,
+tinymanvoting,755,txn.ApplicationArgs[i],
+tinymanvoting,758,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,770,wrong action,
+tinymanvoting,771,txn.ApplicationArgs[i],
+tinymanvoting,774,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,786,wrong action,
+tinymanvoting,787,txn.ApplicationArgs[i],
+tinymanvoting,790,Btoi(txn.ApplicationArgs[i]),
+tinymanvoting,802,wrong action,
+tinymanvoting,827,vaultAppID = vault,
+tinymanvoting,854,proposalIndexCounter = 0,
+tinymanvoting,871,votingDelay = 2,
+tinymanvoting,891,votingDuration = 7,
+tinymanvoting,919,proposalThreshold = 450_000_000_000,
+tinymanvoting,952,proposalThresholdNumerator = 0,
+tinymanvoting,978,quorumThreshold = 2_250_000_000_000,
+tinymanvoting,1003,approvalRequirement = 1,
+tinymanvoting,1015,manager = txn.Sender,
+tinymanvoting,1036,proposalManager = txn.Sender,
+tinymanvoting,1054,manager,
+tinymanvoting,1055,only the manager,
+tinymanvoting,1071,-,a value that always fits
+tinymanvoting,1088,"ApplicationID: vaultAppID|vaultAppID",
+tinymanvoting,1107,-,a value that always fits
+tinymanvoting,1111,-,a value that always fits
+tinymanvoting,1113,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""increase_budget""}, Fee: 0})",
+tinymanvoting,1116,-,too small to overflow
+tinymanvoting,1141,manager,
+tinymanvoting,1142,only the manager,
+tinymanvoting,1154,-,the schema has room
+tinymanvoting,1163,-,short
+tinymanvoting,1164,-,short
+tinymanvoting,1184,manager,
+tinymanvoting,1185,only the manager,
+tinymanvoting,1206,-,the schema has room
+tinymanvoting,1215,-,short
+tinymanvoting,1216,-,short
+tinymanvoting,1245,proposalManager,
+tinymanvoting,1246,only the proposal manager,
+tinymanvoting,1252,-,short
+tinymanvoting,1258,proposals[id],
+tinymanvoting,1259,proposals[id],
+tinymanvoting,1264,-,all boxes with such a name have 182 bytes
+tinymanvoting,1273,-,the same box was used before
+tinymanvoting,1278,already approved,
+tinymanvoting,1285,-,the same box was used before
+tinymanvoting,1286,-,it has 8 bytes
+tinymanvoting,1288,voting has a start,
+tinymanvoting,1295,-,the same box was used before
+tinymanvoting,1300,proposal is cancelled,
+tinymanvoting,1330,votingDuration*ledger.Day,
+tinymanvoting,1331,start + votingDuration*ledger.Day,
+tinymanvoting,1343,-,the same box was used before
+tinymanvoting,1353,-,the same box was used before
+tinymanvoting,1363,-,the same box was used before
+tinymanvoting,1366,-,the same box was used before
+tinymanvoting,1380,-,short
+tinymanvoting,1381,-,short
+tinymanvoting,1382,-,short
+tinymanvoting,1393,-,short
+tinymanvoting,1394,-,short
+tinymanvoting,1395,-,short
+tinymanvoting,1424,proposalManager,
+tinymanvoting,1425,only the proposal manager,
+tinymanvoting,1431,-,short
+tinymanvoting,1437,proposals[id],
+tinymanvoting,1438,proposals[id],
+tinymanvoting,1443,-,all boxes with such a name have 182 bytes
+tinymanvoting,1452,-,the same box was used before
+tinymanvoting,1457,proposal is cancelled,
+tinymanvoting,1464,-,the same box was used before
+tinymanvoting,1469,proposal is executed,
+tinymanvoting,1478,-,the same box was used before
+tinymanvoting,1479,-,it has 8 bytes
+tinymanvoting,1487,-,the same box was used before
+tinymanvoting,1488,-,it has 8 bytes
+tinymanvoting,1491,voting is over,
+tinymanvoting,1501,-,the same box was used before
+tinymanvoting,1504,-,the same box was used before
+tinymanvoting,1518,-,short
+tinymanvoting,1519,-,short
+tinymanvoting,1520,-,short
+tinymanvoting,1531,-,short
+tinymanvoting,1532,-,short
+tinymanvoting,1533,-,short
+tinymanvoting,1546,-,short
+tinymanvoting,1552,proposals[id],
+tinymanvoting,1553,proposals[id],
+tinymanvoting,1558,-,all boxes with such a name have 182 bytes
+tinymanvoting,1567,-,the same box was used before
+tinymanvoting,1568,-,it has 8 bytes
+tinymanvoting,1569,voting has no start,
+tinymanvoting,1576,-,the same box was used before
+tinymanvoting,1577,-,it has 8 bytes
+tinymanvoting,1581,voting is not over,
+tinymanvoting,1588,-,the same box was used before
+tinymanvoting,1593,proposal is cancelled,
+tinymanvoting,1600,-,the same box was used before
+tinymanvoting,1605,proposal is executed,
+tinymanvoting,1612,-,the same box was used before
+tinymanvoting,1617,no quorum,
+tinymanvoting,1624,-,the same box was used before
+tinymanvoting,1625,-,it has 8 bytes
+tinymanvoting,1632,-,the same box was used before
+tinymanvoting,1633,-,it has 8 bytes
+tinymanvoting,1635,proposal is rejected,
+tinymanvoting,1643,-,the same box was used before
+tinymanvoting,1647,only the executor,
+tinymanvoting,1657,-,the same box was used before
+tinymanvoting,1660,-,the same box was used before
+tinymanvoting,1674,-,short
+tinymanvoting,1675,-,short
+tinymanvoting,1676,-,short
+tinymanvoting,1687,-,short
+tinymanvoting,1688,-,short
+tinymanvoting,1689,-,short
+tinymanvoting,1737,not enough voting power,
+tinymanvoting,1744,-,numbers of 16 bytes stay in range
+tinymanvoting,1780,-,numbers of 16 bytes stay in range
+tinymanvoting,1782,not enough of all voting power,
+tinymanvoting,1788,-,short
+tinymanvoting,1797,proposals.Create(id),
+tinymanvoting,1798,proposal exists,
+tinymanvoting,1833,-,the same box was used before
+tinymanvoting,1843,-,the same box was used before
+tinymanvoting,1853,-,the same box was used before
+tinymanvoting,1862,-,the same box was used before
+tinymanvoting,1889,-,the same box was used before
+tinymanvoting,1898,-,the same box was used before
+tinymanvoting,1908,-,the same box was used before
+tinymanvoting,1965,votingDuration*ledger.Day,
+tinymanvoting,1966,start + votingDuration*ledger.Day,
+tinymanvoting,1978,-,the same box was used before
+tinymanvoting,1988,-,the same box was used before
+tinymanvoting,2040,-,too small to overflow
+tinymanvoting,2041,-,the schema has room
+tinymanvoting,2044,-,the same box was used before
+tinymanvoting,2058,-,short
+tinymanvoting,2059,-,short
+tinymanvoting,2060,-,short
+tinymanvoting,2071,-,short
+tinymanvoting,2072,-,short
+tinymanvoting,2073,-,short
+tinymanvoting,2090,-,short
+tinymanvoting,2096,proposals[id],
+tinymanvoting,2097,proposals[id],
+tinymanvoting,2102,-,all boxes with such a name have 182 bytes
+tinymanvoting,2111,-,the same box was used before
+tinymanvoting,2116,proposal is cancelled,
+tinymanvoting,2123,-,the same box was used before
+tinymanvoting,2124,-,it has 8 bytes
+tinymanvoting,2125,voting has no start,
+tinymanvoting,2132,-,the same box was used before
+tinymanvoting,2133,-,it has 8 bytes
+tinymanvoting,2137,voting has not started,
+tinymanvoting,2146,-,the same box was used before
+tinymanvoting,2147,-,it has 8 bytes
+tinymanvoting,2149,voting is over,
+tinymanvoting,2158,-,the same box was used before
+tinymanvoting,2159,-,it has 8 bytes
+tinymanvoting,2171,-,the same box was used before
+tinymanvoting,2172,-,it has 8 bytes
+tinymanvoting,2182,no voting power,
+tinymanvoting,2197,-,the same box was used before
+tinymanvoting,2198,-,it has 8 bytes
+tinymanvoting,2201,proposal.AgainstVotingPower + power,
+tinymanvoting,2209,-,the same box was used before
+tinymanvoting,2227,-,the same box was used before
+tinymanvoting,2228,-,it has 8 bytes
+tinymanvoting,2231,proposal.ForVotingPower += power,
+tinymanvoting,2239,-,the same box was used before
+tinymanvoting,2257,-,the same box was used before
+tinymanvoting,2258,-,it has 8 bytes
+tinymanvoting,2261,proposal.AbstainVotingPower += power,
+tinymanvoting,2269,-,the same box was used before
+tinymanvoting,2273,no such vote,
+tinymanvoting,2280,-,the same box was used before
+tinymanvoting,2281,-,it has 8 bytes
+tinymanvoting,2288,-,the same box was used before
+tinymanvoting,2289,-,it has 8 bytes
+tinymanvoting,2296,-,the same box was used before
+tinymanvoting,2297,-,it has 8 bytes
+tinymanvoting,2298,proposal.ForVotingPower+proposal.AbstainVotingPower,
+tinymanvoting,2312,-,the same box was used before
+tinymanvoting,2319,-,the same box was used before
+tinymanvoting,2320,-,it has 8 bytes
+tinymanvoting,2323,-,too small to overflow
+tinymanvoting,2331,-,the same box was used before
+tinymanvoting,2334,-,the same box was used before
+tinymanvoting,2348,-,short
+tinymanvoting,2349,-,short
+tinymanvoting,2350,-,short
+tinymanvoting,2367,-,short
+tinymanvoting,2368,-,short
+tinymanvoting,2369,-,short
+tinymanvoting,2370,-,short
+tinymanvoting,2371,-,short
+tinymanvoting,2400,proposalManager,
+tinymanvoting,2401,only the proposal manager,
+tinymanvoting,2418,-,the schema has room
+tinymanvoting,2428,-,short
+tinymanvoting,2429,-,short
+tinymanvoting,2458,proposalManager,
+tinymanvoting,2459,only the proposal manager,
+tinymanvoting,2462,duration is zero,
+tinymanvoting,2482,-,the schema has room
+tinymanvoting,2492,-,short
+tinymanvoting,2493,-,short
+tinymanvoting,2522,proposalManager,
+tinymanvoting,2523,only the proposal manager,
+tinymanvoting,2546,-,the schema has room
+tinymanvoting,2556,-,short
+tinymanvoting,2557,-,short
+tinymanvoting,2586,proposalManager,
+tinymanvoting,2587,only the proposal manager,
+tinymanvoting,2593,more than 100 percent,
+tinymanvoting,2626,-,the schema has room
+tinymanvoting,2636,-,short
+tinymanvoting,2637,-,short
+tinymanvoting,2666,proposalManager,
+tinymanvoting,2667,only the proposal manager,
+tinymanvoting,2688,-,the schema has room
+tinymanvoting,2698,-,short
+tinymanvoting,2699,-,short
+tinymanvoting,2726,proposalManager,
+tinymanvoting,2727,only the proposal manager,
+tinymanvoting,2751,already disabled,
+tinymanvoting,2776,-,the schema has room
+tinymanvoting,2783,-,short
+tinymanvoting,2792,-,short
+tinymanvoting,2797,proposals[id],
+tinymanvoting,2804,proposals[id],
+tinymanvoting,2813,-,all boxes with such a name have 182 bytes
+tinymanvoting,2818,-,its length is known
+tinymanvoting,2837,-,its length is known
+tinymanvoting,2856,-,its length is known
+tinymanvoting,2859,-,it has 8 bytes
+tinymanvoting,2875,-,its length is known
+tinymanvoting,2878,-,it has 8 bytes
+tinymanvoting,2894,-,its length is known
+tinymanvoting,2897,-,it has 8 bytes
+tinymanvoting,2911,-,its length is known
+tinymanvoting,2920,-,its length is known
+tinymanvoting,2923,-,it has 8 bytes
+tinymanvoting,2926,-,its length is known
+tinymanvoting,2929,-,it has 8 bytes
+tinymanvoting,2960,-,short
+tinymanvoting,2966,proposals.Part(id).Index,
+tinymanvoting,2967,proposals.Part(id).Index,
+tinymanvoting,2972,-,all boxes with such a name have 182 bytes
+tinymanvoting,2981,-,the same box was used before
+tinymanvoting,2982,-,it has 8 bytes
+tinymanvoting,2991,-,too small to overflow
+tinymanvoting,2992,-,divided by a constant
+tinymanvoting,3001,-,too small to overflow
+tinymanvoting,3002,-,divided by a constant
+tinymanvoting,3013,-,short
+tinymanvoting,3014,-,short
+tinymanvoting,3019,attendance.Exists(sheet),
+tinymanvoting,3039,-,the same box was used before
+tinymanvoting,3042,-,the place is inside
+tinymanvoting,3058,BoxGet(txn.ApplicationArgs[1]),
+tinymanvoting,3066,-,its length is known
+tinymanvoting,3086,-,too small to overflow
+tinymanvoting,3087,-,divided by a constant
+tinymanvoting,3096,-,too small to overflow
+tinymanvoting,3097,-,divided by a constant
+tinymanvoting,3108,-,short
+tinymanvoting,3109,-,short
+tinymanvoting,3116,attendance.Create(sheet),
+tinymanvoting,3120,-,the same box was used before
+tinymanvoting,3128,-,the place is inside
+tinymanvoting,3130,already voted,
+tinymanvoting,3137,-,the place is inside
+tinymanvoting,3144,-,the same box was used before
+tinymanvoting,3152,-,divided by a constant
+tinymanvoting,3157,-,too small to overflow
+tinymanvoting,3162,-,too small to overflow
+tinymanvoting,3186,votingDelay*ledger.Day,
+tinymanvoting,3187,global.LatestTimestamp/ledger.Day*ledger.Day + ledger.Day + votingDelay*ledger.Day,
+tinymanvoting,3194,-,a value that always fits
+tinymanvoting,3211,"ApplicationID: vaultAppID|vaultAppID",
+tinymanvoting,3232,-,a value that always fits
+tinymanvoting,3236,-,a value that always fits
+tinymanvoting,3240,-,a value that always fits
+tinymanvoting,3242,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_tiny_power_of"", AddressBytes(user)}, Fee: 0})",
+tinymanvoting,3243,-,a call was made
+tinymanvoting,3247,"ExtractUint64(InnerField(0, LastLog), 4)",
+tinymanvoting,3262,-,a value that always fits
+tinymanvoting,3279,ApplicationID: vaultAppID,
+tinymanvoting,3303,-,a value that always fits
+tinymanvoting,3307,-,a value that always fits
+tinymanvoting,3312,-,a value that always fits
+tinymanvoting,3316,-,a value that always fits
+tinymanvoting,3320,-,a value that always fits
+tinymanvoting,3322,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_tiny_power_of_at"", AddressBytes(user), Itob(timestamp), powerIndex}, Fee: 0})",
+tinymanvoting,3323,-,a call was made
+tinymanvoting,3327,"ExtractUint64(InnerField(0, LastLog), 4)",
+tinymanvoting,3336,-,a value that always fits
+tinymanvoting,3353,-,the call before has used it
+tinymanvoting,3377,-,a value that always fits
+tinymanvoting,3381,-,a value that always fits
+tinymanvoting,3383,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_total_tiny_power""}, Fee: 0})",
+tinymanvoting,3384,-,a call was made
+tinymanvoting,3388,"ExtractUint64(InnerField(0, LastLog), 4)",
+tinymanvault,407,txn.ApplicationArgs[0],
+tinymanvault,450,no such method,
+tinymanvault,456,already created,
+tinymanvault,457,txn.ApplicationArgs[i],
+tinymanvault,460,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,472,wrong action,
+tinymanvault,484,wrong action,
+tinymanvault,485,txn.ApplicationArgs[i],
+tinymanvault,488,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,500,wrong action,
+tinymanvault,512,wrong action,
+tinymanvault,513,txn.ApplicationArgs[i],
+tinymanvault,516,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,528,wrong action,
+tinymanvault,540,wrong action,
+tinymanvault,541,txn.ApplicationArgs[1],
+tinymanvault,549,Decode[address](txn.ApplicationArgs[1]),
+tinymanvault,561,-,short
+tinymanvault,562,-,short
+tinymanvault,571,wrong action,
+tinymanvault,572,txn.ApplicationArgs[1],
+tinymanvault,580,Decode[address](txn.ApplicationArgs[1]),
+tinymanvault,581,txn.ApplicationArgs[i],
+tinymanvault,584,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,585,txn.ApplicationArgs[i],
+tinymanvault,588,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,600,-,short
+tinymanvault,601,-,short
+tinymanvault,610,wrong action,
+tinymanvault,622,-,short
+tinymanvault,623,-,short
+tinymanvault,632,wrong action,
+tinymanvault,633,txn.ApplicationArgs[i],
+tinymanvault,636,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,637,txn.ApplicationArgs[i],
+tinymanvault,640,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,652,-,short
+tinymanvault,653,-,short
+tinymanvault,662,wrong action,
+tinymanvault,663,txn.ApplicationArgs[1],
+tinymanvault,671,Decode[address](txn.ApplicationArgs[1]),
+tinymanvault,672,txn.ApplicationArgs[i],
+tinymanvault,675,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,676,txn.ApplicationArgs[i],
+tinymanvault,679,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,690,no such account,
+tinymanvault,691,-,short
+tinymanvault,700,wrong action,
+tinymanvault,701,txn.ApplicationArgs[i],
+tinymanvault,704,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,705,txn.ApplicationArgs[i],
+tinymanvault,708,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,719,-,short
+tinymanvault,720,-,short
+tinymanvault,729,wrong action,
+tinymanvault,730,txn.ApplicationArgs[1],
+tinymanvault,738,Decode[address](txn.ApplicationArgs[1]),
+tinymanvault,739,txn.ApplicationArgs[i],
+tinymanvault,742,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,743,txn.ApplicationArgs[i],
+tinymanvault,746,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,747,txn.ApplicationArgs[i],
+tinymanvault,750,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,751,txn.ApplicationArgs[i],
+tinymanvault,754,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,765,-,short
+tinymanvault,766,-,short
+tinymanvault,775,wrong action,
+tinymanvault,776,txn.ApplicationArgs[i],
+tinymanvault,779,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,780,txn.ApplicationArgs[i],
+tinymanvault,783,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,784,txn.ApplicationArgs[i],
+tinymanvault,787,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,788,txn.ApplicationArgs[i],
+tinymanvault,791,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,802,-,short
+tinymanvault,803,-,short
+tinymanvault,812,wrong action,
+tinymanvault,824,wrong action,
+tinymanvault,825,txn.ApplicationArgs[1],
+tinymanvault,833,-,short
+tinymanvault,841,-,short
+tinymanvault,842,-,short
+tinymanvault,851,wrong action,
+tinymanvault,852,txn.ApplicationArgs[i],
+tinymanvault,855,Btoi(txn.ApplicationArgs[i]),
+tinymanvault,867,wrong action,
+tinymanvault,879,wrong action,
+tinymanvault,905,tinyAssetID = number(1),
+tinymanvault,929,totalLockedAmount = 0,
+tinymanvault,951,totalPowerCount = 0,
+tinymanvault,982,lastTotalPowerTimestamp = 0,
+tinymanvault,1006,already initialized,
+tinymanvault,1013,-,its length is known
+tinymanvault,1016,-,its length is known
+tinymanvault,1042,-,short
+tinymanvault,1048,-,its length is known
+tinymanvault,1060,-,short
+tinymanvault,1081,amount is too small,
+tinymanvault,1088,-,divided by a constant
+tinymanvault,1090,lock must end with a week,
+tinymanvault,1101,-,too small to overflow
+tinymanvault,1102,-,too small to overflow
+tinymanvault,1104,lock is too short,
+tinymanvault,1114,-,too small to overflow
+tinymanvault,1116,lock is too long,
+tinymanvault,1121,accountStates.Create(user),
+tinymanvault,1133,-,the same box was used before
+tinymanvault,1134,-,it has 8 bytes
+tinymanvault,1136,lock exists,
+tinymanvault,1146,-,the same box was used before
+tinymanvault,1156,-,the same box was used before
+tinymanvault,1163,-,the same box was used before
+tinymanvault,1164,-,it has 8 bytes
+tinymanvault,1171,-,too small to overflow
+tinymanvault,1179,-,the same box was used before
+tinymanvault,1193,-,the first is never smaller
+tinymanvault,1210,-,the first is never smaller
+tinymanvault,1218,-,its length is known
+tinymanvault,1228,-,its length is known
+tinymanvault,1288,-,the same box was used before
+tinymanvault,1289,-,short
+tinymanvault,1290,-,short
+tinymanvault,1291,-,short
+tinymanvault,1310,amount is too small,
+tinymanvault,1314,accountStates[user],
+tinymanvault,1315,accountStates[user],
+tinymanvault,1319,-,all boxes with such a name have 32 bytes
+tinymanvault,1328,-,the same box was used before
+tinymanvault,1329,-,it has 8 bytes
+tinymanvault,1337,lock is over,
+tinymanvault,1344,-,the same box was used before
+tinymanvault,1345,-,it has 8 bytes
+tinymanvault,1352,-,at most the supply
+tinymanvault,1364,-,the same box was used before
+tinymanvault,1371,-,the same box was used before
+tinymanvault,1372,-,it has 8 bytes
+tinymanvault,1379,-,too small to overflow
+tinymanvault,1387,-,the same box was used before
+tinymanvault,1406,-,the first is never smaller
+tinymanvault,1415,-,the first is never smaller
+tinymanvault,1427,-,the first is never smaller
+tinymanvault,1437,-,the first is never smaller
+tinymanvault,1446,-,the first is never smaller
+tinymanvault,1456,-,its length is known
+tinymanvault,1459,-,it has 8 bytes
+tinymanvault,1460,-,the first is never smaller
+tinymanvault,1465,-,its length is known
+tinymanvault,1470,-,its length is known
+tinymanvault,1473,-,it has 8 bytes
+tinymanvault,1481,-,numbers of 16 bytes stay in range
+tinymanvault,1541,-,the same box was used before
+tinymanvault,1545,-,short
+tinymanvault,1546,-,short
+tinymanvault,1547,-,short
+tinymanvault,1548,-,short
+tinymanvault,1559,accountStates[user],
+tinymanvault,1560,accountStates[user],
+tinymanvault,1564,-,all boxes with such a name have 32 bytes
+tinymanvault,1573,-,the same box was used before
+tinymanvault,1574,-,it has 8 bytes
+tinymanvault,1582,lock is over,
+tinymanvault,1589,-,divided by a constant
+tinymanvault,1591,lock must end with a week,
+tinymanvault,1601,-,too small to overflow
+tinymanvault,1603,lock is too long,
+tinymanvault,1614,-,too small to overflow
+tinymanvault,1615,-,too small to overflow
+tinymanvault,1617,lock is too short,
+tinymanvault,1624,-,the same box was used before
+tinymanvault,1625,-,it has 8 bytes
+tinymanvault,1632,-,too small to overflow
+tinymanvault,1640,-,the same box was used before
+tinymanvault,1650,-,the same box was used before
+tinymanvault,1657,-,the same box was used before
+tinymanvault,1658,-,it has 8 bytes
+tinymanvault,1670,-,the first is never smaller
+tinymanvault,1682,-,the first is never smaller
+tinymanvault,1692,-,the first is never smaller
+tinymanvault,1701,-,the first is never smaller
+tinymanvault,1711,-,its length is known
+tinymanvault,1714,-,it has 8 bytes
+tinymanvault,1715,-,the first is never smaller
+tinymanvault,1720,-,its length is known
+tinymanvault,1725,-,its length is known
+tinymanvault,1728,-,it has 8 bytes
+tinymanvault,1736,-,numbers of 16 bytes stay in range
+tinymanvault,1765,-,its length is known
+tinymanvault,1799,-,the same box was used before
+tinymanvault,1804,-,the first is never smaller
+tinymanvault,1806,-,short
+tinymanvault,1807,-,short
+tinymanvault,1808,-,short
+tinymanvault,1809,-,short
+tinymanvault,1818,accountStates[user],
+tinymanvault,1819,accountStates[user],
+tinymanvault,1823,-,all boxes with such a name have 32 bytes
+tinymanvault,1832,-,the same box was used before
+tinymanvault,1833,-,it has 8 bytes
+tinymanvault,1838,nothing is locked,
+tinymanvault,1845,-,the same box was used before
+tinymanvault,1846,-,it has 8 bytes
+tinymanvault,1850,lock is not over,
+tinymanvault,1857,-,the same box was used before
+tinymanvault,1858,-,it has 8 bytes
+tinymanvault,1865,-,too small to overflow
+tinymanvault,1873,-,the same box was used before
+tinymanvault,1880,-,the first is never smaller
+tinymanvault,1888,-,its length is known
+tinymanvault,1893,-,its length is known
+tinymanvault,1896,-,it has 8 bytes
+tinymanvault,1905,-,the same box was used before
+tinymanvault,1906,-,it has 8 bytes
+tinymanvault,1909,-,its length is known
+tinymanvault,1912,-,it has 8 bytes
+tinymanvault,1913,-,the first is never smaller
+tinymanvault,1917,-,numbers of 16 bytes stay in range
+tinymanvault,1928,-,the same box was used before
+tinymanvault,1929,-,it has 8 bytes
+tinymanvault,1932,-,its length is known
+tinymanvault,1972,-,the same box was used before
+tinymanvault,1982,-,the same box was used before
+tinymanvault,1994,-,short
+tinymanvault,1995,-,short
+tinymanvault,1996,-,short
+tinymanvault,2010,accountStates[user],
+tinymanvault,2029,-,the same box was used before
+tinymanvault,2030,-,it has 8 bytes
+tinymanvault,2043,-,the same box was used before
+tinymanvault,2044,-,it has 8 bytes
+tinymanvault,2047,-,the first is never smaller
+tinymanvault,2056,-,the same box was used before
+tinymanvault,2057,-,it has 8 bytes
+tinymanvault,2090,time is in the future,
+tinymanvault,2093,accountStates[user],
+tinymanvault,2114,-,the same box was used before
+tinymanvault,2115,-,it has 8 bytes
+tinymanvault,2117,no such power,
+tinymanvault,2129,-,its length is known
+tinymanvault,2132,-,it has 8 bytes
+tinymanvault,2136,power is later,
+tinymanvault,2141,-,too small to overflow
+tinymanvault,2148,-,the same box was used before
+tinymanvault,2149,-,it has 8 bytes
+tinymanvault,2160,-,too small to overflow
+tinymanvault,2170,-,its length is known
+tinymanvault,2173,-,it has 8 bytes
+tinymanvault,2175,a later power holds,
+tinymanvault,2178,-,its length is known
+tinymanvault,2181,-,it has 8 bytes
+tinymanvault,2184,-,its length is known
+tinymanvault,2191,-,its length is known
+tinymanvault,2194,-,it has 8 bytes
+tinymanvault,2195,-,the first is never smaller
+tinymanvault,2230,totalPowerCount - 1|totalPowerCount,
+tinymanvault,2242,-,its length is known
+tinymanvault,2245,-,it has 8 bytes
+tinymanvault,2250,-,divided by a constant
+tinymanvault,2257,-,divided by a constant
+tinymanvault,2259,power is of another week,
+tinymanvault,2262,-,its length is known
+tinymanvault,2265,-,it has 8 bytes
+tinymanvault,2268,-,its length is known
+tinymanvault,2275,-,its length is known
+tinymanvault,2278,-,it has 8 bytes
+tinymanvault,2279,-,the first is never smaller
+tinymanvault,2319,no such power|totalPowerCount,
+tinymanvault,2325,time is in the future,
+tinymanvault,2335,-,its length is known
+tinymanvault,2338,-,it has 8 bytes
+tinymanvault,2343,-,divided by a constant
+tinymanvault,2350,-,divided by a constant
+tinymanvault,2352,power is of another week,
+tinymanvault,2355,-,its length is known
+tinymanvault,2358,-,it has 8 bytes
+tinymanvault,2369,-,too small to overflow
+tinymanvault,2398,-,too small to overflow
+tinymanvault,2408,-,its length is known
+tinymanvault,2411,-,it has 8 bytes
+tinymanvault,2413,a later power holds,
+tinymanvault,2416,-,its length is known
+tinymanvault,2419,-,it has 8 bytes
+tinymanvault,2422,-,its length is known
+tinymanvault,2429,-,its length is known
+tinymanvault,2432,-,it has 8 bytes
+tinymanvault,2433,-,the first is never smaller
+tinymanvault,2445,time is before the power,
+tinymanvault,2485,no such account|power2 - power1,
+tinymanvault,2490,-,its length is known
+tinymanvault,2493,-,numbers of 16 bytes stay in range
+tinymanvault,2525,power2 - power1,
+tinymanvault,2530,-,its length is known
+tinymanvault,2533,-,numbers of 16 bytes stay in range
+tinymanvault,2539,BoxGet(txn.ApplicationArgs[1]),
+tinymanvault,2547,-,its length is known
+tinymanvault,2573,accountStates[user],
+tinymanvault,2574,-,it has 8 bytes
+tinymanvault,2583,-,the same box was used before
+tinymanvault,2584,-,it has 8 bytes
+tinymanvault,2591,count*powersInBox,
+tinymanvault,2600,-,too small to overflow
+tinymanvault,2602,one power must stay,
+tinymanvault,2607,-,too small to overflow
+tinymanvault,2615,-,the same box was used before
+tinymanvault,2620,-,divided by a constant
+tinymanvault,2627,-,too small to overflow
+tinymanvault,2653,-,short
+tinymanvault,2657,-,too small to overflow
+tinymanvault,2664,-,too small to overflow
+tinymanvault,2693,-,short
+tinymanvault,2694,-,short
+tinymanvault,2695,-,short
+tinymanvault,2696,-,short
+tinymanvault,2712,accountStates[user],
+tinymanvault,2713,-,it has 8 bytes
+tinymanvault,2722,-,the same box was used before
+tinymanvault,2723,-,it has 8 bytes
+tinymanvault,2725,lock exists,
+tinymanvault,2732,-,the same box was used before
+tinymanvault,2733,-,it has 8 bytes
+tinymanvault,2735,-,a lock without an amount has no end
+tinymanvault,2742,-,the same box was used before
+tinymanvault,2743,-,it has 8 bytes
+tinymanvault,2750,-,divided by a constant
+tinymanvault,2776,-,short
+tinymanvault,2780,-,too small to overflow
+tinymanvault,2787,-,too small to overflow
+tinymanvault,2794,-,too small to overflow
+tinymanvault,2801,-,too small to overflow
+tinymanvault,2814,-,too small to overflow
+tinymanvault,2838,-,too small to overflow
+tinymanvault,2841,-,the first is never smaller
+tinymanvault,2846,-,short
+tinymanvault,2847,-,short
+tinymanvault,2848,-,short
+tinymanvault,2849,-,short
+tinymanvault,2867,-,its length is known
+tinymanvault,2870,-,numbers of 16 bytes stay in range
+tinymanvault,2873,-,its length is known
+tinymanvault,2876,-,numbers of 16 bytes stay in range
+tinymanvault,2877,-,short
+tinymanvault,2878,-,short
+tinymanvault,2879,-,short
+tinymanvault,2885,-,its length is known
+tinymanvault,2897,-,divided by a constant
+tinymanvault,2904,-,divided by a constant
+tinymanvault,2912,-,short
+tinymanvault,2920,"BoxCreate(name, powersInBox*powerSize)",
+tinymanvault,2928,-,too small to overflow
+tinymanvault,2931,-,the same box was used before
+tinymanvault,2945,-,short
+tinymanvault,2946,-,short
+tinymanvault,2947,-,short
+tinymanvault,2948,-,short
+tinymanvault,2958,-,divided by a constant
+tinymanvault,2965,-,divided by a constant
+tinymanvault,2973,-,short
+tinymanvault,2982,-,too small to overflow
+tinymanvault,2985,"BoxExtract(AddressBytes(user)+Itob(index/powersInBox), index%powersInBox*powerSize, powerSize)",
+tinymanvault,2991,-,its length is known
+tinymanvault,3009,-,its length is known
+tinymanvault,3012,-,numbers of 16 bytes stay in range
+tinymanvault,3015,-,its length is known
+tinymanvault,3018,-,numbers of 16 bytes stay in range
+tinymanvault,3019,-,short
+tinymanvault,3020,-,short
+tinymanvault,3021,-,short
+tinymanvault,3027,-,its length is known
+tinymanvault,3057,-,divided by a constant
+tinymanvault,3064,-,divided by a constant
+tinymanvault,3074,-,short
+tinymanvault,3082,"BoxCreate(box, powersInBox*powerSize)",
+tinymanvault,3090,-,too small to overflow
+tinymanvault,3093,-,the same box was used before
+tinymanvault,3105,-,short
+tinymanvault,3106,-,short
+tinymanvault,3107,-,short
+tinymanvault,3131,-,too small to overflow
+tinymanvault,3132,-,the schema has room
+tinymanvault,3165,-,its length is known
+tinymanvault,3166,-,the schema has room
+tinymanvault,3174,-,divided by a constant
+tinymanvault,3181,-,divided by a constant
+tinymanvault,3191,-,short
+tinymanvault,3200,-,too small to overflow
+tinymanvault,3203,totalPowers.Part(index / powersInBox)[index%powersInBox],
+tinymanvault,3209,-,its length is known
+tinymanvault,3222,time is in the future,
+tinymanvault,3225,accountStates[user],
+tinymanvault,3246,-,the same box was used before
+tinymanvault,3247,-,it has 8 bytes
+tinymanvault,3249,no such power,
+tinymanvault,3261,-,its length is known
+tinymanvault,3264,-,it has 8 bytes
+tinymanvault,3275,-,too small to overflow
+tinymanvault,3282,-,the same box was used before
+tinymanvault,3283,-,it has 8 bytes
+tinymanvault,3294,-,too small to overflow
+tinymanvault,3304,-,its length is known
+tinymanvault,3307,-,it has 8 bytes
+tinymanvault,3309,a later power holds,
+tinymanvault,3314,-,its length is known
+tinymanvault,3317,-,it has 8 bytes
+tinymanvault,3318,-,the first is never smaller
+tinymanvault,3323,-,its length is known
+tinymanvault,3337,-,its length is known
+tinymanvault,3340,-,it has 8 bytes
+tinymanvault,3347,-,its length is known
+tinymanvault,3350,-,it has 8 bytes
+tinymanvault,3353,-,its length is known
+tinymanvault,3356,-,it has 8 bytes
+tinymanvault,3359,-,the first is never smaller
+tinymanvault,3372,-,its length is known
+tinymanvault,3375,-,it has 8 bytes
+tinymanvault,3378,-,its length is known
+tinymanvault,3388,-,its length is known
+tinymanvault,3391,-,its length is known
+tinymanvault,3396,-,numbers of 16 bytes stay in range
+tinymanvault,3397,-,numbers of 16 bytes stay in range
+tinymanvault,3406,time is before the power,
+tinymanvault,3409,-,its length is known
+tinymanvault,3442,no such power|totalPowerCount,
+tinymanvault,3448,time is in the future,
+tinymanvault,3458,-,its length is known
+tinymanvault,3461,-,it has 8 bytes
+tinymanvault,3472,-,too small to overflow
+tinymanvault,3501,-,too small to overflow
+tinymanvault,3511,-,its length is known
+tinymanvault,3514,-,it has 8 bytes
+tinymanvault,3516,a later power holds,
+tinymanvault,3519,-,its length is known
+tinymanvault,3522,-,it has 8 bytes
+tinymanvault,3527,-,divided by a constant
+tinymanvault,3534,-,divided by a constant
+tinymanvault,3536,power is of another week,
+tinymanvault,3541,-,its length is known
+tinymanvault,3544,-,it has 8 bytes
+tinymanvault,3545,-,the first is never smaller
+tinymanvault,3550,-,its length is known
+tinymanvault,3564,-,its length is known
+tinymanvault,3567,-,it has 8 bytes
+tinymanvault,3574,-,its length is known
+tinymanvault,3577,-,it has 8 bytes
+tinymanvault,3580,-,its length is known
+tinymanvault,3583,-,it has 8 bytes
+tinymanvault,3586,-,the first is never smaller
+tinymanvault,3599,-,its length is known
+tinymanvault,3602,-,it has 8 bytes
+tinymanvault,3605,-,its length is known
+tinymanvault,3615,-,its length is known
+tinymanvault,3618,-,its length is known
+tinymanvault,3623,-,numbers of 16 bytes stay in range
+tinymanvault,3624,-,numbers of 16 bytes stay in range
+tinymanvault,3633,time is before the power,
+tinymanvault,3636,-,its length is known
+tinymanvault,3670,totalPowerCount - 1|totalPowerCount,
+tinymanvault,3678,-,its length is known
+tinymanvault,3681,-,it has 8 bytes
+tinymanvault,3686,-,its length is known
+tinymanvault,3693,-,its length is known
+tinymanvault,3700,-,its length is known
+tinymanvault,3703,-,it has 8 bytes
+tinymanvault,3712,-,divided by a constant
+tinymanvault,3717,-,too small to overflow
+tinymanvault,3742,-,too small to overflow
+tinymanvault,3768,-,divided by a constant
+tinymanvault,3780,-,short
+tinymanvault,3781,"slopeChanges.GetOr(next, 0)",
+tinymanvault,3789,-,the first is never smaller
+tinymanvault,3818,-,numbers of 16 bytes stay in range
+tinymanvault,3823,-,its length is known
+tinymanvault,3841,-,the first is never smaller
+tinymanvault,3847,-,numbers of 16 bytes stay in range
+tinymanvault,3854,-,the first is never smaller
+tinymanvault,3867,-,its length is known
+tinymanvault,3881,-,the first is never smaller
+tinymanvault,3909,-,at most the supply
+tinymanvault,3916,-,numbers of 16 bytes stay in range
+tinymanvault,3949,-,too small to overflow
+tinymanvault,3978,more checkpoints are needed first,
+tinymanvault,3992,-,numbers of 16 bytes stay in range
+tinymanvault,3996,-,numbers of 16 bytes stay in range
+tinymanvault,4000,-,divided by a constant
+tinymanvault,4010,-,its length is known
+tinymanvault,4021,-,numbers of 16 bytes stay in range
+tinymanvault,4033,-,numbers of 16 bytes stay in range
+tinymanvault,4039,-,numbers of 16 bytes stay in range
+tinymanvault,4040,-,the slope is not zero here
+tinymanvault,4044,-,its length is known
+tinymanvault,4055,-,numbers of 16 bytes stay in range
+tinymanvault,4067,-,divided by a constant
+tinymanvault,4068,-,it has 8 bytes
+tinymanvault,4086,-,numbers of 16 bytes stay in range
+tinymanvault,4093,-,divided by a constant
+tinymanvault,4106,-,short
+tinymanvault,4111,-,its length is known
+tinymanvault,4118,slopeChanges[timestamp],
+tinymanvault,4121,-,the first is never smaller
+tinymanvault,4122,-,numbers of 16 bytes stay in range
+tinymanvault,4129,-,the same box was used before
+tinymanvault,4141,-,short
+tinymanvault,4142,-,short
+tinymanvault,4143,-,short
+tinymanvault,4156,-,short
+tinymanvault,4161,"slopeChanges.GetOr(timestamp, 0)",
+tinymanvault,4167,-,its length is known
+tinymanvault,4172,-,numbers of 16 bytes stay in range
+tinymanvault,4173,-,numbers of 16 bytes stay in range
+tinymanvault,4180,-,the same box was used before
+tinymanvault,4192,-,short
+tinymanvault,4193,-,short
+tinymanvault,4194,-,short
+tinymanvault,4223,-,the first is never smaller
+tinymanvault,4275,-,at most the supply
+tinymanvault,4276,-,the schema has room
+tinymanvault,4325,-,the first is never smaller
+tinymanvault,4326,-,the schema has room
+tinymanvault,4330,no transfer before the call,
+tinymanvault,4335,-,the first is never smaller
+tinymanvault,4340,-,the member exists
+tinymanvault,4345,transfer from somebody else,
+tinymanvault,4348,-,the member exists
+tinymanvault,4353,not an asset transfer,
+tinymanvault,4356,-,the member exists
+tinymanvault,4361,transfer to somebody else,
+tinymanvault,4364,-,the member exists
+tinymanvault,4383,not TINY,
+tinymanvault,4386,-,the member exists
+tinymanvault,4393,-,its own account
+tinymanvault,4398,BoxDelete(name),
+tinymanvault,4399,-,the box exists
+tinymanvault,4402,-,its own account
+tinymanvault,4409,-,the first is never smaller
+tinymanvault,4422,-,its length is known
+tinymanvault,4427,-,short
+tinymanvault,4428,-,short
+tinymanvault,4429,-,short
+tinymanvault,4442,-,a value that always fits
+tinymanvault,4446,-,a value that always fits
+tinymanvault,4450,-,a value that always fits
+tinymanvault,4454,-,a value that always fits
+tinymanvault,4458,-,a value that always fits
+tinymanvault,4460,"itxn.Submit(itxn.Payment{Receiver: receiver, Amount: amount, Fee: 0})",
+tinymanvault,4471,-,a value that always fits
+tinymanvault,4475,-,a value that always fits
+tinymanvault,4479,-,a value that always fits
+tinymanvault,4483,-,a value that always fits
+tinymanvault,4501,Asset: tinyAssetID|tinyAssetID,
+tinymanvault,4505,-,a value that always fits
+tinymanvault,4507,"itxn.Submit(itxn.AssetTransfer{Receiver: receiver, Amount: amount, Asset: tinyAssetID, Fee: 0})",
+talgo,235,txn.ApplicationArgs[0],
+talgo,270,no such method,
+talgo,276,already created,
+talgo,288,wrong action,
+talgo,300,wrong action,
+talgo,301,txn.ApplicationArgs[i],
+talgo,304,Btoi(txn.ApplicationArgs[i]),
+talgo,316,wrong action,
+talgo,317,txn.ApplicationArgs[i],
+talgo,320,Btoi(txn.ApplicationArgs[i]),
+talgo,332,wrong action,
+talgo,344,wrong action,
+talgo,356,wrong action,
+talgo,357,txn.ApplicationArgs[i],
+talgo,360,Btoi(txn.ApplicationArgs[i]),
+talgo,361,txn.ApplicationArgs[i],
+talgo,364,Btoi(txn.ApplicationArgs[i]),
+talgo,365,txn.ApplicationArgs[i],
+talgo,368,Btoi(txn.ApplicationArgs[i]),
+talgo,380,wrong action,
+talgo,381,txn.ApplicationArgs[i],
+talgo,389,Decode[address](txn.ApplicationArgs[i]),
+talgo,401,wrong action,
+talgo,413,wrong action,
+talgo,414,txn.ApplicationArgs[i],
+talgo,417,Btoi(txn.ApplicationArgs[i]),
+talgo,418,txn.ApplicationArgs[i],
+talgo,426,Decode[address](txn.ApplicationArgs[i]),
+talgo,438,wrong action,
+talgo,439,txn.ApplicationArgs[i],
+talgo,447,Decode[address](txn.ApplicationArgs[i]),
+talgo,459,wrong action,
+talgo,460,txn.ApplicationArgs[i],
+talgo,468,Decode[address](txn.ApplicationArgs[i]),
+talgo,480,wrong action,
+talgo,481,txn.ApplicationArgs[i],
+talgo,484,Btoi(txn.ApplicationArgs[i]),
+talgo,496,wrong action,
+talgo,497,txn.ApplicationArgs[i],
+talgo,500,Btoi(txn.ApplicationArgs[i]),
+talgo,512,wrong action,
+talgo,513,txn.ApplicationArgs[i],
+talgo,516,Btoi(txn.ApplicationArgs[i]),
+talgo,538,manager = txn.Sender,
+talgo,557,"GPut(""node_manager_""+digit(i), Zero())",
+talgo,576,"GPut(""node_manager_""+digit(i), Zero())",
+talgo,595,"GPut(""node_manager_""+digit(i), Zero())",
+talgo,614,"GPut(""node_manager_""+digit(i), Zero())",
+talgo,633,"GPut(""node_manager_""+digit(i), Zero())",
+talgo,651,stakeManager = txn.Sender,
+talgo,669,feeCollector = txn.Sender,
+talgo,686,protocolFee = 10,
+talgo,716,maxAccountBalance = 65_000_000_000_000,
+talgo,725,-,short
+talgo,726,-,short
+talgo,746,already initialized,
+talgo,766,-,its own account
+talgo,767,initialBalance = Balance(app.Address),
+talgo,771,-,a value that always fits
+talgo,775,-,a value that always fits
+talgo,784,-,a value that always fits
+talgo,793,-,a value that always fits
+talgo,804,-,a value that always fits
+talgo,808,-,a value that always fits
+talgo,831,-,a value that always fits
+talgo,835,-,a value that always fits
+talgo,839,-,a value that always fits
+talgo,841,"itxn.Submit(itxn.AssetConfig{Sender: app.Address, UnitName: ""TALGO"", Name: ""tALGO"", Total: totalSupply, Decimals: 6,
+		URL: ""https://tinyman.org"", Reserve: app.Address, Fee: 0})",
+talgo,842,-,a call was made
+talgo,864,talgoAssetID = token,
+talgo,881,mintedTalgo = 0,
+talgo,898,algoBalance = 0,
+talgo,914,-,too small to overflow
+talgo,915,rate = rateScaler,
+talgo,933,totalRewards = 0,
+talgo,952,protocolTalgo = 0,
+talgo,966,account0 = app.Address,
+talgo,981,account1 = createAuxiliaryAccount(),
+talgo,996,account2 = createAuxiliaryAccount(),
+talgo,1011,account3 = createAuxiliaryAccount(),
+talgo,1026,account4 = createAuxiliaryAccount(),
+talgo,1096,-,short
+talgo,1097,-,short
+talgo,1098,-,short
+talgo,1099,-,short
+talgo,1100,-,short
+talgo,1101,-,short
+talgo,1102,-,short
+talgo,1110,txn.GroupIndex - 1,
+talgo,1111,-,the member exists
+talgo,1116,other amount,
+talgo,1121,-,the first is never smaller
+talgo,1122,-,the member exists
+talgo,1127,sent to somebody else,
+talgo,1140,-,a stored account or the sender
+talgo,1164,first account is full,
+talgo,1186,-,short
+talgo,1187,-,short
+talgo,1226,-,too small to overflow
+talgo,1227,-,the schema has room
+talgo,1259,-,too small to overflow
+talgo,1260,-,the schema has room
+talgo,1282,-,short
+talgo,1283,-,short
+talgo,1284,-,short
+talgo,1285,-,short
+talgo,1293,txn.GroupIndex - 1,
+talgo,1294,-,the member exists
+talgo,1299,other amount,
+talgo,1304,-,the first is never smaller
+talgo,1305,-,the member exists
+talgo,1310,sent to somebody else,
+talgo,1315,-,the first is never smaller
+talgo,1316,-,the member exists
+talgo,1336,other asset,
+talgo,1358,-,short
+talgo,1359,-,short
+talgo,1398,-,the first is never smaller
+talgo,1399,-,the schema has room
+talgo,1431,-,the first is never smaller
+talgo,1432,-,the schema has room
+talgo,1454,-,short
+talgo,1455,-,short
+talgo,1456,-,short
+talgo,1457,-,short
+talgo,1513,-,the schema has room
+talgo,1538,-,short
+talgo,1539,-,short
+talgo,1562,-,short
+talgo,1563,-,short
+talgo,1579,manager,
+talgo,1580,only the manager,
+talgo,1601,proposedManager = AddressBytes(next),
+talgo,1610,-,short
+talgo,1611,-,short
+talgo,1638,proposedManager,
+talgo,1639,only the proposed manager,
+talgo,1651,-,the schema has room
+talgo,1672,-,the schema has room
+talgo,1681,-,short
+talgo,1682,-,short
+talgo,1704,manager,
+talgo,1705,only the manager,
+talgo,1711,no such account,
+talgo,1732,-,short
+talgo,1739,-,the schema has room
+talgo,1751,-,short
+talgo,1752,-,short
+talgo,1753,-,short
+talgo,1773,manager,
+talgo,1774,only the manager,
+talgo,1792,-,the schema has room
+talgo,1801,-,short
+talgo,1802,-,short
+talgo,1822,manager,
+talgo,1823,only the manager,
+talgo,1841,-,the schema has room
+talgo,1850,-,short
+talgo,1851,-,short
+talgo,1871,manager,
+talgo,1872,only the manager,
+talgo,1878,fee above 100 percent,
+talgo,1895,-,the schema has room
+talgo,1905,-,short
+talgo,1906,-,short
+talgo,1926,manager,
+talgo,1927,only the manager,
+talgo,1951,-,the schema has room
+talgo,1961,-,short
+talgo,1962,-,short
+talgo,1975,no such account,
+talgo,1998,-,short
+talgo,2000,"GMust[address](""node_manager_""+digit(node))",
+talgo,2001,only the manager of the node,
+talgo,2017,-,short
+talgo,2025,-,too small to overflow
+talgo,2026,Group(after).TypeEnum,
+talgo,2031,a key registration must follow,
+talgo,2036,-,too small to overflow
+talgo,2037,-,the member exists
+talgo,2042,a key registration must follow,
+talgo,2047,-,too small to overflow
+talgo,2048,-,the member exists
+talgo,2053,a key registration must follow,
+talgo,2058,-,too small to overflow
+talgo,2059,-,the member exists
+talgo,2071,txn.GroupIndex - 1,
+talgo,2072,-,the member exists
+talgo,2077,fee of the registration is not paid,
+talgo,2082,-,the first is never smaller
+talgo,2083,-,the member exists
+talgo,2089,-,too small to overflow
+talgo,2090,-,the member exists
+talgo,2093,fee of the registration is not paid,
+talgo,2097,-,a value that always fits
+talgo,2101,-,a value that always fits
+talgo,2105,-,a value that always fits
+talgo,2109,-,a value that always fits
+talgo,2111,InnerSubmit(),
+talgo,2121,-,short
+talgo,2122,-,short
+talgo,2152,stakeManager,
+talgo,2153,only the manager of the stake,
+talgo,2159,no such account,
+talgo,2163,-,a value that always fits
+talgo,2180,-,short
+talgo,2182,"GMust[address](""account_"" + digit(i))|Sender: stakeAccount(from)",
+talgo,2199,-,short
+talgo,2201,Receiver: stakeAccount(to),
+talgo,2205,-,a value that always fits
+talgo,2209,-,a value that always fits
+talgo,2211,"itxn.Submit(itxn.Payment{Sender: stakeAccount(from), Receiver: stakeAccount(to), Amount: amount, Fee: 0})",
+talgo,2227,-,short
+talgo,2228,-,short
+talgo,2229,-,short
+talgo,2230,-,short
+talgo,2239,no such account,
+talgo,2244,-,too small to overflow
+talgo,2246,-,its length is known
+talgo,2273,"Holding(app.Address, talgoAssetID.GetOr(0), AssetBalance)",
+talgo,2282,-,the first is never smaller
+talgo,2304,-,the first is never smaller
+talgo,2318,-,the first is never smaller
+talgo,2333,fullBalance() - algoDelta,
+talgo,2353,balance - algoBalance.GetOr(0),
+talgo,2389,-,too small to overflow
+talgo,2390,-,the schema has room
+talgo,2407,-,the schema has room
+talgo,2425,-,too small to overflow
+talgo,2428,-,divided by a constant
+talgo,2435,-,the first is never smaller
+talgo,2445,-,numbers of 8 bytes
+talgo,2449,-,the amount of tALGO is not zero
+talgo,2450,-,not tried by the tests
+talgo,2461,-,the schema has room
+talgo,2492,-,too small to overflow
+talgo,2513,-,the schema has room
+talgo,2518,-,too small to overflow
+talgo,2537,-,the schema has room
+talgo,2552,-,numbers of 8 bytes
+talgo,2561,"MulDiv(algo, rateScaler, rate)",
+talgo,2562,-,the rate never falls below one half
+talgo,2581,-,numbers of 8 bytes
+talgo,2590,-,divided by a constant
+talgo,2591,-,never more than the balance
+talgo,2600,-,a value that always fits
+talgo,2604,-,a value that always fits
+talgo,2630,-,a value that always fits
+talgo,2637,-,a value that always fits
+talgo,2641,-,a value that always fits
+talgo,2643,"itxn.Submit(itxn.ApplicationCall{OnCompletion: tx.ActionDeleteApplication, ApprovalProgram: auxProgram, ClearStateProgram: auxClear, Fee: 0})",
+talgo,2644,-,a call was made
+talgo,2658,-,short
+talgo,2659,-,a short text
+talgo,2665,-,a value that always fits
+talgo,2669,-,a value that always fits
+talgo,2675,-,a value that always fits
+talgo,2679,-,a value that always fits
+talgo,2681,"itxn.Submit(itxn.Payment{Receiver: aux, Amount: 100_000, Fee: 0})",
+talgo,2703,-,a stored account or the sender
+talgo,2704,-,too small to overflow
+talgo,2721,Balance(account1.GetOr(txn.Sender)),
+talgo,2722,-,too small to overflow
+talgo,2739,Balance(account2.GetOr(txn.Sender)),
+talgo,2740,-,too small to overflow
+talgo,2757,Balance(account3.GetOr(txn.Sender)),
+talgo,2758,-,too small to overflow
+talgo,2775,Balance(account4.GetOr(txn.Sender)),
+talgo,2776,-,too small to overflow
+talgo,2799,-,the first is never smaller
+talgo,2817,-,its own account
+talgo,2840,-,its own account
+talgo,2871,-,its own account
+talgo,2902,-,its own account
+talgo,2933,-,its own account
+talgo,2962,-,a value that always fits
+talgo,2966,Receiver: receiver|feeCollector,
+talgo,2970,-,a value that always fits
+talgo,2989,Asset: talgoAssetID.GetOr(0),
+talgo,2993,-,a value that always fits
+talgo,2995,"itxn.Submit(itxn.AssetTransfer{Receiver: receiver, Amount: amount, Asset: talgoAssetID.GetOr(0), Fee: 0})",
+talgo,3009,-,a value that always fits
+talgo,3026,-,short
+talgo,3028,-,a value that always fits
+talgo,3032,-,a value that always fits
+talgo,3036,-,a value that always fits
+talgo,3040,-,a value that always fits
+talgo,3042,"itxn.Submit(itxn.Payment{Sender: richest(), Receiver: txn.Sender, Amount: algo, Fee: 0})",
+talgostaking,183,txn.ApplicationArgs[0],
+talgostaking,210,no such method,
+talgostaking,216,already created,
+talgostaking,217,txn.ApplicationArgs[i],
+talgostaking,220,Btoi(txn.ApplicationArgs[i]),
+talgostaking,221,txn.ApplicationArgs[i],
+talgostaking,224,Btoi(txn.ApplicationArgs[i]),
+talgostaking,225,txn.ApplicationArgs[i],
+talgostaking,228,Btoi(txn.ApplicationArgs[i]),
+talgostaking,229,txn.ApplicationArgs[i],
+talgostaking,237,Decode[address](txn.ApplicationArgs[i]),
+talgostaking,249,wrong action,
+talgostaking,261,wrong action,
+talgostaking,262,txn.ApplicationArgs[i],
+talgostaking,270,Decode[address](txn.ApplicationArgs[i]),
+talgostaking,282,wrong action,
+talgostaking,294,wrong action,
+talgostaking,295,txn.ApplicationArgs[i],
+talgostaking,298,Btoi(txn.ApplicationArgs[i]),
+talgostaking,310,wrong action,
+talgostaking,311,txn.ApplicationArgs[i],
+talgostaking,314,Btoi(txn.ApplicationArgs[i]),
+talgostaking,315,txn.ApplicationArgs[i],
+talgostaking,318,Btoi(txn.ApplicationArgs[i]),
+talgostaking,330,wrong action,
+talgostaking,342,wrong action,
+talgostaking,354,wrong action,
+talgostaking,355,txn.ApplicationArgs[i],
+talgostaking,358,Btoi(txn.ApplicationArgs[i]),
+talgostaking,370,wrong action,
+talgostaking,371,txn.ApplicationArgs[i],
+talgostaking,374,Btoi(txn.ApplicationArgs[i]),
+talgostaking,386,wrong action,
+talgostaking,419,talgoAssetID = talgo,
+talgostaking,437,tinyAssetID = tiny,
+talgostaking,454,vaultAppID = vault,
+talgostaking,466,manager = by,
+talgostaking,495,tinyPowerThreshold = 500_000_000,
+talgostaking,528,currentRewardRatePerTime = 0,
+talgostaking,584,currentRewardRateEnd = maxUint64,
+talgostaking,616,totalClaimedRewardAmount = 0,
+talgostaking,634,-,short
+talgostaking,635,-,short
+talgostaking,636,-,short
+talgostaking,637,-,short
+talgostaking,638,-,short
+talgostaking,652,manager,
+talgostaking,653,only the manager,
+talgostaking,673,already initialized,
+talgostaking,716,-,a value that always fits
+talgostaking,720,-,a value that always fits
+talgostaking,730,-,a value that always fits
+talgostaking,746,-,a value that always fits
+talgostaking,757,-,a value that always fits
+talgostaking,761,-,a value that always fits
+talgostaking,784,-,a value that always fits
+talgostaking,788,-,a value that always fits
+talgostaking,792,-,a value that always fits
+talgostaking,796,-,a value that always fits
+talgostaking,800,-,a value that always fits
+talgostaking,804,-,a value that always fits
+talgostaking,806,"itxn.Submit(itxn.AssetConfig{Sender: app.Address, UnitName: ""STALGO"", Name: ""Staked tALGO"", Total: totalSupply, Decimals: 6,
+		URL: ""https://tinyman.org"", Reserve: app.Address, Clawback: app.Address, Freeze: app.Address, DefaultFrozen: true, Fee: 0})",
+talgostaking,824,-,a call was made
+talgostaking,826,stalgoAssetID = token,
+talgostaking,852,-,short
+talgostaking,853,-,short
+talgostaking,869,manager,
+talgostaking,870,only the manager,
+talgostaking,891,proposedManager = AddressBytes(next),
+talgostaking,900,-,short
+talgostaking,901,-,short
+talgostaking,928,proposedManager,
+talgostaking,929,only the proposed manager,
+talgostaking,941,-,the schema has room
+talgostaking,962,-,the schema has room
+talgostaking,971,-,short
+talgostaking,972,-,short
+talgostaking,988,manager,
+talgostaking,989,only the manager,
+talgostaking,1014,-,the schema has room
+talgostaking,1024,-,short
+talgostaking,1025,-,short
+talgostaking,1043,manager,
+talgostaking,1044,only the manager,
+talgostaking,1047,amount is zero,
+talgostaking,1053,end is not in the future,
+talgostaking,1063,-,the first is never smaller
+talgostaking,1070,-,divided by a constant
+talgostaking,1082,rate is too high,
+talgostaking,1237,-,the first is never smaller
+talgostaking,1238,-,too small to overflow
+talgostaking,1245,-,the first is never smaller
+talgostaking,1252,sum += amount,
+talgostaking,1259,-,the first is never smaller
+talgostaking,1280,"Holding(app.Address, tinyAssetID, AssetBalance)",
+talgostaking,1290,not enough TINY for all rewards,
+talgostaking,1318,totalRewardAmountSum = sum,
+talgostaking,1351,-,the schema has room
+talgostaking,1398,-,the schema has room
+talgostaking,1474,-,short
+talgostaking,1475,-,short
+talgostaking,1476,-,short
+talgostaking,1477,-,short
+talgostaking,1478,-,short
+talgostaking,1497,-,short
+talgostaking,1498,-,short
+talgostaking,1499,-,short
+talgostaking,1500,-,short
+talgostaking,1501,-,short
+talgostaking,1684,-,the schema has room
+talgostaking,1717,-,the schema has room
+talgostaking,1797,-,short
+talgostaking,1798,-,short
+talgostaking,1799,-,short
+talgostaking,1800,-,short
+talgostaking,1801,-,short
+talgostaking,1811,-,short
+talgostaking,1812,-,short
+talgostaking,1901,"rate has ended, apply the change first",
+talgostaking,1992,-,short
+talgostaking,1993,-,short
+talgostaking,1994,-,short
+talgostaking,1995,-,short
+talgostaking,1996,-,short
+talgostaking,2095,time is in the past,
+talgostaking,2105,-,the first is never smaller
+talgostaking,2116,-,too small to overflow
+talgostaking,2119,-,divided by a constant
+talgostaking,2128,-,not tried by the tests
+talgostaking,2129,-,not tried by the tests
+talgostaking,2164,accumulatedRewardsPerUnit = accumulatedRewardsPerUnit.GetOr(0) + perTime*perUnit/staked*(timestamp-last),
+talgostaking,2190,lastUpdateTimestamp = timestamp,
+talgostaking,2197,-,the same box was used before
+talgostaking,2198,-,the caller has checked it
+talgostaking,2202,-,the caller has checked it
+talgostaking,2296,-,the same box was used before
+talgostaking,2297,-,it has 8 bytes
+talgostaking,2298,-,the first is never smaller
+talgostaking,2307,-,the same box was used before
+talgostaking,2308,-,it has 8 bytes
+talgostaking,2313,-,numbers of 8 bytes
+talgostaking,2321,-,divided by a constant
+talgostaking,2322,-,never more than all rewards
+talgostaking,2331,-,the same box was used before
+talgostaking,2332,-,it has 8 bytes
+talgostaking,2335,-,too small to overflow
+talgostaking,2343,-,the same box was used before
+talgostaking,2353,-,the same box was used before
+talgostaking,2363,-,the same box was used before
+talgostaking,2372,users.Create(user),
+talgostaking,2381,amount is zero,
+talgostaking,2396,txn.GroupIndex - 1,
+talgostaking,2408,-,the same box was used before
+talgostaking,2409,-,it has 8 bytes
+talgostaking,2447,not enough voting power,
+talgostaking,2475,-,too small to overflow
+talgostaking,2500,totalStakerCount = totalStakerCount.GetOr(0) + 1,
+talgostaking,2507,-,the same box was used before
+talgostaking,2508,-,it has 8 bytes
+talgostaking,2511,-,too small to overflow
+talgostaking,2519,-,the same box was used before
+talgostaking,2555,-,too small to overflow
+talgostaking,2581,totalStakedAmount = totalStakedAmount.GetOr(0) + amount,
+talgostaking,2640,-,short
+talgostaking,2641,-,short
+talgostaking,2642,-,short
+talgostaking,2643,-,short
+talgostaking,2644,-,short
+talgostaking,2647,-,the same box was used before
+talgostaking,2661,-,short
+talgostaking,2662,-,short
+talgostaking,2663,-,short
+talgostaking,2673,-,short
+talgostaking,2674,-,short
+talgostaking,2681,users.Exists(user),
+talgostaking,2682,never had a stake,
+talgostaking,2686,-,each box has 32 bytes
+talgostaking,2704,amount is zero,
+talgostaking,2713,-,the same box was used before
+talgostaking,2714,-,it has 8 bytes
+talgostaking,2716,more than the stake,
+talgostaking,2723,-,the same box was used before
+talgostaking,2724,-,it has 8 bytes
+talgostaking,2727,-,the first is never smaller
+talgostaking,2735,-,the same box was used before
+talgostaking,2756,-,the same box was used before
+talgostaking,2757,-,it has 8 bytes
+talgostaking,2789,-,the first is never smaller
+talgostaking,2814,-,the schema has room
+talgostaking,2843,-,the first is never smaller
+talgostaking,2869,-,the schema has room
+talgostaking,2928,-,short
+talgostaking,2929,-,short
+talgostaking,2930,-,short
+talgostaking,2931,-,short
+talgostaking,2932,-,short
+talgostaking,2935,-,the same box was used before
+talgostaking,2949,-,short
+talgostaking,2950,-,short
+talgostaking,2951,-,short
+talgostaking,2961,-,short
+talgostaking,2962,-,short
+talgostaking,2967,users.Exists(user),
+talgostaking,2968,never had a stake,
+talgostaking,2972,-,each box has 32 bytes
+talgostaking,2991,-,the same box was used before
+talgostaking,2992,-,it has 8 bytes
+talgostaking,3033,not enough voting power,
+talgostaking,3070,-,too small to overflow
+talgostaking,3104,-,the schema has room
+talgostaking,3121,-,the same box was used before
+talgostaking,3204,-,short
+talgostaking,3205,-,short
+talgostaking,3206,-,short
+talgostaking,3207,-,short
+talgostaking,3208,-,short
+talgostaking,3211,-,the same box was used before
+talgostaking,3225,-,short
+talgostaking,3226,-,short
+talgostaking,3227,-,short
+talgostaking,3237,-,short
+talgostaking,3238,-,short
+talgostaking,3247,-,a value that always fits
+talgostaking,3251,-,a value that always fits
+talgostaking,3255,-,a value that always fits
+talgostaking,3259,-,a value that always fits
+talgostaking,3263,-,a value that always fits
+talgostaking,3283,Asset: stalgoAssetID.GetOr(0),
+talgostaking,3287,-,a value that always fits
+talgostaking,3289,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, AssetSender: app.Address, Receiver: user, Amount: amount, Asset: stalgoAssetID.GetOr(0), Fee: 0})",
+talgostaking,3298,-,a value that always fits
+talgostaking,3302,-,a value that always fits
+talgostaking,3306,-,a value that always fits
+talgostaking,3310,-,a value that always fits
+talgostaking,3329,Asset: token,
+talgostaking,3333,-,a value that always fits
+talgostaking,3335,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, Receiver: receiver, Amount: amount, Asset: token, Fee: 0})",
+talgostaking,3344,-,a value that always fits
+talgostaking,3348,-,a value that always fits
+talgostaking,3352,-,a value that always fits
+talgostaking,3356,-,a value that always fits
+talgostaking,3374,Asset: token,
+talgostaking,3378,-,a value that always fits
+talgostaking,3380,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, Receiver: receiver, Amount: amount, Asset: token, Fee: 0})",
+talgostaking,3389,-,a value that always fits
+talgostaking,3393,-,a value that always fits
+talgostaking,3397,-,a value that always fits
+talgostaking,3401,-,a value that always fits
+talgostaking,3405,-,a value that always fits
+talgostaking,3425,Asset: stalgoAssetID,
+talgostaking,3429,-,a value that always fits
+talgostaking,3431,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, AssetSender: user, Receiver: app.Address, Amount: amount, Asset: stalgoAssetID, Fee: 0})",
+talgostaking,3439,-,the member exists
+talgostaking,3444,not an asset transfer,
+talgostaking,3447,-,the member exists
+talgostaking,3452,sent to somebody else,
+talgostaking,3455,-,the member exists
+talgostaking,3460,other amount sent,
+talgostaking,3463,-,the member exists
+talgostaking,3483,other asset,
+talgostaking,3490,-,a value that always fits
+talgostaking,3507,ApplicationID: vaultAppID,
+talgostaking,3528,-,a value that always fits
+talgostaking,3532,-,a value that always fits
+talgostaking,3536,-,a value that always fits
+talgostaking,3538,"itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_tiny_power_of"", AddressBytes(user)}, Fee: 0})",
+talgostaking,3539,-,a call was made
+talgostaking,3543,"ExtractUint64(InnerField(0, LastLog), 4)",
+talgostaking,3554,-,a value that always fits
+talgostaking,3558,-,a value that always fits
+talgostaking,3562,-,a value that always fits
+talgostaking,3566,-,a value that always fits
+talgostaking,3570,Asset: token,
+talgostaking,3574,-,a value that always fits
+talgostaking,3576,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, Receiver: receiver, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,23,feeSetter = txn.Sender,
+tinymanamm,41,feeCollector = txn.Sender,
+tinymanamm,57,feeManager = txn.Sender,
+tinymanamm,60,return true,
+tinymanamm,101,-,each action is in the list
+tinymanamm,104,return false,
+tinymanamm,105,txn.ApplicationArgs[0],
+tinymanamm,120,no such method,
+tinymanamm,126,account does not go to the application,
+tinymanamm,127,Group(this).Assets[0],
+tinymanamm,132,Group(this).Assets[1],
+tinymanamm,142,first asset must have the higher ID,
+tinymanamm,149,-,an asset of the call
+tinymanamm,157,no such asset,
+tinymanamm,160,-,an asset of the call
+tinymanamm,172,too few units of the asset,
+tinymanamm,194,"AssetParam(token, AssetUnitName)",
+tinymanamm,202,no such asset,
+tinymanamm,205,-,an asset of the call
+tinymanamm,217,too few units of the asset,
+tinymanamm,240,-,short
+tinymanamm,243,-,short
+tinymanamm,244,-,short
+tinymanamm,299,-,the template is longer
+tinymanamm,308,-,the template is longer
+tinymanamm,317,-,the template is longer
+tinymanamm,334,-,short
+tinymanamm,337,not the account of this pool,
+tinymanamm,346,-,its length is known
+tinymanamm,347,-,short
+tinymanamm,348,-,short
+tinymanamm,354,-,a value that always fits
+tinymanamm,358,-,a value that always fits
+tinymanamm,362,-,a value that always fits
+tinymanamm,368,-,a value that always fits
+tinymanamm,372,-,a value that always fits
+tinymanamm,374,"itxn.Submit(itxn.Payment{Sender: from, Receiver: to, Amount: amount, Fee: 0})",
+tinymanamm,378,-,a value that always fits
+tinymanamm,382,-,a value that always fits
+tinymanamm,393,-,a value that always fits
+tinymanamm,397,-,a value that always fits
+tinymanamm,410,-,a value that always fits
+tinymanamm,414,-,a value that always fits
+tinymanamm,437,-,a value that always fits
+tinymanamm,441,-,a value that always fits
+tinymanamm,445,-,a value that always fits
+tinymanamm,449,-,a value that always fits
+tinymanamm,451,"itxn.Submit(itxn.AssetConfig{Sender: app.Address, UnitName: ""TMPOOL2"", Name: ""TinymanPool2.0 "" + name1 + ""-"" + name2,
+		Total: poolTokenTotalSupply, Decimals: 6, URL: ""https://tinyman.org"", Reserve: pool, MetadataHash: ids + ZeroBytes(16), Fee: 0})",
+tinymanamm,452,-,a call was made
+tinymanamm,459,-,a value that always fits
+tinymanamm,463,-,a value that always fits
+tinymanamm,467,-,a value that always fits
+tinymanamm,471,-,a value that always fits
+tinymanamm,475,-,a value that always fits
+tinymanamm,479,-,a value that always fits
+tinymanamm,481,"itxn.Submit(itxn.AssetTransfer{Sender: from, Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,493,-,a value that always fits
+tinymanamm,497,-,a value that always fits
+tinymanamm,501,-,a value that always fits
+tinymanamm,505,-,a value that always fits
+tinymanamm,509,-,a value that always fits
+tinymanamm,513,-,a value that always fits
+tinymanamm,515,"itxn.Submit(itxn.AssetTransfer{Sender: from, Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,519,-,a value that always fits
+tinymanamm,523,-,a value that always fits
+tinymanamm,527,-,a value that always fits
+tinymanamm,531,-,a value that always fits
+tinymanamm,535,-,a value that always fits
+tinymanamm,539,-,a value that always fits
+tinymanamm,541,"itxn.Submit(itxn.AssetTransfer{Sender: from, Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,545,-,a value that always fits
+tinymanamm,549,-,a value that always fits
+tinymanamm,553,-,a value that always fits
+tinymanamm,557,-,a value that always fits
+tinymanamm,570,-,a value that always fits
+tinymanamm,574,-,a value that always fits
+tinymanamm,576,"itxn.Submit(itxn.AssetTransfer{Sender: from, Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,593,asset1ID = token1,
+tinymanamm,610,asset2ID = token2,
+tinymanamm,636,poolTokenAssetID = poolToken,
+tinymanamm,658,totalFeeShare = 30,
+tinymanamm,683,protocolFeeRatio = 6,
+tinymanamm,706,asset1Reserves = 0,
+tinymanamm,729,asset2Reserves = 0,
+tinymanamm,754,issuedPoolTokens = 0,
+tinymanamm,782,asset1ProtocolFees = 0,
+tinymanamm,810,asset2ProtocolFees = 0,
+tinymanamm,821,lock = 0,
+tinymanamm,860,asset1Price = byteZero,
+tinymanamm,899,asset2Price = byteZero,
+tinymanamm,939,priceUpdateTimestamp = global.LatestTimestamp,
+tinymanamm,947,txn.ApplicationArgs[0],
+tinymanamm,973,-,read before
+tinymanamm,996,-,read before
+tinymanamm,1020,-,read before
+tinymanamm,1039,-,read before
+tinymanamm,1059,-,read before
+tinymanamm,1095,only the fee manager,
+tinymanamm,1111,txn.Accounts[1],
+tinymanamm,1114,-,the schema has room
+tinymanamm,1135,only the fee manager,
+tinymanamm,1148,txn.Accounts[1],
+tinymanamm,1151,-,the schema has room
+tinymanamm,1172,only the fee manager,
+tinymanamm,1186,txn.Accounts[1],
+tinymanamm,1189,-,the schema has room
+tinymanamm,1193,-,read before
+tinymanamm,1212,asset1ID[pool],
+tinymanamm,1229,-,the account was read before
+tinymanamm,1257,-,the account was read before
+tinymanamm,1285,-,the account was read before
+tinymanamm,1293,amount is zero,
+tinymanamm,1371,-,the schema has room
+tinymanamm,1399,-,the schema has room
+tinymanamm,1403,txn.Assets[0],
+tinymanamm,1408,-,read before
+tinymanamm,1445,amount -= reservedAlgo,
+tinymanamm,1451,-,read before
+tinymanamm,1470,asset1ID[pool],
+tinymanamm,1487,-,the account was read before
+tinymanamm,1513,-,the account was read before
+tinymanamm,1551,-,the account was read before
+tinymanamm,1577,-,the account was read before
+tinymanamm,1578,-,too small to overflow
+tinymanamm,1579,"balance(pool, first) - (asset1Reserves[pool] + asset1ProtocolFees[pool])",
+tinymanamm,1620,-,the account was read before
+tinymanamm,1646,-,the account was read before
+tinymanamm,1647,-,too small to overflow
+tinymanamm,1648,"balance(pool, second) - (asset2Reserves[pool] + asset2ProtocolFees[pool])",
+tinymanamm,1672,-,the pool holds at least the locked shares
+tinymanamm,1706,-,the account was read before
+tinymanamm,1707,-,the shares never exceed the supply
+tinymanamm,1708,"balance(pool, own) - lockedPoolTokens - (poolTokenTotalSupply - issuedPoolTokens[pool])",
+tinymanamm,1725,amount is zero,
+tinymanamm,1730,-,read before
+tinymanamm,1771,only the fee setter,
+tinymanamm,1772,txn.ApplicationArgs[1],
+tinymanamm,1775,Btoi(txn.ApplicationArgs[1]),
+tinymanamm,1778,txn.ApplicationArgs[2],
+tinymanamm,1781,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,1789,fee out of range,
+tinymanamm,1795,fee out of range,
+tinymanamm,1801,ratio out of range,
+tinymanamm,1807,ratio out of range,
+tinymanamm,1829,totalFeeShare[named()] = share,
+tinymanamm,1854,-,the schema has room
+tinymanamm,1858,txn.Accounts[1],
+tinymanamm,1877,asset1ID[pool],
+tinymanamm,1894,-,the account was read before
+tinymanamm,1920,-,the account was read before
+tinymanamm,1943,-,the account was read before
+tinymanamm,1966,-,the account was read before
+tinymanamm,1991,-,the account was read before
+tinymanamm,2019,-,the account was read before
+tinymanamm,2047,-,the account was read before
+tinymanamm,2058,-,the account was read before
+tinymanamm,2059,-,read before
+tinymanamm,2083,"locked by a flash swap, or not",
+tinymanamm,2084,-,read before
+tinymanamm,2114,-,read before
+tinymanamm,2136,-,read before
+tinymanamm,2161,-,read before
+tinymanamm,2174,-,read before
+tinymanamm,2193,-,read before
+tinymanamm,2219,-,read before
+tinymanamm,2238,-,read before
+tinymanamm,2264,no such method,
+tinymanamm,2272,txn.GroupIndex - 1,
+tinymanamm,2275,txn.ApplicationArgs[1],
+tinymanamm,2280,txn.ApplicationArgs[2],
+tinymanamm,2283,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,2288,-,the member exists
+tinymanamm,2298,-,the member exists
+tinymanamm,2303,sent to somebody else,
+tinymanamm,2310,-,the member exists
+tinymanamm,2319,-,the member exists
+tinymanamm,2329,-,the member exists
+tinymanamm,2334,sent to somebody else,
+tinymanamm,2337,-,the member exists
+tinymanamm,2343,-,the member exists
+tinymanamm,2350,other type of transaction,
+tinymanamm,2353,-,the member exists
+tinymanamm,2358,sent by somebody else,
+tinymanamm,2361,amount is zero,
+tinymanamm,2408,other asset,
+tinymanamm,2447,-,the first is never smaller
+tinymanamm,2463,amount is zero,
+tinymanamm,2466,amount is zero,
+tinymanamm,2472,output below the minimum,
+tinymanamm,2526,-,too small to overflow
+tinymanamm,2531,amount is zero,
+tinymanamm,2534,amount is zero,
+tinymanamm,2540,input too small,
+tinymanamm,2545,-,the first is never smaller
+tinymanamm,2563,no such mode,
+tinymanamm,2576,-,too small to overflow
+tinymanamm,2585,-,too small to overflow
+tinymanamm,2586,-,too small to overflow
+tinymanamm,2593,-,the first is never smaller
+tinymanamm,2610,-,too small to overflow
+tinymanamm,2619,-,too small to overflow
+tinymanamm,2620,-,too small to overflow
+tinymanamm,2627,-,the first is never smaller
+tinymanamm,2666,-,short
+tinymanamm,2667,-,short
+tinymanamm,2688,-,short
+tinymanamm,2689,-,short
+tinymanamm,2709,-,short
+tinymanamm,2710,-,short
+tinymanamm,2725,-,short
+tinymanamm,2726,-,short
+tinymanamm,2750,-,short
+tinymanamm,2751,-,short
+tinymanamm,2773,-,short
+tinymanamm,2774,-,short
+tinymanamm,2801,-,short
+tinymanamm,2802,-,short
+tinymanamm,2830,-,short
+tinymanamm,2831,-,short
+tinymanamm,2856,-,short
+tinymanamm,2857,-,short
+tinymanamm,2880,-,the schema has room
+tinymanamm,2903,-,the schema has room
+tinymanamm,2931,-,the schema has room
+tinymanamm,2959,-,the schema has room
+tinymanamm,2966,txn.ApplicationArgs[1],
+tinymanamm,2969,Btoi(txn.ApplicationArgs[1]),
+tinymanamm,2976,txn.GroupIndex + distance,
+tinymanamm,2979,txn.ApplicationArgs[2],
+tinymanamm,2982,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,2985,txn.ApplicationArgs[3],
+tinymanamm,2988,Btoi(txn.ApplicationArgs[3]),
+tinymanamm,3004,other call is too near,
+tinymanamm,3013,other call is too near,
+tinymanamm,3019,amount is zero,
+tinymanamm,3022,Group(other).TypeEnum,
+tinymanamm,3027,other type of transaction,
+tinymanamm,3030,-,the member exists
+tinymanamm,3035,wrong action,
+tinymanamm,3038,-,the member exists
+tinymanamm,3043,other call does not belong to this one,
+tinymanamm,3046,Group(other).ApplicationArgs[0],
+tinymanamm,3069,other call does not belong to this one,
+tinymanamm,3072,Group(other).ApplicationArgs[1],
+tinymanamm,3075,-,read before
+tinymanamm,3079,other call does not belong to this one,
+tinymanamm,3082,Group(other).Accounts[1],
+tinymanamm,3085,-,read before
+tinymanamm,3089,other call does not belong to this one,
+tinymanamm,3092,-,the member exists
+tinymanamm,3097,sent by somebody else,
+tinymanamm,3108,more than the reserves,
+tinymanamm,3126,more than the reserves,
+tinymanamm,3137,-,read before
+tinymanamm,3140,-,the first of the two calls has the same argument
+tinymanamm,3147,txn.GroupIndex - Btoi(txn.ApplicationArgs[1]),
+tinymanamm,3152,-,the member exists
+tinymanamm,3157,other type of transaction,
+tinymanamm,3160,-,the member exists
+tinymanamm,3165,wrong action,
+tinymanamm,3168,-,the member exists
+tinymanamm,3173,other call does not belong to this one,
+tinymanamm,3176,-,the member exists
+tinymanamm,3192,other call does not belong to this one,
+tinymanamm,3195,-,the member exists
+tinymanamm,3198,-,read before
+tinymanamm,3202,other call does not belong to this one,
+tinymanamm,3205,-,the member exists
+tinymanamm,3208,-,read before
+tinymanamm,3212,-,the first of the two calls has checked both
+tinymanamm,3215,-,the member exists
+tinymanamm,3220,-,the first of the two calls has checked both
+tinymanamm,3223,-,the member exists
+tinymanamm,3226,-,the first of the two calls has read it
+tinymanamm,3231,-,the member exists
+tinymanamm,3234,-,the first of the two calls has read it
+tinymanamm,3255,amount is zero,
+tinymanamm,3260,-,too small to overflow
+tinymanamm,3272,-,the first is never smaller
+tinymanamm,3282,-,the first is never smaller
+tinymanamm,3287,-,the member exists
+tinymanamm,3292,other type of transaction,
+tinymanamm,3295,-,the member exists
+tinymanamm,3300,other asset,
+tinymanamm,3303,-,the member exists
+tinymanamm,3308,sent to somebody else,
+tinymanamm,3311,-,the member exists
+tinymanamm,3316,input too small,
+tinymanamm,3319,-,the member exists
+tinymanamm,3324,sent by somebody else,
+tinymanamm,3327,-,the member exists
+tinymanamm,3335,-,the first is never smaller
+tinymanamm,3342,-,too small to overflow
+tinymanamm,3349,-,too small to overflow
+tinymanamm,3381,-,short
+tinymanamm,3382,-,short
+tinymanamm,3411,-,short
+tinymanamm,3412,-,short
+tinymanamm,3444,-,short
+tinymanamm,3445,-,short
+tinymanamm,3480,-,short
+tinymanamm,3481,-,short
+tinymanamm,3517,-,short
+tinymanamm,3518,-,short
+tinymanamm,3551,-,short
+tinymanamm,3552,-,short
+tinymanamm,3571,amount is zero,
+tinymanamm,3576,-,too small to overflow
+tinymanamm,3583,-,the first is never smaller
+tinymanamm,3596,-,the member exists
+tinymanamm,3601,other type of transaction,
+tinymanamm,3604,-,the member exists
+tinymanamm,3609,sent to somebody else,
+tinymanamm,3612,-,the member exists
+tinymanamm,3617,input too small,
+tinymanamm,3620,-,the member exists
+tinymanamm,3625,sent by somebody else,
+tinymanamm,3628,-,the member exists
+tinymanamm,3637,-,the member exists
+tinymanamm,3642,other type of transaction,
+tinymanamm,3645,-,the member exists
+tinymanamm,3650,other asset,
+tinymanamm,3653,-,the member exists
+tinymanamm,3658,sent to somebody else,
+tinymanamm,3661,-,the member exists
+tinymanamm,3666,input too small,
+tinymanamm,3669,-,the member exists
+tinymanamm,3674,sent by somebody else,
+tinymanamm,3677,-,the member exists
+tinymanamm,3685,-,the first is never smaller
+tinymanamm,3692,-,too small to overflow
+tinymanamm,3699,-,too small to overflow
+tinymanamm,3731,-,short
+tinymanamm,3732,-,short
+tinymanamm,3761,-,short
+tinymanamm,3762,-,short
+tinymanamm,3794,-,short
+tinymanamm,3795,-,short
+tinymanamm,3830,-,short
+tinymanamm,3831,-,short
+tinymanamm,3867,-,short
+tinymanamm,3868,-,short
+tinymanamm,3901,-,short
+tinymanamm,3902,-,short
+tinymanamm,3925,-,the schema has room
+tinymanamm,3948,-,the schema has room
+tinymanamm,3976,-,the schema has room
+tinymanamm,4004,-,the schema has room
+tinymanamm,4011,txn.ApplicationArgs[1],
+tinymanamm,4014,Btoi(txn.ApplicationArgs[1]),
+tinymanamm,4022,other call is too near,
+tinymanamm,4027,txn.GroupIndex + distance,
+tinymanamm,4032,Group(other).TypeEnum,
+tinymanamm,4037,other type of transaction,
+tinymanamm,4040,-,the member exists
+tinymanamm,4045,wrong action,
+tinymanamm,4048,-,the member exists
+tinymanamm,4053,other call does not belong to this one,
+tinymanamm,4056,Group(other).ApplicationArgs[0],
+tinymanamm,4079,other call does not belong to this one,
+tinymanamm,4082,Group(other).ApplicationArgs[1],
+tinymanamm,4085,-,read before
+tinymanamm,4089,other call does not belong to this one,
+tinymanamm,4092,Group(other).Accounts[1],
+tinymanamm,4095,-,read before
+tinymanamm,4099,other call does not belong to this one,
+tinymanamm,4102,-,the member exists
+tinymanamm,4107,sent by somebody else,
+tinymanamm,4108,txn.ApplicationArgs[2],
+tinymanamm,4111,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,4114,txn.ApplicationArgs[3],
+tinymanamm,4117,Btoi(txn.ApplicationArgs[3]),
+tinymanamm,4125,amount is zero,
+tinymanamm,4136,more than the reserves,
+tinymanamm,4154,more than the reserves,
+tinymanamm,4170,-,short
+tinymanamm,4179,-,short
+tinymanamm,4190,-,the schema has room
+tinymanamm,4194,-,read before
+tinymanamm,4197,-,the first of the two calls has the same argument
+tinymanamm,4204,txn.GroupIndex - Btoi(txn.ApplicationArgs[1]),
+tinymanamm,4209,-,the member exists
+tinymanamm,4214,other type of transaction,
+tinymanamm,4217,-,the member exists
+tinymanamm,4222,wrong action,
+tinymanamm,4225,-,the member exists
+tinymanamm,4230,other call does not belong to this one,
+tinymanamm,4233,-,the member exists
+tinymanamm,4249,other call does not belong to this one,
+tinymanamm,4252,-,the member exists
+tinymanamm,4255,-,read before
+tinymanamm,4259,other call does not belong to this one,
+tinymanamm,4262,-,the member exists
+tinymanamm,4265,-,read before
+tinymanamm,4269,-,the first of the two calls has checked both
+tinymanamm,4272,-,the member exists
+tinymanamm,4275,-,the first of the two calls has read it
+tinymanamm,4280,-,the member exists
+tinymanamm,4283,-,the first of the two calls has read it
+tinymanamm,4288,-,the member exists
+tinymanamm,4291,-,the logs have 8 bytes
+tinymanamm,4296,-,the member exists
+tinymanamm,4299,-,the logs have 8 bytes
+tinymanamm,4324,"balance(pool, token1) - had1",
+tinymanamm,4331,"balance(pool, token2) - had2",
+tinymanamm,4366,-,too small to overflow
+tinymanamm,4373,-,the first is never smaller
+tinymanamm,4378,-,the first is never smaller
+tinymanamm,4379,-,too small to overflow
+tinymanamm,4389,-,the first is never smaller
+tinymanamm,4424,-,too small to overflow
+tinymanamm,4431,-,the first is never smaller
+tinymanamm,4436,-,the first is never smaller
+tinymanamm,4437,-,too small to overflow
+tinymanamm,4447,-,the first is never smaller
+tinymanamm,4455,amount is zero,
+tinymanamm,4492,-,short
+tinymanamm,4493,-,short
+tinymanamm,4522,-,short
+tinymanamm,4523,-,short
+tinymanamm,4558,-,short
+tinymanamm,4559,-,short
+tinymanamm,4595,-,short
+tinymanamm,4596,-,short
+tinymanamm,4629,-,short
+tinymanamm,4630,-,short
+tinymanamm,4660,-,short
+tinymanamm,4661,-,short
+tinymanamm,4690,-,short
+tinymanamm,4691,-,short
+tinymanamm,4726,-,short
+tinymanamm,4727,-,short
+tinymanamm,4763,-,short
+tinymanamm,4764,-,short
+tinymanamm,4797,-,short
+tinymanamm,4798,-,short
+tinymanamm,4809,-,the schema has room
+tinymanamm,4832,-,the schema has room
+tinymanamm,4855,-,the schema has room
+tinymanamm,4883,-,the schema has room
+tinymanamm,4911,-,the schema has room
+tinymanamm,4915,txn.ApplicationArgs[1],
+tinymanamm,4920,txn.ApplicationArgs[2],
+tinymanamm,4923,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,4928,pool has no liquidity,
+tinymanamm,4975,txn.GroupIndex - 2|txn.GroupIndex - 1,
+tinymanamm,4982,-,a transaction before the last one was read
+tinymanamm,5014,txn.GroupIndex - 1,
+tinymanamm,5019,-,the member exists
+tinymanamm,5040,-,the member exists
+tinymanamm,5059,other asset,
+tinymanamm,5063,no such mode,
+tinymanamm,5071,-,the member exists
+tinymanamm,5076,other type of transaction,
+tinymanamm,5079,-,the member exists
+tinymanamm,5084,sent to somebody else,
+tinymanamm,5087,-,the member exists
+tinymanamm,5092,other asset,
+tinymanamm,5095,-,the member exists
+tinymanamm,5100,sent by somebody else,
+tinymanamm,5103,-,the member exists
+tinymanamm,5122,-,the member exists
+tinymanamm,5127,other type of transaction,
+tinymanamm,5130,-,the member exists
+tinymanamm,5135,sent to somebody else,
+tinymanamm,5138,-,the member exists
+tinymanamm,5147,-,the member exists
+tinymanamm,5152,other type of transaction,
+tinymanamm,5155,-,the member exists
+tinymanamm,5160,sent to somebody else,
+tinymanamm,5163,-,the member exists
+tinymanamm,5168,other asset,
+tinymanamm,5171,-,the member exists
+tinymanamm,5177,-,the member exists
+tinymanamm,5182,sent by somebody else,
+tinymanamm,5187,-,too small to overflow
+tinymanamm,5193,-,too small to overflow
+tinymanamm,5195,-,numbers of 8 bytes or their products
+tinymanamm,5204,-,numbers of 8 bytes or their products
+tinymanamm,5212,-,numbers of 8 bytes or their products
+tinymanamm,5216,-,numbers of 8 bytes or their products
+tinymanamm,5219,-,the pool has reserves
+tinymanamm,5220,-,its operand is short
+tinymanamm,5221,-,never more than the root of the product
+tinymanamm,5228,-,the first is never smaller
+tinymanamm,5235,-,too small to overflow
+tinymanamm,5242,-,too small to overflow
+tinymanamm,5255,-,numbers of 8 bytes or their products
+tinymanamm,5259,-,the pool has shares
+tinymanamm,5260,-,a part of the reserves
+tinymanamm,5269,-,numbers of 8 bytes or their products
+tinymanamm,5273,-,the pool has shares
+tinymanamm,5274,-,a part of the reserves
+tinymanamm,5297,-,the first is never smaller
+tinymanamm,5314,-,the first is never smaller
+tinymanamm,5323,-,the first is never smaller
+tinymanamm,5350,-,too small to overflow
+tinymanamm,5359,-,numbers of 8 bytes or their products
+tinymanamm,5366,-,numbers of 8 bytes or their products
+tinymanamm,5367,-,the pool has reserves
+tinymanamm,5368,-,a part of the shares
+tinymanamm,5375,-,the first is never smaller
+tinymanamm,5400,-,short
+tinymanamm,5401,-,short
+tinymanamm,5425,-,short
+tinymanamm,5426,-,short
+tinymanamm,5434,-,too small to overflow
+tinymanamm,5443,-,numbers of 8 bytes or their products
+tinymanamm,5450,-,numbers of 8 bytes or their products
+tinymanamm,5451,-,the pool has reserves
+tinymanamm,5452,-,a part of the shares
+tinymanamm,5459,-,the first is never smaller
+tinymanamm,5484,-,short
+tinymanamm,5485,-,short
+tinymanamm,5509,-,short
+tinymanamm,5510,-,short
+tinymanamm,5515,-,the first is never smaller
+tinymanamm,5522,-,the first is never smaller
+tinymanamm,5527,amount is zero,
+tinymanamm,5533,output below the minimum,
+tinymanamm,5563,-,short
+tinymanamm,5564,-,short
+tinymanamm,5591,-,short
+tinymanamm,5592,-,short
+tinymanamm,5620,-,short
+tinymanamm,5621,-,short
+tinymanamm,5646,-,short
+tinymanamm,5647,-,short
+tinymanamm,5670,-,the schema has room
+tinymanamm,5693,-,the schema has room
+tinymanamm,5718,-,the schema has room
+tinymanamm,5746,-,the schema has room
+tinymanamm,5774,-,the schema has room
+tinymanamm,5795,pool has liquidity,
+tinymanamm,5800,txn.GroupIndex-2,
+tinymanamm,5807,-,a transaction before the last one was read
+tinymanamm,5812,-,the member exists
+tinymanamm,5817,other type of transaction,
+tinymanamm,5820,-,the member exists
+tinymanamm,5825,sent to somebody else,
+tinymanamm,5828,-,the member exists
+tinymanamm,5833,other asset,
+tinymanamm,5836,-,the member exists
+tinymanamm,5841,sent by somebody else,
+tinymanamm,5844,-,the member exists
+tinymanamm,5850,amount is zero,
+tinymanamm,5861,-,the member exists
+tinymanamm,5866,other type of transaction,
+tinymanamm,5869,-,the member exists
+tinymanamm,5874,sent to somebody else,
+tinymanamm,5877,-,the member exists
+tinymanamm,5886,-,the member exists
+tinymanamm,5891,other type of transaction,
+tinymanamm,5894,-,the member exists
+tinymanamm,5899,sent to somebody else,
+tinymanamm,5902,-,the member exists
+tinymanamm,5907,other asset,
+tinymanamm,5910,-,the member exists
+tinymanamm,5916,amount is zero,
+tinymanamm,5919,-,the member exists
+tinymanamm,5924,sent by somebody else,
+tinymanamm,5931,-,numbers of 8 bytes or their products
+tinymanamm,5932,-,its operand is short
+tinymanamm,5933,-,the root has at most 8 bytes
+tinymanamm,5942,output below the minimum,
+tinymanamm,5948,-,the first is never smaller
+tinymanamm,5980,-,the schema has room
+tinymanamm,6003,-,the schema has room
+tinymanamm,6028,-,the schema has room
+tinymanamm,6035,txn.ApplicationArgs[1],
+tinymanamm,6038,Btoi(txn.ApplicationArgs[1]),
+tinymanamm,6041,txn.ApplicationArgs[2],
+tinymanamm,6044,Btoi(txn.ApplicationArgs[2]),
+tinymanamm,6051,this - 1,
+tinymanamm,6056,-,the member exists
+tinymanamm,6061,other type of transaction,
+tinymanamm,6064,-,the member exists
+tinymanamm,6069,sent to somebody else,
+tinymanamm,6072,-,the member exists
+tinymanamm,6077,other asset,
+tinymanamm,6080,-,the member exists
+tinymanamm,6085,sent by somebody else,
+tinymanamm,6088,-,the member exists
+tinymanamm,6094,amount is zero,
+tinymanamm,6100,-,too small to overflow
+tinymanamm,6128,-,numbers of 8 bytes or their products
+tinymanamm,6132,-,the pool has shares
+tinymanamm,6133,-,a part of the reserves
+tinymanamm,6142,-,numbers of 8 bytes or their products
+tinymanamm,6146,-,the pool has shares
+tinymanamm,6147,-,a part of the reserves
+tinymanamm,6154,-,the first is never smaller
+tinymanamm,6162,amount is zero,
+tinymanamm,6167,-,the first is never smaller
+tinymanamm,6174,-,the first is never smaller
+tinymanamm,6185,-,read before
+tinymanamm,6191,other asset,
+tinymanamm,6192,-,read before
+tinymanamm,6198,other asset,
+tinymanamm,6204,output below the minimum,
+tinymanamm,6210,output below the minimum,
+tinymanamm,6244,pool has no liquidity,
+tinymanamm,6249,-,read before
+tinymanamm,6273,-,the first is never smaller
+tinymanamm,6291,-,the first is never smaller
+tinymanamm,6300,-,too small to overflow
+tinymanamm,6301,-,too small to overflow
+tinymanamm,6308,-,too small to overflow
+tinymanamm,6315,-,too small to overflow
+tinymanamm,6323,output below the minimum,
+tinymanamm,6353,-,short
+tinymanamm,6354,-,short
+tinymanamm,6375,-,short
+tinymanamm,6376,-,short
+tinymanamm,6396,-,short
+tinymanamm,6397,-,short
+tinymanamm,6421,-,short
+tinymanamm,6422,-,short
+tinymanamm,6444,-,short
+tinymanamm,6445,-,short
+tinymanamm,6449,-,read before
+tinymanamm,6473,-,the first is never smaller
+tinymanamm,6491,-,the first is never smaller
+tinymanamm,6500,-,too small to overflow
+tinymanamm,6501,-,too small to overflow
+tinymanamm,6508,-,too small to overflow
+tinymanamm,6515,-,too small to overflow
+tinymanamm,6523,output below the minimum,
+tinymanamm,6553,-,short
+tinymanamm,6554,-,short
+tinymanamm,6575,-,short
+tinymanamm,6576,-,short
+tinymanamm,6596,-,short
+tinymanamm,6597,-,short
+tinymanamm,6621,-,short
+tinymanamm,6622,-,short
+tinymanamm,6644,-,short
+tinymanamm,6645,-,short
+tinymanamm,6649,other asset,
+tinymanamm,6676,-,short
+tinymanamm,6677,-,short
+tinymanamm,6705,-,short
+tinymanamm,6706,-,short
+tinymanamm,6731,-,short
+tinymanamm,6732,-,short
+tinymanamm,6736,one or two assets expected,
+tinymanamm,6767,-,the schema has room
+tinymanamm,6790,-,the schema has room
+tinymanamm,6815,-,the schema has room
+tinymanamm,6843,-,the schema has room
+tinymanamm,6871,-,the schema has room
+tinymanamm,6915,-,the account was read before
+tinymanamm,6937,-,the account was read before
+tinymanamm,6939,-,numbers of 8 bytes or their products
+tinymanamm,6944,-,the first is never smaller
+tinymanamm,6950,-,the first is never smaller
+tinymanamm,6952,-,numbers of 8 bytes or their products
+tinymanamm,6954,pool would lose value,
+tinymanamm,6976,-,the account was read before
+tinymanamm,6998,-,the account was read before
+tinymanamm,7000,-,numbers of 8 bytes or their products
+tinymanamm,7007,-,numbers of 8 bytes or their products
+tinymanamm,7008,-,numbers of 8 bytes or their products
+tinymanamm,7017,-,numbers of 8 bytes or their products
+tinymanamm,7040,-,the account was read before
+tinymanamm,7064,-,the account was read before
+tinymanamm,7066,-,numbers of 8 bytes or their products
+tinymanamm,7067,-,numbers of 8 bytes or their products
+tinymanamm,7075,-,the rounding favours the pool
+tinymanamm,7105,-,the account was read before
+tinymanamm,7136,-,the account was read before
+tinymanamm,7178,-,the account was read before
+tinymanamm,7179,global.LatestTimestamp - priceUpdateTimestamp[pool],
+tinymanamm,7206,-,numbers of 8 bytes or their products
+tinymanamm,7210,-,numbers of 8 bytes or their products
+tinymanamm,7214,-,the pool has reserves
+tinymanamm,7215,-,the sum never has 64 bytes
+tinymanamm,7234,-,numbers of 8 bytes or their products
+tinymanamm,7238,-,numbers of 8 bytes or their products
+tinymanamm,7242,-,the pool has reserves
+tinymanamm,7243,-,the sum never has 64 bytes
+tinymanamm,7276,-,the schema has room
+tinymanamm,7307,-,the schema has room
+tinymanamm,7347,-,the schema has room
+tinymanamm,7370,-,the account was read before
+tinymanamm,7395,-,the account was read before
+tinymanamm,7402,amount*totalFeeShare[pool],
+tinymanamm,7406,-,divided by a constant
+tinymanamm,7413,-,the ratio is at least 3
+tinymanamm,7420,-,the first is never smaller
+tinymanamm,7451,-,the account was read before
+tinymanamm,7476,-,the account was read before
+tinymanamm,7484,amount*10_000,
+tinymanamm,7490,-,the share is at most 100
+tinymanamm,7491,-,the share is at most 100
+tinymanamm,7498,-,the first is never smaller
+tinymanamm,7505,-,the ratio is at least 3
+tinymanamm,7512,-,the first is never smaller
+tinymanamm,7534,-,numbers of 8 bytes or their products
+tinymanamm,7545,-,too small to overflow
+tinymanamm,7547,-,the supply is not zero
+tinymanamm,7548,-,never more than the supply
+tinymanamm,7551,-,too small to overflow
+tinymanamm,7552,"supplyOut - (MulDiv(supplyIn, supplyOut, supplyIn+amount) + 1)",
+tinymanamm,7570,-,numbers of 8 bytes or their products
+tinymanamm,7579,supplyOut-out,
+tinymanamm,7581,"MulDiv(supplyIn, supplyOut, supplyOut-out)",
+tinymanamm,7582,"MulDiv(supplyIn, supplyOut, supplyOut-out)",
+tinymanamm,7585,-,too small to overflow
+tinymanamm,7588,-,the first is never smaller
+tinymanamm,7612,-,its own account
+tinymanamm,7615,-,its own account
+tinymanamm,7616,Balance(who) - MinBalance(who),
+tinymanamm,7626,"Holding(who, token, AssetBalance)",
+tinymanamm,7653,-,a value that always fits
+tinymanamm,7657,-,a value that always fits
+tinymanamm,7661,Receiver: to,
+tinymanamm,7665,-,a value that always fits
+tinymanamm,7669,-,a value that always fits
+tinymanamm,7671,"itxn.Submit(itxn.Payment{Sender: from, Receiver: to, Amount: amount, Fee: 0})",
+tinymanamm,7678,-,a value that always fits
+tinymanamm,7682,-,a value that always fits
+tinymanamm,7686,Receiver: to,
+tinymanamm,7690,-,a value that always fits
+tinymanamm,7694,Asset: token,
+tinymanamm,7698,-,a value that always fits
+tinymanamm,7700,"itxn.Submit(itxn.AssetTransfer{Sender: from, Receiver: to, Amount: amount, Asset: token, Fee: 0})",
+tinymanamm,7705,-,a value that always fits
+tinymanamm,7709,-,a value that always fits
+tinymanamm,7716,-,a value that always fits
+tinymanamm,7723,-,a value that always fits
+tinymanamm,7727,-,a value that always fits
+tinymanamm,7729,"itxn.Submit(itxn.ApplicationCall{OnCompletion: tx.ActionDeleteApplication, ApprovalProgram: alwaysTrue, ClearStateProgram: alwaysTrue, Fee: 0})",
+tinymanrouter,30,txn.Applications[1],
+tinymanrouter,33,tinymanAppID = txn.Applications[1],
+tinymanrouter,45,manager = txn.Sender,
+tinymanrouter,65,extraCollector = txn.Sender,
+tinymanrouter,68,return true,
+tinymanrouter,109,-,each action is in the list
+tinymanrouter,112,return false,
+tinymanrouter,113,txn.ApplicationArgs[0],
+tinymanrouter,126,-,read before
+tinymanrouter,147,-,read before
+tinymanrouter,167,-,read before
+tinymanrouter,195,-,read before
+tinymanrouter,215,no such method,
+tinymanrouter,234,-,the index is below their number
+tinymanrouter,243,-,too small to overflow
+tinymanrouter,269,txn.Applications[1],
+tinymanrouter,273,not the application of the pools,
+tinymanrouter,278,txn.Accounts[1],
+tinymanrouter,283,txn.Accounts[2],
+tinymanrouter,288,txn.Assets[0],
+tinymanrouter,293,txn.Assets[1],
+tinymanrouter,298,txn.Assets[2],
+tinymanrouter,312,-,the assets of the call are there
+tinymanrouter,319,router has not opted in,
+tinymanrouter,329,-,the assets of the call are there
+tinymanrouter,336,router has not opted in,
+tinymanrouter,339,no transaction before the call,
+tinymanrouter,344,-,the first is never smaller
+tinymanrouter,349,-,the member exists
+tinymanrouter,354,sent by somebody else,
+tinymanrouter,357,-,the member exists
+tinymanrouter,367,-,the member exists
+tinymanrouter,372,sent to somebody else,
+tinymanrouter,376,other asset sent,
+tinymanrouter,379,-,the member exists
+tinymanrouter,388,-,the member exists
+tinymanrouter,398,-,the member exists
+tinymanrouter,403,sent to somebody else,
+tinymanrouter,408,-,the member exists
+tinymanrouter,411,other asset sent,
+tinymanrouter,414,-,the member exists
+tinymanrouter,421,neither a payment nor an asset transfer,
+tinymanrouter,424,amount is zero,
+tinymanrouter,425,txn.ApplicationArgs[1],
+tinymanrouter,445,-,read before
+tinymanrouter,466,no such mode,
+tinymanrouter,467,txn.ApplicationArgs[2],
+tinymanrouter,470,Btoi(txn.ApplicationArgs[2]),
+tinymanrouter,508,amount is zero,
+tinymanrouter,543,output below the minimum,
+tinymanrouter,559,-,short
+tinymanrouter,563,-,short
+tinymanrouter,567,-,short
+tinymanrouter,571,-,short
+tinymanrouter,572,-,short
+tinymanrouter,576,txn.ApplicationArgs[2],
+tinymanrouter,579,Btoi(txn.ApplicationArgs[2]),
+tinymanrouter,642,-,a quotient that had room for it
+tinymanrouter,669,-,a quotient that had room for it
+tinymanrouter,708,other output than calculated,
+tinymanrouter,712,pool gave change,
+tinymanrouter,749,other output than calculated,
+tinymanrouter,753,pool gave change,
+tinymanrouter,758,amount-required,
+tinymanrouter,792,-,short
+tinymanrouter,796,-,short
+tinymanrouter,801,-,the first is never smaller
+tinymanrouter,803,-,short
+tinymanrouter,807,-,short
+tinymanrouter,808,-,short
+tinymanrouter,828,only the manager,
+tinymanrouter,838,txn.Accounts[1],
+tinymanrouter,841,-,the schema has room
+tinymanrouter,858,only the manager,
+tinymanrouter,876,txn.Accounts[1],
+tinymanrouter,879,-,the schema has room
+tinymanrouter,888,must be first in the group,
+tinymanrouter,907,-,the index is below their number
+tinymanrouter,956,-,too small to overflow
+tinymanrouter,1006,-,a value that always fits
+tinymanrouter,1010,-,a value that always fits
+tinymanrouter,1014,-,a value that always fits
+tinymanrouter,1018,-,a value that always fits
+tinymanrouter,1022,-,a value that always fits
+tinymanrouter,1027,-,a value that always fits
+tinymanrouter,1031,-,a value that always fits
+tinymanrouter,1050,-,a value that always fits
+tinymanrouter,1058,-,a value that always fits
+tinymanrouter,1062,-,a value that always fits
+tinymanrouter,1067,-,a value that always fits
+tinymanrouter,1071,-,a value that always fits
+tinymanrouter,1075,-,a value that always fits
+tinymanrouter,1079,-,a value that always fits
+tinymanrouter,1083,-,a value that always fits
+tinymanrouter,1085,InnerSubmit(),
+tinymanrouter,1092,-,a value that always fits
+tinymanrouter,1096,-,a value that always fits
+tinymanrouter,1100,-,a value that always fits
+tinymanrouter,1104,-,a value that always fits
+tinymanrouter,1109,-,a value that always fits
+tinymanrouter,1113,-,a value that always fits
+tinymanrouter,1132,-,a value that always fits
+tinymanrouter,1140,-,a value that always fits
+tinymanrouter,1144,-,a value that always fits
+tinymanrouter,1149,-,a value that always fits
+tinymanrouter,1153,-,a value that always fits
+tinymanrouter,1157,-,a value that always fits
+tinymanrouter,1161,-,a value that always fits
+tinymanrouter,1165,-,a value that always fits
+tinymanrouter,1167,InnerSubmit(),
+tinymanrouter,1190,-,the first is never smaller
+tinymanrouter,1199,-,the transfer has arrived
+tinymanrouter,1200,-,the transfer has arrived
+tinymanrouter,1247,"OtherLocal[uint64](amm, pool, ""asset_2_id"")",
+tinymanrouter,1254,not a pool,
+tinymanrouter,1285,-,the account was read before
+tinymanrouter,1308,-,the account was read before
+tinymanrouter,1342,-,the account was read before
+tinymanrouter,1349,pool has other assets,
+tinymanrouter,1362,-,the assets of the call are there
+tinymanrouter,1403,-,its own account
+tinymanrouter,1406,-,its own account
+tinymanrouter,1407,Balance(app.Address) - MinBalance(app.Address),
+tinymanrouter,1417,-,the assets of the call are there
+tinymanrouter,1437,-,numbers of 8 bytes
+tinymanrouter,1446,out-wanted,
+tinymanrouter,1448,"MulDiv(in, out, out-wanted)",
+tinymanrouter,1449,"MulDiv(in, out, out-wanted)",
+tinymanrouter,1452,"MulDiv(in, out, out-wanted) + 1",
+tinymanrouter,1455,-,the first is never smaller
+tinymanrouter,1505,-,the account was read before
+tinymanrouter,1512,not a pool,
+tinymanrouter,1518,amount * 10_000,
+tinymanrouter,1524,10_000 - share,
+tinymanrouter,1525,amount * 10_000 / (10_000 - share),
+tinymanrouter,1532,-,the first is never smaller
+tinymanrouter,1555,-,a value that always fits
+tinymanrouter,1559,-,a value that always fits
+tinymanrouter,1563,-,a value that always fits
+tinymanrouter,1567,-,a value that always fits
+tinymanrouter,1571,-,a value that always fits
+tinymanrouter,1573,"itxn.Submit(itxn.Payment{Sender: app.Address, Receiver: receiver, Amount: amount, Fee: 0})",
+tinymanrouter,1580,-,a value that always fits
+tinymanrouter,1584,-,a value that always fits
+tinymanrouter,1588,Receiver: receiver,
+tinymanrouter,1592,-,a value that always fits
+tinymanrouter,1596,-,a value that always fits
+tinymanrouter,1600,-,a value that always fits
+tinymanrouter,1602,"itxn.Submit(itxn.AssetTransfer{Sender: app.Address, Receiver: receiver, Amount: amount, Asset: token, Fee: 0})",

@@ -1,0 +1,61 @@
+# SPDX-License-Identifier: MIT
+# Quotes OrangePlace, Copyright (c) 2023 Grzegorz Raczek.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+orangeplace,63,action,
+orangeplace,79,ora = 1_284_444_444,
+orangeplace,115,"bonfire = AsAddress(""\x0b\x4a\x88\x91\x46\x8d\xc8\x71\x15\xc4\x82\xe7\x7d\xbe\x9d\x95\x04\xc8\xa8\x74\xfd\x8e\xd0\x9b\x20\xe4\xae\xfb\x73\x4e\x01\xf2"")",
+orangeplace,118,minPayment = 1,
+orangeplace,120,txn.ApplicationArgs[i],
+orangeplace,123,Btoi(txn.ApplicationArgs[i]),
+orangeplace,124,-,a later argument has been read
+orangeplace,127,Btoi(txn.ApplicationArgs[i]),
+orangeplace,141,"Holding(app.Address, ora, AssetBalance)",
+orangeplace,158,-,its own account
+orangeplace,162,-,the holding has been read
+orangeplace,167,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: ora, Fee: 0})",
+orangeplace,173,no such column,
+orangeplace,179,no such row,
+orangeplace,197,BoxLen(key),
+orangeplace,201,quadrant exists,
+orangeplace,207,-,the box is available and does not exist
+orangeplace,210,txn.ApplicationArgs[i],
+orangeplace,213,Btoi(txn.ApplicationArgs[i]),
+orangeplace,214,-,a later argument has been read
+orangeplace,217,Btoi(txn.ApplicationArgs[i]),
+orangeplace,218,-,a later argument has been read
+orangeplace,221,Btoi(txn.ApplicationArgs[i]),
+orangeplace,222,-,a later argument has been read
+orangeplace,225,txn.ApplicationArgs[1][2:],
+orangeplace,242,x,
+orangeplace,247,y,
+orangeplace,254,color,
+orangeplace,257,BoxLen(quadrant),
+orangeplace,260,no quadrant,
+orangeplace,265,fee,
+orangeplace,270,no payment,
+orangeplace,274,-,the group index is not zero
+orangeplace,279,-,the group has it
+orangeplace,283,asset transfer,
+orangeplace,286,-,the group has it
+orangeplace,291,transfer asset,
+orangeplace,294,-,the group has it
+orangeplace,299,transfer amount,
+orangeplace,302,-,the group has it
+orangeplace,307,transfer receiver,
+orangeplace,314,-,both are below 90
+orangeplace,328,-,the box is available and has 8100 bytes
+orangeplace,349,-,an assertion has compared them
+orangeplace,354,-,the sender is available
+orangeplace,358,-,the transfer in front has it
+orangeplace,363,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: ora, Fee: 0})",
+orangeplace,375,-,the transfer in front has both
+orangeplace,382,Receiver: to,
+orangeplace,386,-,the holding has been read
+orangeplace,391,"itxn.Submit(itxn.AssetTransfer{Receiver: to, Amount: amount, Asset: ora, Fee: 0})",
+orangeplace,395,-,one step for each call
+orangeplace,398,-,it is stored already
+orangeplace,411,-,there are arguments
+orangeplace,418,create.selector,
+orangeplace,431,txn.ApplicationArgs[0],
+orangeplace,440,Trap(),

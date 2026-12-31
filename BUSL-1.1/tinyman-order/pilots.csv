@@ -1,0 +1,783 @@
+# SPDX-License-Identifier: BUSL-1.1
+# Derived from the Tinyman Order Protocol Contracts, (c) 2025 TM Distributed
+# Development Ltd.
+# Licensor: TM Distributed Development Ltd. License: Business Source License
+# 1.1, see the file LICENSE beside this one. Non-production use only. On
+# 2027-06-01 it changes to the GNU General Public License v2.0 or later.
+# Source: contracts, github.com/tinymanorg/tinyman-order-protocol at
+# 0963647486bb05b77f371decddf6397a823e74e7.
+family,pc,site,why
+tinymanregistry,292,txn.ApplicationArgs[0],
+tinymanregistry,331,no such method,
+tinymanregistry,337,already created,
+tinymanregistry,338,txn.ApplicationArgs[i],
+tinymanregistry,341,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,342,txn.ApplicationArgs[i],
+tinymanregistry,345,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,346,txn.ApplicationArgs[i],
+tinymanregistry,354,Decode[address](txn.ApplicationArgs[i]),
+tinymanregistry,366,wrong action,
+tinymanregistry,378,wrong action,
+tinymanregistry,390,wrong action,
+tinymanregistry,391,txn.ApplicationArgs[i],
+tinymanregistry,399,Decode[address](txn.ApplicationArgs[i]),
+tinymanregistry,411,wrong action,
+tinymanregistry,423,wrong action,
+tinymanregistry,424,txn.ApplicationArgs[i],
+tinymanregistry,427,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,439,wrong action,
+tinymanregistry,440,txn.ApplicationArgs[i],
+tinymanregistry,443,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,455,wrong action,
+tinymanregistry,456,txn.ApplicationArgs[i],
+tinymanregistry,459,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,471,wrong action,
+tinymanregistry,472,txn.ApplicationArgs[i],
+tinymanregistry,475,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,487,wrong action,
+tinymanregistry,488,txn.ApplicationArgs[i],
+tinymanregistry,491,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,503,wrong action,
+tinymanregistry,504,txn.ApplicationArgs[i],
+tinymanregistry,512,Decode[address](txn.ApplicationArgs[i]),
+tinymanregistry,524,wrong action,
+tinymanregistry,525,txn.ApplicationArgs[i],
+tinymanregistry,533,Decode[address](txn.ApplicationArgs[i]),
+tinymanregistry,545,wrong action,
+tinymanregistry,557,wrong action,
+tinymanregistry,569,wrong action,
+tinymanregistry,570,txn.ApplicationArgs[1],
+tinymanregistry,573,txn.ApplicationArgs[2],
+tinymanregistry,576,txn.ApplicationArgs[3],
+tinymanregistry,590,wrong action,
+tinymanregistry,591,txn.ApplicationArgs[i],
+tinymanregistry,594,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,606,wrong action,
+tinymanregistry,607,txn.ApplicationArgs[i],
+tinymanregistry,610,Btoi(txn.ApplicationArgs[i]),
+tinymanregistry,611,txn.ApplicationArgs[2],
+tinymanregistry,619,Decode[[32]byte](txn.ApplicationArgs[2]),
+tinymanregistry,643,manager = by,
+tinymanregistry,660,vaultAppID = vault,
+tinymanregistry,678,routerAppID = router,
+tinymanregistry,697,orderFeeRate = 15,
+tinymanregistry,725,governorOrderFeeRate = 10,
+tinymanregistry,767,governorFeeRatePowerThreshold = 2_000_000_000,
+tinymanregistry,782,-,short
+tinymanregistry,783,-,short
+tinymanregistry,784,-,short
+tinymanregistry,785,-,short
+tinymanregistry,799,manager,
+tinymanregistry,800,only the manager,
+tinymanregistry,805,-,too small to overflow
+tinymanregistry,806,next.ApplicationID,
+tinymanregistry,811,post_update must follow,
+tinymanregistry,816,-,too small to overflow
+tinymanregistry,817,next.ApplicationArgs[0],
+tinymanregistry,834,post_update must follow,
+tinymanregistry,848,manager,
+tinymanregistry,849,only the manager,
+tinymanregistry,865,manager,
+tinymanregistry,866,only the manager,
+tinymanregistry,887,-,the schema has room
+tinymanregistry,896,-,short
+tinymanregistry,897,-,short
+tinymanregistry,924,proposedManager,
+tinymanregistry,925,only the proposed manager,
+tinymanregistry,937,-,the schema has room
+tinymanregistry,958,-,the schema has room
+tinymanregistry,967,-,short
+tinymanregistry,968,-,short
+tinymanregistry,988,txn.GroupIndex - 1,
+tinymanregistry,989,-,the member exists
+tinymanregistry,994,not a payment,
+tinymanregistry,999,-,the first is never smaller
+tinymanregistry,1000,-,the member exists
+tinymanregistry,1005,payment to somebody else,
+tinymanregistry,1010,-,the first is never smaller
+tinymanregistry,1011,-,the member exists
+tinymanregistry,1018,payment is too small,
+tinymanregistry,1034,manager,
+tinymanregistry,1035,only the manager,
+tinymanregistry,1054,-,the schema has room
+tinymanregistry,1064,-,short
+tinymanregistry,1065,-,short
+tinymanregistry,1081,manager,
+tinymanregistry,1082,only the manager,
+tinymanregistry,1110,-,the schema has room
+tinymanregistry,1120,-,short
+tinymanregistry,1121,-,short
+tinymanregistry,1137,manager,
+tinymanregistry,1138,only the manager,
+tinymanregistry,1176,-,the schema has room
+tinymanregistry,1186,-,short
+tinymanregistry,1187,-,short
+tinymanregistry,1203,manager,
+tinymanregistry,1204,only the manager,
+tinymanregistry,1214,"Holding(app.Address, token, AssetBalance)",
+tinymanregistry,1222,has not opted in to the asset,
+tinymanregistry,1228,-,its own account
+tinymanregistry,1233,-,its own account
+tinymanregistry,1240,Balance(app.Address) - MinBalance(app.Address),
+tinymanregistry,1245,nothing to claim,
+tinymanregistry,1277,-,short
+tinymanregistry,1278,-,short
+tinymanregistry,1279,-,short
+tinymanregistry,1295,manager,
+tinymanregistry,1296,only the manager,
+tinymanregistry,1312,"isEndorsed.GetOr(user, 0)",
+tinymanregistry,1318,already endorsed,
+tinymanregistry,1336,-,the schema has room
+tinymanregistry,1345,-,short
+tinymanregistry,1346,-,short
+tinymanregistry,1362,manager,
+tinymanregistry,1363,only the manager,
+tinymanregistry,1379,"isEndorsed.GetOr(user, 0)",
+tinymanregistry,1384,not endorsed,
+tinymanregistry,1409,-,short
+tinymanregistry,1410,-,short
+tinymanregistry,1420,-,short
+tinymanregistry,1421,-,short
+tinymanregistry,1428,-,short
+tinymanregistry,1432,entries.Create(user),
+tinymanregistry,1433,user has an application,
+tinymanregistry,1440,txn.GroupIndex - 1,
+tinymanregistry,1445,-,the member exists
+tinymanregistry,1450,created by somebody else,
+tinymanregistry,1453,-,the member exists
+tinymanregistry,1458,not an application call,
+tinymanregistry,1461,-,the member exists
+tinymanregistry,1466,wrong action,
+tinymanregistry,1469,creation.ApplicationArgs[0],
+tinymanregistry,1493,not the creation of an order application,
+tinymanregistry,1496,creation.ApplicationArgs[1],
+tinymanregistry,1503,not the creation of an order application,
+tinymanregistry,1528,-,the member exists
+tinymanregistry,1537,-,the same box was used before
+tinymanregistry,1571,-,too small to overflow
+tinymanregistry,1572,-,the schema has room
+tinymanregistry,1587,-,the same box was used before
+tinymanregistry,1588,-,it has 8 bytes
+tinymanregistry,1590,-,short
+tinymanregistry,1591,-,short
+tinymanregistry,1592,-,short
+tinymanregistry,1605,-,short
+tinymanregistry,1607,"BoxGet(""e"" + user)",
+tinymanregistry,1608,not the application of the user,
+tinymanregistry,1612,-,an entry has 8 bytes
+tinymanregistry,1627,-,the same box was used before
+tinymanregistry,1628,-,it has 8 bytes
+tinymanregistry,1630,not the application of the user,
+tinymanregistry,1667,-,short
+tinymanregistry,1668,-,short
+tinymanregistry,1722,application is too old for trigger orders,
+tinymanregistry,1734,-,short
+tinymanregistry,1735,-,short
+tinymanregistry,1780,-,short
+tinymanregistry,1781,-,short
+tinymanregistry,1825,-,short
+tinymanregistry,1826,-,short
+tinymanregistry,1873,-,short
+tinymanregistry,1874,-,short
+tinymanregistry,1921,-,short
+tinymanregistry,1922,-,short
+tinymanregistry,1927,no such event|Log(event + Itob(id) + data),
+tinymanregistry,1935,txn.GroupIndex - 1,
+tinymanregistry,1940,-,the member exists
+tinymanregistry,1964,no such update before the call,
+tinymanregistry,1967,Group(at).ApplicationArgs[1],
+tinymanregistry,1974,no such update before the call,
+tinymanregistry,1990,-,the member exists
+tinymanregistry,1996,-,short
+tinymanregistry,1997,-,short
+tinymanregistry,1998,-,short
+tinymanregistry,2016,manager,
+tinymanregistry,2017,only the manager,
+tinymanregistry,2038,version is in the past,
+tinymanregistry,2057,-,the schema has room
+tinymanregistry,2064,-,short
+tinymanregistry,2069,versions.Create(version),
+tinymanregistry,2081,-,the same box was used before
+tinymanregistry,2093,-,short
+tinymanregistry,2094,-,short
+tinymanregistry,2095,-,short
+tinymanregistry,2107,-,short
+tinymanregistry,2109,versions.Exists(version),
+tinymanregistry,2110,not the approved program,
+tinymanregistry,2115,-,a version has 982 bytes
+tinymanregistry,2120,-,the member exists
+tinymanregistry,2146,-,the member exists
+tinymanregistry,2148,-,it takes any bytes
+tinymanregistry,2149,-,short
+tinymanregistry,2156,-,too small to overflow
+tinymanregistry,2164,-,it takes any bytes
+tinymanregistry,2175,-,the same box was used before
+tinymanregistry,2177,not the approved program,
+tinymanregistry,2190,"Holding(app.Address, token, AssetBalance)",
+tinymanregistry,2235,-,a value that always fits
+tinymanregistry,2239,-,a value that always fits
+tinymanregistry,2243,-,a value that always fits
+tinymanregistry,2247,-,a value that always fits
+tinymanregistry,2251,-,a value that always fits
+tinymanregistry,2253,"itxn.Submit(itxn.Payment{Receiver: receiver, Amount: amount, Fee: 0})",
+tinymanregistry,2260,-,a value that always fits
+tinymanregistry,2264,-,a value that always fits
+tinymanregistry,2268,-,a value that always fits
+tinymanregistry,2272,-,a value that always fits
+tinymanregistry,2276,-,a value that always fits
+tinymanregistry,2280,-,a value that always fits
+tinymanregistry,2282,"itxn.Submit(itxn.AssetTransfer{Receiver: receiver, Amount: amount, Asset: token, Fee: 0})",
+tinymanorder,244,txn.ApplicationArgs[0],
+tinymanorder,273,no such method,
+tinymanorder,279,already created,
+tinymanorder,280,txn.ApplicationArgs[i],
+tinymanorder,283,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,295,wrong action,
+tinymanorder,296,txn.ApplicationArgs[i],
+tinymanorder,299,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,311,wrong action,
+tinymanorder,323,wrong action,
+tinymanorder,324,txn.ApplicationArgs[i],
+tinymanorder,332,argument has another width,
+tinymanorder,344,wrong action,
+tinymanorder,345,txn.ApplicationArgs[i],
+tinymanorder,348,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,349,txn.ApplicationArgs[i],
+tinymanorder,352,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,353,txn.ApplicationArgs[i],
+tinymanorder,356,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,357,txn.ApplicationArgs[i],
+tinymanorder,360,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,361,txn.ApplicationArgs[i],
+tinymanorder,364,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,365,txn.ApplicationArgs[i],
+tinymanorder,368,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,380,wrong action,
+tinymanorder,381,txn.ApplicationArgs[i],
+tinymanorder,384,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,396,wrong action,
+tinymanorder,397,txn.ApplicationArgs[i],
+tinymanorder,400,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,401,txn.ApplicationArgs[i],
+tinymanorder,404,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,405,txn.ApplicationArgs[i],
+tinymanorder,408,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,420,wrong action,
+tinymanorder,421,txn.ApplicationArgs[i],
+tinymanorder,424,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,425,txn.ApplicationArgs[i],
+tinymanorder,428,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,429,txn.ApplicationArgs[i],
+tinymanorder,432,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,444,wrong action,
+tinymanorder,445,txn.ApplicationArgs[i],
+tinymanorder,448,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,449,txn.ApplicationArgs[i],
+tinymanorder,452,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,453,txn.ApplicationArgs[i],
+tinymanorder,456,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,457,txn.ApplicationArgs[i],
+tinymanorder,460,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,461,txn.ApplicationArgs[i],
+tinymanorder,464,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,465,txn.ApplicationArgs[i],
+tinymanorder,468,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,469,txn.ApplicationArgs[i],
+tinymanorder,472,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,484,wrong action,
+tinymanorder,485,txn.ApplicationArgs[i],
+tinymanorder,488,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,500,wrong action,
+tinymanorder,501,txn.ApplicationArgs[i],
+tinymanorder,504,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,505,txn.ApplicationArgs[i],
+tinymanorder,513,argument has another width,
+tinymanorder,514,txn.ApplicationArgs[i],
+tinymanorder,523,argument has another width,
+tinymanorder,524,txn.ApplicationArgs[i],
+tinymanorder,527,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,539,wrong action,
+tinymanorder,540,txn.ApplicationArgs[i],
+tinymanorder,543,Btoi(txn.ApplicationArgs[i]),
+tinymanorder,544,txn.ApplicationArgs[i],
+tinymanorder,552,argument has another width,
+tinymanorder,577,userAddress = txn.Sender,
+tinymanorder,597,registryAppID = registry,
+tinymanorder,600,"AppParam(registry, AppAddress)",
+tinymanorder,637,registryAppAccountAddress = receiver,
+tinymanorder,654,"OtherGlobal[uint64](registry, key)",
+tinymanorder,674,vaultAppID = vault,
+tinymanorder,713,"routerAppID = registered(registry, ""router_app_id"")",
+tinymanorder,725,version = thisVersion,
+tinymanorder,740,-,short
+tinymanorder,741,-,short
+tinymanorder,742,-,short
+tinymanorder,743,-,short
+tinymanorder,768,userAddress,
+tinymanorder,769,only the user,
+tinymanorder,774,-,too small to overflow
+tinymanorder,775,Group(verify).ApplicationID,
+tinymanorder,796,verify_update must follow,
+tinymanorder,801,-,too small to overflow
+tinymanorder,802,Group(verify).ApplicationArgs[0],
+tinymanorder,821,verify_update must follow,
+tinymanorder,826,-,too small to overflow
+tinymanorder,827,Group(verify).ApplicationArgs[1],
+tinymanorder,834,verify_update must follow,
+tinymanorder,839,-,too small to overflow
+tinymanorder,840,Group(post).ApplicationID,
+tinymanorder,845,post_update must follow,
+tinymanorder,850,-,too small to overflow
+tinymanorder,851,Group(post).ApplicationArgs[0],
+tinymanorder,868,post_update must follow,
+tinymanorder,880,-,short
+tinymanorder,881,-,short
+tinymanorder,882,-,short
+tinymanorder,905,userAddress,
+tinymanorder,906,only the user,
+tinymanorder,920,application has this version,
+tinymanorder,957,"OtherGlobal[uint64](registry, key)",
+tinymanorder,977,-,the schema has room
+tinymanorder,1016,-,the schema has room
+tinymanorder,1028,-,the schema has room
+tinymanorder,1038,-,short
+tinymanorder,1039,-,short
+tinymanorder,1064,userAddress,
+tinymanorder,1065,only the user,
+tinymanorder,1084,-,too small to overflow
+tinymanorder,1087,-,its length is known
+tinymanorder,1088,-,it has 8 bytes
+tinymanorder,1096,-,too small to overflow
+tinymanorder,1136,userAddress,
+tinymanorder,1137,only the user,
+tinymanorder,1160,-,short
+tinymanorder,1164,triggers.Create(id),
+tinymanorder,1165,-,the number is new
+tinymanorder,1173,amount is zero,
+tinymanorder,1179,target amount is zero,
+tinymanorder,1185,the two assets are the same,
+tinymanorder,1212,global.LatestTimestamp + duration,
+tinymanorder,1224,"Holding(app.Address, token, AssetBalance)",
+tinymanorder,1231,has not opted in to the target,
+tinymanorder,1236,txn.GroupIndex - 1,
+tinymanorder,1260,-,the same box was used before
+tinymanorder,1270,-,the same box was used before
+tinymanorder,1280,-,the same box was used before
+tinymanorder,1290,-,the same box was used before
+tinymanorder,1300,-,the same box was used before
+tinymanorder,1310,-,the same box was used before
+tinymanorder,1320,-,the same box was used before
+tinymanorder,1330,-,the same box was used before
+tinymanorder,1340,-,the same box was used before
+tinymanorder,1350,-,the same box was used before
+tinymanorder,1368,-,too small to overflow
+tinymanorder,1369,-,the schema has room
+tinymanorder,1372,-,the same box was used before
+tinymanorder,1402,-,short
+tinymanorder,1419,-,short
+tinymanorder,1420,-,short
+tinymanorder,1421,-,short
+tinymanorder,1422,-,short
+tinymanorder,1432,-,short
+tinymanorder,1433,-,short
+tinymanorder,1458,userAddress,
+tinymanorder,1459,only the user,
+tinymanorder,1466,-,short
+tinymanorder,1468,triggers[id],
+tinymanorder,1469,triggers[id],
+tinymanorder,1473,-,an order has 80 bytes
+tinymanorder,1482,-,the same box was used before
+tinymanorder,1483,-,it has 8 bytes
+tinymanorder,1490,-,the same box was used before
+tinymanorder,1491,-,it has 8 bytes
+tinymanorder,1492,-,the first is never smaller
+tinymanorder,1501,-,the same box was used before
+tinymanorder,1502,-,it has 8 bytes
+tinymanorder,1504,collect first,
+tinymanorder,1511,-,the same box was used before
+tinymanorder,1512,-,it has 8 bytes
+tinymanorder,1524,-,the same box was used before
+tinymanorder,1571,-,short
+tinymanorder,1572,-,short
+tinymanorder,1573,-,short
+tinymanorder,1574,-,short
+tinymanorder,1584,-,short
+tinymanorder,1585,-,short
+tinymanorder,1588,-,the same box was used before
+tinymanorder,1603,Group(at).Sender,
+tinymanorder,1608,start and end do not match,
+tinymanorder,1611,-,the member exists
+tinymanorder,1616,start and end do not match,
+tinymanorder,1619,-,the member exists
+tinymanorder,1624,start and end do not match,
+tinymanorder,1627,-,the member exists
+tinymanorder,1632,start and end do not match,
+tinymanorder,1635,Group(at).ApplicationArgs[0],
+tinymanorder,1641,start and end do not match,
+tinymanorder,1644,Group(at).ApplicationArgs[1],
+tinymanorder,1651,start and end do not match,
+tinymanorder,1654,Group(at).ApplicationArgs[2],
+tinymanorder,1661,start and end do not match,
+tinymanorder,1664,Group(at).ApplicationArgs[3],
+tinymanorder,1671,start and end do not match,
+tinymanorder,1685,-,short
+tinymanorder,1687,triggers[id],
+tinymanorder,1688,triggers[id],
+tinymanorder,1692,-,an order has 80 bytes
+tinymanorder,1724,another execution has not ended,
+tinymanorder,1754,-,the schema has room
+tinymanorder,1760,end is too close,
+tinymanorder,1767,-,the same box was used before
+tinymanorder,1768,-,it has 8 bytes
+tinymanorder,1775,-,the same box was used before
+tinymanorder,1776,-,it has 8 bytes
+tinymanorder,1777,-,the first is never smaller
+tinymanorder,1786,-,the same box was used before
+tinymanorder,1787,-,it has 8 bytes
+tinymanorder,1796,more than what is left,
+tinymanorder,1805,order must be filled at once,
+tinymanorder,1814,-,the same box was used before
+tinymanorder,1815,-,it has 8 bytes
+tinymanorder,1817,order has expired,
+tinymanorder,1822,txn.GroupIndex+distance,
+tinymanorder,1869,-,the same box was used before
+tinymanorder,1870,-,it has 8 bytes
+tinymanorder,1906,-,short
+tinymanorder,1907,-,short
+tinymanorder,1908,-,short
+tinymanorder,1909,-,short
+tinymanorder,1940,-,short
+tinymanorder,1942,triggers[id],
+tinymanorder,1943,triggers[id],
+tinymanorder,1947,-,an order has 80 bytes
+tinymanorder,1979,-,the schema has room
+tinymanorder,1984,txn.GroupIndex-distance,
+tinymanorder,2033,-,the same box was used before
+tinymanorder,2034,-,it has 8 bytes
+tinymanorder,2045,-,the same box was used before
+tinymanorder,2046,-,it has 8 bytes
+tinymanorder,2058,-,the same box was used before
+tinymanorder,2059,-,it has 8 bytes
+tinymanorder,2066,-,the same box was used before
+tinymanorder,2067,-,it has 8 bytes
+tinymanorder,2079,-,the first is never smaller
+tinymanorder,2088,-,the same box was used before
+tinymanorder,2089,-,it has 8 bytes
+tinymanorder,2103,-,the same box was used before
+tinymanorder,2104,-,it has 8 bytes
+tinymanorder,2111,-,the same box was used before
+tinymanorder,2112,-,it has 8 bytes
+tinymanorder,2113,-,the first is never smaller
+tinymanorder,2122,-,the same box was used before
+tinymanorder,2123,-,it has 8 bytes
+tinymanorder,2132,-,the first of the two calls has checked the part
+tinymanorder,2141,-,the first of the two calls has checked the part
+tinymanorder,2148,-,the same box was used before
+tinymanorder,2149,-,it has 8 bytes
+tinymanorder,2152,-,too small to overflow
+tinymanorder,2160,-,the same box was used before
+tinymanorder,2169,-,the same box was used before
+tinymanorder,2170,-,it has 8 bytes
+tinymanorder,2178,fee is zero,
+tinymanorder,2185,-,the same box was used before
+tinymanorder,2186,-,it has 8 bytes
+tinymanorder,2191,received - fee,
+tinymanorder,2192,-,too small to overflow
+tinymanorder,2200,-,the same box was used before
+tinymanorder,2203,-,the same box was used before
+tinymanorder,2236,-,short
+tinymanorder,2253,-,short
+tinymanorder,2254,-,short
+tinymanorder,2255,-,short
+tinymanorder,2256,-,short
+tinymanorder,2289,-,short
+tinymanorder,2290,-,short
+tinymanorder,2291,-,short
+tinymanorder,2292,-,short
+tinymanorder,2293,-,short
+tinymanorder,2294,-,short
+tinymanorder,2301,-,the same box was used before
+tinymanorder,2302,-,it has 8 bytes
+tinymanorder,2351,-,the same box was used before
+tinymanorder,2352,-,it has 8 bytes
+tinymanorder,2364,-,the same box was used before
+tinymanorder,2365,-,it has 8 bytes
+tinymanorder,2366,"Holding(who, token, AssetBalance)",
+tinymanorder,2377,-,the same box was used before
+tinymanorder,2378,-,it has 8 bytes
+tinymanorder,2385,-,the same box was used before
+tinymanorder,2386,-,it has 8 bytes
+tinymanorder,2400,-,the same box was used before
+tinymanorder,2401,-,it has 8 bytes
+tinymanorder,2408,-,the same box was used before
+tinymanorder,2409,-,it has 8 bytes
+tinymanorder,2419,-,the same box was used before
+tinymanorder,2447,userAddress,
+tinymanorder,2448,only the user,
+tinymanorder,2464,-,short
+tinymanorder,2466,triggers[id],
+tinymanorder,2467,triggers[id],
+tinymanorder,2471,-,an order has 80 bytes
+tinymanorder,2480,-,the same box was used before
+tinymanorder,2481,-,it has 8 bytes
+tinymanorder,2490,-,the same box was used before
+tinymanorder,2491,-,it has 8 bytes
+tinymanorder,2503,-,the same box was used before
+tinymanorder,2506,-,the same box was used before
+tinymanorder,2523,-,short
+tinymanorder,2524,-,short
+tinymanorder,2525,-,short
+tinymanorder,2526,-,short
+tinymanorder,2533,-,the same box was used before
+tinymanorder,2534,-,it has 8 bytes
+tinymanorder,2541,-,the same box was used before
+tinymanorder,2542,-,it has 8 bytes
+tinymanorder,2549,-,the same box was used before
+tinymanorder,2569,-,short
+tinymanorder,2571,recurrings[id],
+tinymanorder,2572,recurrings[id],
+tinymanorder,2576,-,an order has 88 bytes
+tinymanorder,2585,-,the same box was used before
+tinymanorder,2586,-,it has 8 bytes
+tinymanorder,2595,-,the same box was used before
+tinymanorder,2596,-,it has 8 bytes
+tinymanorder,2608,-,the same box was used before
+tinymanorder,2611,-,the same box was used before
+tinymanorder,2628,-,short
+tinymanorder,2629,-,short
+tinymanorder,2630,-,short
+tinymanorder,2631,-,short
+tinymanorder,2638,-,the same box was used before
+tinymanorder,2639,-,it has 8 bytes
+tinymanorder,2646,-,the same box was used before
+tinymanorder,2656,nothing to collect,
+tinymanorder,2680,-,short
+tinymanorder,2681,-,short
+tinymanorder,2682,-,short
+tinymanorder,2719,userAddress,
+tinymanorder,2720,only the user,
+tinymanorder,2743,-,short
+tinymanorder,2747,recurrings.Create(id),
+tinymanorder,2748,-,the number is new
+tinymanorder,2756,amount is zero,
+tinymanorder,2762,the two assets are the same,
+tinymanorder,2768,no recurrence,
+tinymanorder,2774,"interval in minutes, at least one",
+tinymanorder,2779,-,divided by a constant
+tinymanorder,2781,"interval in minutes, at least one",
+tinymanorder,2806,least amount above the most,
+tinymanorder,2816,"Holding(app.Address, token, AssetBalance)",
+tinymanorder,2823,has not opted in to the target,
+tinymanorder,2828,txn.GroupIndex - 1,
+tinymanorder,2837,amount*times,
+tinymanorder,2855,-,the same box was used before
+tinymanorder,2865,-,the same box was used before
+tinymanorder,2875,-,the same box was used before
+tinymanorder,2885,-,the same box was used before
+tinymanorder,2895,-,the same box was used before
+tinymanorder,2905,-,the same box was used before
+tinymanorder,2915,-,the same box was used before
+tinymanorder,2925,-,the same box was used before
+tinymanorder,2935,-,the same box was used before
+tinymanorder,2945,-,the same box was used before
+tinymanorder,2955,-,the same box was used before
+tinymanorder,2973,-,too small to overflow
+tinymanorder,2974,-,the schema has room
+tinymanorder,2977,-,the same box was used before
+tinymanorder,3009,-,short
+tinymanorder,3026,-,short
+tinymanorder,3027,-,short
+tinymanorder,3028,-,short
+tinymanorder,3029,-,short
+tinymanorder,3039,-,short
+tinymanorder,3040,-,short
+tinymanorder,3065,userAddress,
+tinymanorder,3066,only the user,
+tinymanorder,3073,-,short
+tinymanorder,3075,recurrings[id],
+tinymanorder,3076,recurrings[id],
+tinymanorder,3080,-,an order has 88 bytes
+tinymanorder,3089,-,the same box was used before
+tinymanorder,3090,-,it has 8 bytes
+tinymanorder,3092,collect first,
+tinymanorder,3099,-,the same box was used before
+tinymanorder,3100,-,it has 8 bytes
+tinymanorder,3107,-,the same box was used before
+tinymanorder,3108,-,it has 8 bytes
+tinymanorder,3109,-,the same product was paid
+tinymanorder,3118,-,the same box was used before
+tinymanorder,3119,-,it has 8 bytes
+tinymanorder,3131,-,the same box was used before
+tinymanorder,3180,-,short
+tinymanorder,3181,-,short
+tinymanorder,3182,-,short
+tinymanorder,3183,-,short
+tinymanorder,3193,-,short
+tinymanorder,3194,-,short
+tinymanorder,3197,-,the same box was used before
+tinymanorder,3214,-,short
+tinymanorder,3216,recurrings[id],
+tinymanorder,3217,recurrings[id],
+tinymanorder,3221,-,an order has 88 bytes
+tinymanorder,3246,must be the first transaction,
+tinymanorder,3252,called by an application,
+tinymanorder,3266,-,the same box was used before
+tinymanorder,3267,-,it has 8 bytes
+tinymanorder,3274,-,the same box was used before
+tinymanorder,3275,-,it has 8 bytes
+tinymanorder,3276,-,an interval that long never passes
+tinymanorder,3278,too early,
+tinymanorder,3285,-,too small to overflow
+tinymanorder,3288,-,its length is known
+tinymanorder,3289,-,it has 8 bytes
+tinymanorder,3296,-,the same box was used before
+tinymanorder,3297,-,it has 8 bytes
+tinymanorder,3299,route has other ends,
+tinymanorder,3306,i*8,
+tinymanorder,3309,"ExtractUint64(list, i*8)",
+tinymanorder,3310,-,it has 8 bytes
+tinymanorder,3317,-,the same box was used before
+tinymanorder,3318,-,it has 8 bytes
+tinymanorder,3320,route has other ends,
+tinymanorder,3327,-,the same box was used before
+tinymanorder,3328,-,it has 8 bytes
+tinymanorder,3335,-,the same box was used before
+tinymanorder,3336,-,it has 8 bytes
+tinymanorder,3356,-,the same box was used before
+tinymanorder,3357,-,it has 8 bytes
+tinymanorder,3367,-,the same box was used before
+tinymanorder,3368,-,it has 8 bytes
+tinymanorder,3371,received amount is not in the range,
+tinymanorder,3380,-,the same box was used before
+tinymanorder,3381,-,it has 8 bytes
+tinymanorder,3389,fee is zero,
+tinymanorder,3396,-,the same box was used before
+tinymanorder,3397,-,it has 8 bytes
+tinymanorder,3400,order.RemainingRecurrences--,
+tinymanorder,3408,-,the same box was used before
+tinymanorder,3418,-,the same box was used before
+tinymanorder,3425,-,the same box was used before
+tinymanorder,3426,-,it has 8 bytes
+tinymanorder,3431,received - fee,
+tinymanorder,3432,-,too small to overflow
+tinymanorder,3440,-,the same box was used before
+tinymanorder,3443,-,the same box was used before
+tinymanorder,3478,-,short
+tinymanorder,3495,-,short
+tinymanorder,3496,-,short
+tinymanorder,3497,-,short
+tinymanorder,3498,-,short
+tinymanorder,3518,-,the same box was used before
+tinymanorder,3519,-,it has 8 bytes
+tinymanorder,3524,-,short
+tinymanorder,3525,-,short
+tinymanorder,3526,-,short
+tinymanorder,3527,-,short
+tinymanorder,3528,-,short
+tinymanorder,3529,-,short
+tinymanorder,3536,-,the same box was used before
+tinymanorder,3537,-,it has 8 bytes
+tinymanorder,3586,-,the same box was used before
+tinymanorder,3587,-,it has 8 bytes
+tinymanorder,3599,-,the same box was used before
+tinymanorder,3600,-,it has 8 bytes
+tinymanorder,3601,"Holding(who, token, AssetBalance)",
+tinymanorder,3612,-,the same box was used before
+tinymanorder,3613,-,it has 8 bytes
+tinymanorder,3627,-,the same box was used before
+tinymanorder,3628,-,it has 8 bytes
+tinymanorder,3635,-,the same box was used before
+tinymanorder,3636,-,it has 8 bytes
+tinymanorder,3646,-,the same box was used before
+tinymanorder,3675,"AppParam(routerAppID, AppAddress)",
+tinymanorder,3686,-,too small to overflow
+tinymanorder,3689,-,its length is known
+tinymanorder,3690,-,it has 8 bytes
+tinymanorder,3711,-,too small to overflow
+tinymanorder,3714,-,its length is known
+tinymanorder,3715,-,it has 8 bytes
+tinymanorder,3730,-,a value that always fits
+tinymanorder,3734,-,a value that always fits
+tinymanorder,3752,-,a value that always fits
+tinymanorder,3760,-,a value that always fits
+tinymanorder,3765,-,a value that always fits
+tinymanorder,3770,-,a value that always fits
+tinymanorder,3774,-,a value that always fits
+tinymanorder,3778,-,a value that always fits
+tinymanorder,3783,-,a value that always fits
+tinymanorder,3800,available(to) - before,
+tinymanorder,3841,"OtherLocal[uint64](registryAppID, txn.Sender, ""is_endorsed"")",
+tinymanorder,3847,sender is not endorsed,
+tinymanorder,3870,-,numbers of 16 bytes stay in range
+tinymanorder,3874,-,the amount is not zero
+tinymanorder,3882,-,numbers of 16 bytes stay in range
+tinymanorder,3895,-,divided by a constant
+tinymanorder,3896,-,the first of the two calls has checked the part
+tinymanorder,3912,-,numbers of 16 bytes stay in range
+tinymanorder,3917,-,divided by a constant
+tinymanorder,3918,Narrow[uint64](Big(received) * Big(rate) / Big(10_000)),
+tinymanorder,3997,"OtherGlobal[uint64](registry, key)",
+tinymanorder,4115,-,a value that always fits
+tinymanorder,4132,ApplicationID: vaultAppID,
+tinymanorder,4153,-,a value that always fits
+tinymanorder,4157,-,a value that always fits
+tinymanorder,4161,-,a value that always fits
+tinymanorder,4166,-,a call was made
+tinymanorder,4170,"ExtractUint64(InnerField(0, LastLog), 4)",
+tinymanorder,4187,"Holding(app.Address, token, AssetBalance)",
+tinymanorder,4228,-,the member exists
+tinymanorder,4233,other type of transaction,
+tinymanorder,4236,-,the member exists
+tinymanorder,4241,sent to somebody else,
+tinymanorder,4244,-,the member exists
+tinymanorder,4249,other amount,
+tinymanorder,4255,-,the member exists
+tinymanorder,4260,other type of transaction,
+tinymanorder,4263,-,the member exists
+tinymanorder,4268,sent to somebody else,
+tinymanorder,4271,-,the member exists
+tinymanorder,4276,other asset,
+tinymanorder,4279,-,the member exists
+tinymanorder,4284,other amount,
+tinymanorder,4302,-,the member exists
+tinymanorder,4307,other type of transaction,
+tinymanorder,4310,-,the member exists
+tinymanorder,4315,sent to somebody else,
+tinymanorder,4318,-,the member exists
+tinymanorder,4323,received too little,
+tinymanorder,4326,-,the member exists
+tinymanorder,4335,-,the member exists
+tinymanorder,4340,other type of transaction,
+tinymanorder,4343,-,the member exists
+tinymanorder,4348,sent to somebody else,
+tinymanorder,4351,-,the member exists
+tinymanorder,4356,other asset,
+tinymanorder,4359,-,the member exists
+tinymanorder,4364,received too little,
+tinymanorder,4367,-,the member exists
+tinymanorder,4393,-,a value that always fits
+tinymanorder,4397,-,a value that always fits
+tinymanorder,4401,Receiver: receiver,
+tinymanorder,4405,-,a value that always fits
+tinymanorder,4409,-,a value that always fits
+tinymanorder,4422,-,a value that always fits
+tinymanorder,4426,-,a value that always fits
+tinymanorder,4430,-,a value that always fits
+tinymanorder,4434,-,a value that always fits
+tinymanorder,4438,"Asset: token|InnerSet(XferAsset, from)",
+tinymanorder,4442,-,a value that always fits
+tinymanorder,4459,-,a value that always fits
+tinymanorder,4463,-,a value that always fits
+tinymanorder,4483,ApplicationID: registryAppID,
+tinymanorder,4497,-,a value that always fits
+tinymanorder,4501,-,a value that always fits
+tinymanorder,4505,-,a value that always fits
+tinymanorder,4509,-,a value that always fits
+tinymanorder,4531,-,its own account
+tinymanorder,4534,-,its own account
+tinymanorder,4535,-,the first is never smaller
+tinymanorder,4545,"Holding(app.Address, token, AssetBalance)",
+tinymanorder,4556,-,no group is open
+tinymanorder,4572,-,it has one of three values
+tinymanorder,4589,"itxn.Submit(itxn.AssetTransfer{Receiver: receiver, Amount: amount, Asset: token, Fee: 0})|InnerSubmit()|itxn.Submit(itxn.ApplicationCall{ApplicationID: vaultAppID, ApplicationArgs: []bytes{""get_tiny_power_of"", AddressBytes(user)}, Fee: 0})|itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: registryAppID, ApplicationArgs: []bytes{""emit_event"", event, AddressBytes(user), data}})",
+tinymanorder,4591,InnerSubmit(),

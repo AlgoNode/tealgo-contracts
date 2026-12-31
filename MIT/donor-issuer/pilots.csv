@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+# Quotes DonorIssuer, Copyright (c) 2026 m-reynaldo35.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+donor,12,txn.ApplicationArgs[0],
+donor,15,Btoi(txn.ApplicationArgs[0]),
+donor,16,txn.ApplicationArgs[1],
+donor,19,Btoi(txn.ApplicationArgs[1]),
+donor,28,-,no inner transaction is open there
+donor,31,ApplicationID: donor,
+donor,40,"itxn.Submit(itxn.ApplicationCall{ApplicationID: donor, Fee: 0})",
+donor,42,-,it is below the number of calls

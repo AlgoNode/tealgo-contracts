@@ -1,0 +1,552 @@
+# SPDX-License-Identifier: MIT
+# Quotes the Algorand Daily Lottery, Copyright (c) 2026 Algorand Daily Lottery.
+# License: MIT, see the file LICENSE.
+family,pc,site,why
+dailylottery,295,-,the other actions do not reach the program
+dailylottery,305,return txn.Sender == app.Creator,
+dailylottery,317,return txn.Sender == app.Creator,
+dailylottery,322,txn.ApplicationArgs[0],
+dailylottery,494,no such method,
+dailylottery,500,only the creator,
+dailylottery,505,cycle has entries,
+dailylottery,512,cycle is not over,
+dailylottery,517,cycleID++,
+dailylottery,534,global.LatestTimestamp + cycleDuration,
+dailylottery,543,only the creator,
+dailylottery,556,Asset: lottAssetID,
+dailylottery,563,-,its own account
+dailylottery,565,"itxn.Submit(itxn.AssetTransfer{Asset: lottAssetID, Amount: 0, Receiver: app.Address, Fee: itxn.DefaultFee()})",
+dailylottery,568,txn.ApplicationArgs[1],
+dailylottery,571,Btoi(txn.ApplicationArgs[1]),
+dailylottery,574,txn.ApplicationArgs[2],
+dailylottery,577,Btoi(txn.ApplicationArgs[2]),
+dailylottery,585,no such winner,
+dailylottery,596,BoxGet(draw(cycle)),
+dailylottery,603,no winners for the cycle,
+dailylottery,612,-,the index is below 16
+dailylottery,621,"Extract(list, index*SizeOf[Winner](), SizeOf[Winner]())",
+dailylottery,630,-,the index is below 16
+dailylottery,632,"Extract(list, index*SizeOf[Winner](), SizeOf[Winner]())",
+dailylottery,633,-,the length is constant
+dailylottery,642,-,the index is below 16
+dailylottery,645,"Extract(list, index*SizeOf[Winner](), SizeOf[Winner]())",
+dailylottery,646,-,the length is constant
+dailylottery,655,list[winners : winners+4],
+dailylottery,671,-,the shift is below 8
+dailylottery,679,-,the index is below 2
+dailylottery,680,-,the length is constant
+dailylottery,695,not the winner,
+dailylottery,700,already claimed,
+dailylottery,705,no prize,
+dailylottery,712,-,the sender is available
+dailylottery,718,"itxn.Submit(itxn.Payment{Receiver: txn.Sender, Amount: won.Amount, Fee: itxn.DefaultFee()})",
+dailylottery,749,-,the length is known
+dailylottery,755,-,the length is known
+dailylottery,768,-,the length is known
+dailylottery,772,"BoxPut(draw(cycle), list[:winners]+SetBit(claims, bit, 1))",
+dailylottery,780,unclaimedPrizes -= won.Amount,
+dailylottery,847,-,one short log
+dailylottery,852,-,the length is known
+dailylottery,858,-,the length is known
+dailylottery,864,-,the length is known
+dailylottery,873,-,the length is known
+dailylottery,879,-,the length is known
+dailylottery,885,-,the length is known
+dailylottery,895,-,the length is known
+dailylottery,900,-,the length is known
+dailylottery,912,only the creator,
+dailylottery,918,no revealed draw,
+dailylottery,919,txn.ApplicationArgs[1],
+dailylottery,922,Btoi(txn.ApplicationArgs[1]),
+dailylottery,925,txn.ApplicationArgs[2],
+dailylottery,936,not sixteen winners,
+dailylottery,947,BoxLen(draw(cycle)),
+dailylottery,955,winners are registered,
+dailylottery,967,-,the box is available and does not exist
+dailylottery,1004,-,one short log
+dailylottery,1012,only the creator,
+dailylottery,1018,no committed draw,
+dailylottery,1025,round has not passed,
+dailylottery,1033,-,the round has passed
+dailylottery,1035,too early to reveal,
+dailylottery,1047,ApplicationID: beacon,
+dailylottery,1075,"itxn.Submit(itxn.ApplicationCall{ ApplicationID: beacon, ApplicationArgs: []bytes{Selector(""get(uint64,byte[])byte[]""), Itob(round), ""\x00\x00""}, Fee: 0, })",
+dailylottery,1078,"InnerField(0, LastLog)[6:]",
+dailylottery,1089,not a seed,
+dailylottery,1097,Receiver: engineeringWallet,
+dailylottery,1103,pot * part,
+dailylottery,1106,-,a share is an amount
+dailylottery,1111,"itxn.Submit(itxn.Payment{Receiver: engineeringWallet, Amount: share(shareEngineering), Fee: 0})",
+dailylottery,1119,Receiver: lottDistWallet,
+dailylottery,1125,pot * part,
+dailylottery,1128,-,a share is an amount
+dailylottery,1133,"itxn.Submit(itxn.Payment{Receiver: lottDistWallet, Amount: share(shareHolders), Fee: 0})",
+dailylottery,1143,pot * part,
+dailylottery,1150,-,a larger share has been taken
+dailylottery,1153,-,three shares of one pot
+dailylottery,1158,-,a larger share has been taken
+dailylottery,1161,-,three shares of one pot
+dailylottery,1162,unclaimedPrizes += tier1 + tier2 + tier3,
+dailylottery,1238,-,a larger share has been taken
+dailylottery,1254,-,a larger share has been taken
+dailylottery,1270,-,a larger share has been taken
+dailylottery,1287,-,one short log
+dailylottery,1292,cycleID++,
+dailylottery,1306,global.LatestTimestamp + cycleDuration,
+dailylottery,1316,-,a larger share has been taken
+dailylottery,1326,-,a larger share has been taken
+dailylottery,1337,only the creator,
+dailylottery,1344,cycle is not over,
+dailylottery,1349,no entries,
+dailylottery,1355,paused,
+dailylottery,1361,draw is pending,
+dailylottery,1368,-,a round is small
+dailylottery,1405,-,a round is small
+dailylottery,1408,-,one short log
+dailylottery,1415,not a group of two,
+dailylottery,1419,txn.GroupIndex - 1,
+dailylottery,1420,-,the group has it
+dailylottery,1424,not a payment,
+dailylottery,1428,-,the group index is not zero
+dailylottery,1429,-,the group has it
+dailylottery,1434,payment to somebody else,
+dailylottery,1438,-,the group index is not zero
+dailylottery,1439,-,the group has it
+dailylottery,1444,payment of somebody else,
+dailylottery,1448,-,the group index is not zero
+dailylottery,1449,-,the group has it
+dailylottery,1454,-,the group index is not zero
+dailylottery,1455,-,the group has it
+dailylottery,1459,paid.Amount / entryPrice,
+dailylottery,1462,-,not more than the amount
+dailylottery,1464,not a multiple of the price,
+dailylottery,1468,-,the group index is not zero
+dailylottery,1469,-,the group has it
+dailylottery,1473,-,the price is not zero
+dailylottery,1476,no entries,
+dailylottery,1482,paused,
+dailylottery,1489,cycle is over,
+dailylottery,1494,-,the sender and the application are available
+dailylottery,1495,has not opted in,
+dailylottery,1515,-,the group index is not zero
+dailylottery,1516,-,the group has it
+dailylottery,1520,-,the price is not zero
+dailylottery,1521,start + count,
+dailylottery,1529,-,the group index is not zero
+dailylottery,1530,-,the group has it
+dailylottery,1532,pot += paid.Amount,
+dailylottery,1542,-,the sender has opted in
+dailylottery,1553,-,the sender has opted in
+dailylottery,1557,-,the group index is not zero
+dailylottery,1558,-,the group has it
+dailylottery,1562,-,the price is not zero
+dailylottery,1563,entriesCurrent+count,
+dailylottery,1564,-,the schema has room for all four
+dailylottery,1573,-,the sender has opted in
+dailylottery,1584,-,the sender has opted in
+dailylottery,1585,-,the schema has room for all four
+dailylottery,1594,-,the sender has opted in
+dailylottery,1598,-,the group index is not zero
+dailylottery,1599,-,the group has it
+dailylottery,1603,-,the price is not zero
+dailylottery,1604,"totalLifetime.GetOr(txn.Sender, 0) + count",
+dailylottery,1605,-,the schema has room for all four
+dailylottery,1612,-,the schema has room for all four
+dailylottery,1620,Asset: lottAssetID,
+dailylottery,1625,-,the group index is not zero
+dailylottery,1626,-,the group has it
+dailylottery,1630,-,the price is not zero
+dailylottery,1632,-,times one
+dailylottery,1637,-,the sender is available
+dailylottery,1639,"itxn.Submit(itxn.AssetTransfer{Asset: lottAssetID, Amount: count, Receiver: txn.Sender, Fee: itxn.DefaultFee()})",
+dailylottery,1692,-,the group index is not zero
+dailylottery,1693,-,the group has it
+dailylottery,1697,-,the price is not zero
+dailylottery,1698,-,the sum is stored already and not zero
+dailylottery,1700,-,the sum is stored already and not zero
+dailylottery,1703,-,one short log
+dailylottery,1714,-,the group index is not zero
+dailylottery,1715,-,the group has it
+dailylottery,1719,-,the price is not zero
+dailylottery,1728,entriesCurrent = 0,
+dailylottery,1734,entryStart = 0,
+dailylottery,1740,totalLifetime = 0,
+dailylottery,1746,lastCycle = 0,
+dailylottery,1749,txn.ApplicationArgs[0],
+dailylottery,1752,Btoi(txn.ApplicationArgs[0]),
+dailylottery,1755,no asset,
+dailylottery,1760,cycleDuration = ledger.Day,
+dailylottery,1763,cycleID = 1,
+dailylottery,1768,cycleStart = global.LatestTimestamp,
+dailylottery,1775,-,the time is small
+dailylottery,1776,cycleEnd = global.LatestTimestamp + ledger.Day,
+dailylottery,1779,pot = 0,
+dailylottery,1785,entryPrice = 1_000_000,
+dailylottery,1789,rolloverPool = 0,
+dailylottery,1792,-,read before
+dailylottery,1795,-,read before
+dailylottery,1796,lottAssetID = lottAsset,
+dailylottery,1800,isPaused = 0,
+dailylottery,1805,engineeringWallet = txn.Sender,
+dailylottery,1810,lottDistWallet = txn.Sender,
+dailylottery,1813,totalEntries = 0,
+dailylottery,1817,unclaimedPrizes = 0,
+dailylottery,1821,commitmentRound = 0,
+dailylottery,1825,drawStatus = None,
+dailylottery,1827,return true,
+dailyspinwin,345,wrong action,
+dailyspinwin,355,return txn.Sender == app.Creator,
+dailyspinwin,367,return txn.Sender == app.Creator,
+dailyspinwin,370,txn.ApplicationArgs[0],
+dailyspinwin,390,-,read before
+dailyspinwin,410,-,read before
+dailyspinwin,430,-,read before
+dailyspinwin,447,-,read before
+dailyspinwin,472,-,read before
+dailyspinwin,499,-,read before
+dailyspinwin,522,-,read before
+dailyspinwin,551,-,read before
+dailyspinwin,571,-,read before
+dailyspinwin,598,-,read before
+dailyspinwin,622,-,read before
+dailyspinwin,650,-,read before
+dailyspinwin,664,-,read before
+dailyspinwin,680,no such method,
+dailyspinwin,686,only the creator,
+dailyspinwin,706,-,one short log
+dailyspinwin,714,only the creator,
+dailyspinwin,732,-,one short log
+dailyspinwin,740,only the creator,
+dailyspinwin,745,a spin is open,
+dailyspinwin,746,txn.ApplicationArgs[i],
+dailyspinwin,749,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,752,no share of the pot,
+dailyspinwin,753,-,read before
+dailyspinwin,756,-,read before
+dailyspinwin,760,more than half of the pot,
+dailyspinwin,761,txn.ApplicationArgs[i],
+dailyspinwin,764,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,767,no share of the pot,
+dailyspinwin,768,-,read before
+dailyspinwin,771,-,read before
+dailyspinwin,775,more than half of the pot,
+dailyspinwin,776,txn.ApplicationArgs[i],
+dailyspinwin,779,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,782,no share of the pot,
+dailyspinwin,783,-,read before
+dailyspinwin,786,-,read before
+dailyspinwin,790,more than half of the pot,
+dailyspinwin,791,txn.ApplicationArgs[i],
+dailyspinwin,794,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,798,least stake is too small,
+dailyspinwin,799,txn.ApplicationArgs[i],
+dailyspinwin,802,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,803,-,read before
+dailyspinwin,806,-,read before
+dailyspinwin,808,highest stake is below the least,
+dailyspinwin,809,-,read before
+dailyspinwin,812,-,read before
+dailyspinwin,820,highest stake is too large,
+dailyspinwin,823,-,read before
+dailyspinwin,826,-,read before
+dailyspinwin,830,-,read before
+dailyspinwin,833,-,read before
+dailyspinwin,837,-,read before
+dailyspinwin,840,-,read before
+dailyspinwin,844,-,read before
+dailyspinwin,847,-,read before
+dailyspinwin,851,-,read before
+dailyspinwin,854,-,read before
+dailyspinwin,889,-,read before
+dailyspinwin,892,-,read before
+dailyspinwin,906,-,read before
+dailyspinwin,909,-,read before
+dailyspinwin,923,-,read before
+dailyspinwin,926,-,read before
+dailyspinwin,937,-,read before
+dailyspinwin,940,-,read before
+dailyspinwin,951,-,read before
+dailyspinwin,954,-,read before
+dailyspinwin,957,-,one short log
+dailyspinwin,965,only the creator,
+dailyspinwin,970,a spin is open,
+dailyspinwin,971,txn.ApplicationArgs[i],
+dailyspinwin,974,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,977,no amount,
+dailyspinwin,981,-,read before
+dailyspinwin,984,-,read before
+dailyspinwin,985,Balance(app.Address)-amount,
+dailyspinwin,992,pot+1_000_000,
+dailyspinwin,994,more than the excess,
+dailyspinwin,1001,-,the sender is available
+dailyspinwin,1003,-,read before
+dailyspinwin,1006,-,read before
+dailyspinwin,1012,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+dailyspinwin,1020,only the creator,
+dailyspinwin,1032,Asset: lottAssetID,
+dailyspinwin,1039,-,its own account
+dailyspinwin,1041,"itxn.Submit(itxn.AssetTransfer{Asset: lottAssetID, Amount: 0, Receiver: app.Address, Fee: itxn.DefaultFee()})",
+dailyspinwin,1049,only the creator,
+dailyspinwin,1052,txn.Accounts[1],
+dailyspinwin,1058,txn.Accounts[2],
+dailyspinwin,1069,only the creator,
+dailyspinwin,1070,txn.ApplicationArgs[i],
+dailyspinwin,1073,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1077,expires too early,
+dailyspinwin,1078,-,read before
+dailyspinwin,1081,-,read before
+dailyspinwin,1085,expires too late,
+dailyspinwin,1088,-,read before
+dailyspinwin,1091,-,read before
+dailyspinwin,1100,only the creator,
+dailyspinwin,1101,txn.ApplicationArgs[i],
+dailyspinwin,1104,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1107,-,read before
+dailyspinwin,1110,-,read before
+dailyspinwin,1114,-,read before
+dailyspinwin,1117,-,read before
+dailyspinwin,1122,no such tier,
+dailyspinwin,1123,txn.ApplicationArgs[i],
+dailyspinwin,1126,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1129,no amount,
+dailyspinwin,1130,-,read before
+dailyspinwin,1133,-,read before
+dailyspinwin,1139,-,read before
+dailyspinwin,1142,-,read before
+dailyspinwin,1150,-,read before
+dailyspinwin,1153,-,read before
+dailyspinwin,1159,-,read before
+dailyspinwin,1162,-,read before
+dailyspinwin,1169,-,read before
+dailyspinwin,1172,-,read before
+dailyspinwin,1182,only the creator,
+dailyspinwin,1187,a spin is open,
+dailyspinwin,1188,txn.ApplicationArgs[i],
+dailyspinwin,1191,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1194,-,read before
+dailyspinwin,1197,-,read before
+dailyspinwin,1201,-,read before
+dailyspinwin,1204,-,read before
+dailyspinwin,1209,no such tier,
+dailyspinwin,1210,txn.ApplicationArgs[i],
+dailyspinwin,1213,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1214,txn.ApplicationArgs[i],
+dailyspinwin,1217,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1218,green + blue,
+dailyspinwin,1219,txn.ApplicationArgs[i],
+dailyspinwin,1222,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,1223,colored += gold,
+dailyspinwin,1227,no black segment,
+dailyspinwin,1228,-,read before
+dailyspinwin,1231,-,read before
+dailyspinwin,1232,-,read before
+dailyspinwin,1235,-,read before
+dailyspinwin,1236,-,added before
+dailyspinwin,1237,-,read before
+dailyspinwin,1240,-,read before
+dailyspinwin,1241,-,added before
+dailyspinwin,1244,no colored segment,
+dailyspinwin,1245,-,read before
+dailyspinwin,1248,-,read before
+dailyspinwin,1254,-,read before
+dailyspinwin,1257,-,read before
+dailyspinwin,1265,-,read before
+dailyspinwin,1268,-,read before
+dailyspinwin,1270,-,the length is constant
+dailyspinwin,1273,-,read before
+dailyspinwin,1276,-,read before
+dailyspinwin,1278,-,the length is constant
+dailyspinwin,1282,-,read before
+dailyspinwin,1285,-,read before
+dailyspinwin,1287,-,the length is constant
+dailyspinwin,1293,-,the length is constant
+dailyspinwin,1297,"BoxPut(tierBox(tier), low(green)+low(blue)+low(gold)+""\x00"")",
+dailyspinwin,1321,-,read before
+dailyspinwin,1324,-,read before
+dailyspinwin,1337,-,read before
+dailyspinwin,1340,-,read before
+dailyspinwin,1352,-,read before
+dailyspinwin,1355,-,read before
+dailyspinwin,1367,-,read before
+dailyspinwin,1370,-,read before
+dailyspinwin,1373,-,one short log
+dailyspinwin,1391,only the creator,
+dailyspinwin,1396,-,the length is constant
+dailyspinwin,1401,-,the length is constant
+dailyspinwin,1407,-,the length is constant
+dailyspinwin,1413,-,the length is constant
+dailyspinwin,1417,"BoxPut(""t1"", ""\x01\x01\x01\x00"")",
+dailyspinwin,1422,-,the length is constant
+dailyspinwin,1427,-,the length is constant
+dailyspinwin,1433,-,the length is constant
+dailyspinwin,1439,-,the length is constant
+dailyspinwin,1443,"BoxPut(""t2"", ""\x02\x02\x02\x00"")",
+dailyspinwin,1448,-,the length is constant
+dailyspinwin,1453,-,the length is constant
+dailyspinwin,1459,-,the length is constant
+dailyspinwin,1465,-,the length is constant
+dailyspinwin,1469,"BoxPut(""t3"", ""\x04\x04\x04\x00"")",
+dailyspinwin,1490,-,one short log
+dailyspinwin,1498,only the creator,
+dailyspinwin,1503,not a group of two,
+dailyspinwin,1507,txn.GroupIndex - 1,
+dailyspinwin,1508,-,the group has it
+dailyspinwin,1512,not a payment,
+dailyspinwin,1516,-,the group index is not zero
+dailyspinwin,1517,-,the group has it
+dailyspinwin,1522,payment to somebody else,
+dailyspinwin,1526,-,the group index is not zero
+dailyspinwin,1527,-,the group has it
+dailyspinwin,1532,payment of somebody else,
+dailyspinwin,1536,-,the group index is not zero
+dailyspinwin,1537,-,the group has it
+dailyspinwin,1541,no amount,
+dailyspinwin,1548,-,the group index is not zero
+dailyspinwin,1549,-,the group has it
+dailyspinwin,1551,pot += amount,
+dailyspinwin,1579,-,the group index is not zero
+dailyspinwin,1580,-,the group has it
+dailyspinwin,1597,-,the group index is not zero
+dailyspinwin,1598,-,the group has it
+dailyspinwin,1600,pot+amount,
+dailyspinwin,1603,-,one short log
+dailyspinwin,1610,no spin is open,
+dailyspinwin,1619,spinRound+expireRounds,
+dailyspinwin,1621,spin has not expired,
+dailyspinwin,1632,pot += stake,
+dailyspinwin,1638,totalSpins + 1,
+dailyspinwin,1716,-,one short log
+dailyspinwin,1724,only the creator,
+dailyspinwin,1729,no spin is open,
+dailyspinwin,1735,round has not passed,
+dailyspinwin,1741,-,the round has passed
+dailyspinwin,1743,too early to reveal,
+dailyspinwin,1757,ApplicationID: beaconAppID,
+dailyspinwin,1784,"itxn.Submit(itxn.ApplicationCall{ ApplicationID: beaconAppID, ApplicationArgs: []bytes{Selector(""get(uint64,byte[])byte[]""), Itob(round), ""\x00\x00""}, Fee: 0, })",
+dailyspinwin,1787,"InnerField(0, LastLog)[6:]",
+dailyspinwin,1798,not a seed,
+dailyspinwin,1801,-,the length is known
+dailyspinwin,1804,-,read before
+dailyspinwin,1830,"BoxExtract(tierBox(tier), 0, 4)",
+dailyspinwin,1835,-,the length is constant
+dailyspinwin,1838,-,one byte
+dailyspinwin,1843,-,the length is constant
+dailyspinwin,1846,-,one byte
+dailyspinwin,1851,-,the length is constant
+dailyspinwin,1854,-,one byte
+dailyspinwin,1871,-,three bytes
+dailyspinwin,1882,-,three bytes
+dailyspinwin,1885,-,three bytes
+dailyspinwin,1929,pot * part,
+dailyspinwin,1939,-,a larger share has been taken
+dailyspinwin,1949,-,a larger share has been taken
+dailyspinwin,1959,-,the same share has been taken
+dailyspinwin,1965,rest += spinStake,
+dailyspinwin,1991,totalSpins + 1,
+dailyspinwin,2151,-,one short log
+dailyspinwin,2160,totalJackpots++,
+dailyspinwin,2172,totalWon += payout,
+dailyspinwin,2184,Receiver: to,
+dailyspinwin,2193,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+dailyspinwin,2201,Receiver: to,
+dailyspinwin,2210,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+dailyspinwin,2220,Receiver: to,
+dailyspinwin,2229,"itxn.Submit(itxn.Payment{Receiver: to, Amount: amount, Fee: 0})",
+dailyspinwin,2238,pot * part,
+dailyspinwin,2248,-,a share of the same pot
+dailyspinwin,2251,rest += spinStake,
+dailyspinwin,2261,pot * part,
+dailyspinwin,2271,-,a share of the same pot
+dailyspinwin,2274,rest += spinStake,
+dailyspinwin,2287,rest += spinStake,
+dailyspinwin,2321,paused,
+dailyspinwin,2322,txn.ApplicationArgs[i],
+dailyspinwin,2325,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,2328,-,read before
+dailyspinwin,2331,-,read before
+dailyspinwin,2335,-,read before
+dailyspinwin,2338,-,read before
+dailyspinwin,2343,no such tier,
+dailyspinwin,2344,txn.ApplicationArgs[i],
+dailyspinwin,2347,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,2350,no power,
+dailyspinwin,2351,-,read before
+dailyspinwin,2354,-,read before
+dailyspinwin,2358,too much power,
+dailyspinwin,2363,-,read before
+dailyspinwin,2366,-,read before
+dailyspinwin,2372,-,read before
+dailyspinwin,2375,-,read before
+dailyspinwin,2391,pot is too small,
+dailyspinwin,2392,-,read before
+dailyspinwin,2395,-,read before
+dailyspinwin,2401,-,read before
+dailyspinwin,2404,-,read before
+dailyspinwin,2419,pot * part,
+dailyspinwin,2454,-,not more than the amount
+dailyspinwin,2461,not a group of two,
+dailyspinwin,2465,txn.GroupIndex - 1,
+dailyspinwin,2466,-,the group has it
+dailyspinwin,2470,not a payment,
+dailyspinwin,2474,-,the group index is not zero
+dailyspinwin,2475,-,the group has it
+dailyspinwin,2480,payment to somebody else,
+dailyspinwin,2484,-,the group index is not zero
+dailyspinwin,2485,-,the group has it
+dailyspinwin,2490,payment of somebody else,
+dailyspinwin,2494,-,the group index is not zero
+dailyspinwin,2495,-,the group has it
+dailyspinwin,2500,not the stake,
+dailyspinwin,2505,a spin is open,
+dailyspinwin,2518,-,read before
+dailyspinwin,2521,-,read before
+dailyspinwin,2522,-,a round is small
+dailyspinwin,2529,totalSpins + 1,
+dailyspinwin,2541,-,read before
+dailyspinwin,2544,-,read before
+dailyspinwin,2558,-,read before
+dailyspinwin,2561,-,read before
+dailyspinwin,2574,Asset: lottAssetID,
+dailyspinwin,2582,-,the sender is available
+dailyspinwin,2587,"itxn.Submit(itxn.AssetTransfer{Asset: lottAssetID, Amount: stake / stakePerLott, Receiver: txn.Sender, Fee: 0})",
+dailyspinwin,2612,-,read before
+dailyspinwin,2615,-,read before
+dailyspinwin,2642,-,read before
+dailyspinwin,2645,-,read before
+dailyspinwin,2676,-,one short log
+dailyspinwin,2715,txn.ApplicationArgs[i],
+dailyspinwin,2718,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,2721,no asset,
+dailyspinwin,2722,txn.ApplicationArgs[i],
+dailyspinwin,2725,Btoi(txn.ApplicationArgs[i]),
+dailyspinwin,2728,no beacon,
+dailyspinwin,2731,pot = 0,
+dailyspinwin,2734,spinState = Idle,
+dailyspinwin,2737,commitRound = 0,
+dailyspinwin,2741,spinTier = 0,
+dailyspinwin,2745,spinStake = 0,
+dailyspinwin,2749,spinRound = 0,
+dailyspinwin,2753,spinPower = 0,
+dailyspinwin,2757,spinner = Zero(),
+dailyspinwin,2761,totalSpins = 0,
+dailyspinwin,2765,totalWon = 0,
+dailyspinwin,2769,totalJackpots = 0,
+dailyspinwin,2773,isPaused = 0,
+dailyspinwin,2776,-,read before
+dailyspinwin,2779,-,read before
+dailyspinwin,2780,lottAssetID = lottAsset,
+dailyspinwin,2783,-,read before
+dailyspinwin,2786,-,read before
+dailyspinwin,2787,beaconAppID = beacon,
+dailyspinwin,2792,engineeringWallet = txn.Sender,
+dailyspinwin,2797,lottDistWallet = txn.Sender,
+dailyspinwin,2806,minPotT1 = 500_000_000,
+dailyspinwin,2811,minPotT2 = 1_000_000_000,
+dailyspinwin,2820,minPotT3 = 2_000_000_000,
+dailyspinwin,2825,expireRounds = 100,
+dailyspinwin,2831,pctT1 = 300,
+dailyspinwin,2837,pctT2 = 600,
+dailyspinwin,2843,pctT3 = 1200,
+dailyspinwin,2850,minStake = 100_000,
+dailyspinwin,2855,maxStake = 1_000_000_000,
+dailyspinwin,2857,return true,

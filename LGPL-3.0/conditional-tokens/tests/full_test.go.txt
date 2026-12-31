@@ -1,0 +1,328 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+
+package logic
+
+import (
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/protocol"
+
+	"golang.org/x/crypto/sha3"
+)
+
+func ctHash(parts ...[]byte) []byte {
+	h := sha3.NewLegacyKeccak256()
+	for _, p := range parts {
+		h.Write(p)
+	}
+	return h.Sum(nil)
+}
+func vector(parts ...[]byte) []byte {
+	return append(binary.BigEndian.AppendUint16(nil, uint16(len(parts))), bytes.Join(parts, nil)...)
+}
+
+func TestFullConditional(t *testing.T) {
+	w := open(t, "TealGo", built(t, "Token").pair)
+	defer w.l.Close()
+	w.light = true
+	u := appWord
+	token := installApp(w, "Token", "create(uint256)void", u(1000))
+	c := installApp(w, "conditional", "")
+	receiver := installApp(w, "receiver", "")
+	asset := u(uint64(token))[12:]
+	recv := u(uint64(receiver))[12:]
+	owner, op := ctHash(w.addrs[0][:])[12:], ctHash(w.addrs[1][:])[12:]
+	yes, no := []byte{128}, []byte{0}
+	for _, kind := range []string{"01ffc9a7", "d9b67a26", "ffffffff"} {
+		want := yes
+		if kind == "ffffffff" {
+			want = no
+		}
+		appRead(w, c, want, "supportsInterface(byte[4])bool", unhex(kind))
+	}
+	prepare := func(q, n uint64) []byte {
+		appCall(w, c, 1, "prepareCondition(byte[20],byte[32],uint256)void", op, u(q), u(n))
+		return ctHash(op, u(q), u(n))
+	}
+	id := prepare(1, 3)
+	nested := prepare(2, 2)
+	col := func(parent, condition []byte, i uint64) []byte {
+		l := appCall(w, c, 0, "getCollectionId(byte[32],byte[32],uint256)byte[32]", parent, condition, u(i)).Logs
+		return []byte(l[0][4:])
+	}
+	root := u(0)
+	parent := col(root, id, 4)
+	p1, p2, p3, p4 := ctHash(asset, col(root, id, 1)), ctHash(asset, col(root, id, 2)), ctHash(asset, col(root, id, 3)), ctHash(asset, parent)
+	appRead(w, c, id, "getConditionId(byte[20],byte[32],uint256)byte[32]", op, u(1), u(3))
+	appRead(w, c, u(3), "getOutcomeSlotCount(byte[32])uint256", id)
+	appRead(w, c, p4, "getPositionId(byte[20],byte[32])uint256", asset, parent)
+	bal := func(account, position []byte, n uint64) {
+		t.Helper()
+		appRead(w, c, u(n), "balanceOf(byte[20],uint256)uint256", account, position)
+	}
+	cash := func(n uint64) { t.Helper(); appRead(w, token, u(n), "balanceOf(address)uint256", w.addrs[0][:]) }
+	const split = "splitPosition(byte[20],byte[32],byte[32],uint256[],uint256)void"
+	const merge = "mergePositions(byte[20],byte[32],byte[32],uint256[],uint256)void"
+	const redeem = "redeemPositions(byte[20],byte[32],byte[32],uint256[])void"
+	const report = "reportPayouts(byte[32],uint256[])void"
+	all, partial := vector(u(3), u(4)), vector(u(1), u(2))
+	appReject(w, c, 0, split, asset, root, id, all, u(100))
+	cash(1000)
+	appCall(w, token, 0, "approve(address,uint256)bool", appAddr(c), u(100))
+	for _, bad := range [][]byte{vector(u(3)), vector(u(1), u(3)), vector(u(1), u(7))} {
+		appReject(w, c, 0, split, asset, root, id, bad, u(1))
+	}
+	result := appCall(w, c, 0, split, asset, root, id, all, u(100))
+	if len(result.Logs) != 2 || !bytes.HasPrefix([]byte(result.Logs[1]), unhex(method("PositionSplit(byte[20],byte[20],byte[32],byte[32],uint256[],uint256)"))) {
+		t.Fatal("split events")
+	}
+	cash(900)
+	appRead(w, token, u(0), "allowance(address,address)uint256", w.addrs[0][:], appAddr(c))
+	bal(owner, p3, 100)
+	bal(owner, p4, 100)
+	appCall(w, c, 0, split, asset, root, id, partial, u(60))
+	appCall(w, c, 0, merge, asset, root, id, partial, u(10))
+	bal(owner, p3, 50)
+	appRead(w, c, vector(u(50), u(50)), "balanceOfBatch(byte[20][],uint256[])uint256[]", vector(owner, owner), vector(p1, p2))
+	appCall(w, c, 0, merge, asset, root, id, all, u(20))
+	cash(920)
+	appCall(w, c, 0, split, asset, parent, nested, partial, u(30))
+	appCall(w, c, 0, merge, asset, parent, nested, partial, u(5))
+	bal(owner, p4, 55)
+	appReject(w, c, 0, redeem, asset, parent, nested, partial)
+	appReject(w, c, 0, report, u(2), vector(u(1), u(0)))
+	appReject(w, c, 1, report, u(2), vector(u(0), u(0)))
+	appCall(w, c, 1, report, u(2), vector(u(1), u(0)))
+	appReject(w, c, 1, report, u(2), vector(u(0), u(1)))
+	appCall(w, c, 0, redeem, asset, parent, nested, partial)
+	bal(owner, p4, 80)
+	bal(owner, ctHash(asset, col(parent, nested, 2)), 0)
+	const transfer = "safeTransferFrom(byte[20],byte[20],uint256,uint256,byte[])void"
+	const batch = "safeBatchTransferFrom(byte[20],byte[20],uint256[],uint256[],byte[])void"
+	const approve = "setApprovalForAll(byte[20],bool)void"
+	appReject(w, c, 0, transfer, owner, make([]byte, 20), p1, u(1), text(""))
+	appCall(w, c, 0, transfer, owner, owner, p1, u(50), text(""))
+	bal(owner, p1, 50)
+	appCall(w, c, 0, transfer, owner, op, u(909), u(0), text(""))
+	if w.boxOf(c, "B"+string(op)+string(u(909))) != nil {
+		t.Fatal("zero transfer allocated a box")
+	}
+	appCall(w, c, 0, batch, owner, op, vector(), vector(), text(""))
+	appReject(w, c, 0, batch, owner, op, vector(p1), partial, text(""))
+	appReject(w, c, 0, "balanceOfBatch(byte[20][],uint256[])uint256[]", vector(owner), vector(p1, p2))
+	appReject(w, c, 0, "balanceOfBatch(byte[20][],uint256[])uint256[]", vector(owner, make([]byte, 20)), vector(p1, p2))
+	appCall(w, c, 0, approve, owner, yes)
+	appRead(w, c, yes, "isApprovedForAll(byte[20],byte[20])bool", owner, owner)
+	appReject(w, c, 1, transfer, owner, op, p1, u(1), text(""))
+	appCall(w, c, 0, approve, op, yes)
+	appRead(w, c, yes, "isApprovedForAll(byte[20],byte[20])bool", owner, op)
+	appReject(w, c, 1, transfer, owner, recv, p1, u(1), text("no"))
+	bal(owner, p1, 50)
+	appCall(w, c, 1, transfer, owner, recv, p1, u(1), text("yes"))
+	appReject(w, c, 1, batch, owner, recv, vector(p1, p2), partial, text("no"))
+	appCall(w, c, 1, batch, owner, recv, vector(p1, p2), partial, text("yes"))
+	bal(recv, p1, 2)
+	bal(recv, p2, 2)
+	// These destinations have no deployed code. The receiver test above
+	// rejects "no", so a successful transfer here must skip the callback.
+	missing, reserved := u(0x2345)[12:], u(1)[12:]
+	appCall(w, c, 1, transfer, owner, missing, p4, u(1), text("no"))
+	appCall(w, c, 1, batch, owner, missing, vector(p4), vector(u(2)), text("no"))
+	appCall(w, c, 1, transfer, owner, reserved, p4, u(1), text("no"))
+	bal(missing, p4, 3)
+	bal(reserved, p4, 1)
+	bal(owner, p4, 76)
+	appReject(w, c, 1, batch, owner, op, vector(p1, p1), vector(u(30), u(30)), text(""))
+	bal(owner, p1, 48)
+	appCall(w, c, 1, transfer, owner, op, p1, u(2), text(""))
+	appCall(w, c, 0, approve, op, no)
+	appReject(w, c, 1, transfer, owner, op, p1, u(1), text(""))
+	appReject(w, c, 1, report, u(1), vector(bytes.Repeat([]byte{255}, 32), u(1), u(0)))
+	appRead(w, c, u(0), "payoutDenominator(byte[32])uint256", id)
+	appCall(w, c, 1, report, u(1), vector(u(2), u(1), u(0)))
+	appRead(w, c, u(3), "payoutDenominator(byte[32])uint256", id)
+	appRead(w, c, u(2), "payoutNumerators(byte[32],uint256)uint256", id, u(0))
+	appCall(w, c, 0, redeem, asset, root, id, vector(u(1), u(2), u(3), u(4), u(1)))
+	cash(996) // 920 + floor(46*2/3) + floor(48/3) + 30
+	bal(owner, p1, 0)
+	bal(owner, p2, 0)
+	bal(owner, p3, 0)
+	bal(owner, p4, 0)
+	appCall(w, c, 1, redeem, asset, root, id, partial)
+	appRead(w, token, u(1), "balanceOf(address)uint256", w.addrs[1][:])
+	appRead(w, token, u(3), "balanceOf(address)uint256", appAddr(c))
+
+	large := prepare(3, 256)
+	slots := make([][]byte, 256)
+	for i := range slots {
+		slots[i] = u(uint64(i))
+	}
+	appCall(w, c, 1, "reportPayoutChunks(byte[32],uint256[],uint256[],uint256[])void", u(3), vector(slots[:100]...), vector(slots[100:200]...), vector(slots[200:]...))
+	appRead(w, c, u(255), "payoutNumerators(byte[32],uint256)uint256", large, u(255))
+	appRead(w, c, u(32640), "payoutDenominator(byte[32])uint256", large)
+	// Exercise bit 255, the all-ones mask and both sides of the event boundary.
+	high := make([]byte, 32)
+	high[0] = 128
+	low := bytes.Repeat([]byte{255}, 32)
+	low[0] = 127
+	appCall(w, token, 0, "approve(address,uint256)bool", appAddr(c), u(128))
+	appCall(w, c, 0, split, asset, root, large, vector(high, low), u(128))
+	appCall(w, c, 0, redeem, asset, root, large, vector(high, low))
+	cash(996)
+	for _, n := range []int{28, 29} {
+		prepare(uint64(n), uint64(n))
+		event := joinedEvents(t, appCall(w, c, 1, report, u(uint64(n)), vector(slots[:n]...)))
+		if len(event) != 1 {
+			t.Fatal("resolution event")
+		}
+		if !bytes.HasSuffix([]byte(event[0]), vector(slots[:n]...)) {
+			t.Fatal("inline payouts")
+		}
+	}
+	ids, amounts := make([][]byte, 100), make([][]byte, 100)
+	for i := range ids {
+		ids[i] = u(uint64(i))
+		amounts[i] = u(0)
+	}
+	appCall(w, c, 0, batch, owner, op, vector(ids...), vector(amounts...), text(""))
+	many := prepare(42, 21)
+	for i := range 21 {
+		ids[i] = u(1 << i)
+		amounts[i] = u(1)
+	}
+	partition := vector(ids[:21]...)
+	appCall(w, token, 0, "approve(address,uint256)bool", appAddr(c), u(42))
+	appCall(w, c, 0, split, asset, root, many, partition, u(42))
+	appCall(w, c, 0, merge, asset, root, many, partition, u(21))
+	appCall(w, c, 1, report, u(42), vector(amounts[:21]...))
+	appCall(w, c, 0, redeem, asset, root, many, partition)
+	cash(996)
+	t.Logf("%d signed groups", len(w.records))
+	if out := os.Getenv("CTF_COMPARE"); out != "" {
+		writeHistory(w, token, c, receiver, out)
+	}
+
+	// A single ARC-4 return fits 31 balances. Keep one ledger snapshot by
+	// placing the next page in the same signed group. Use distinct final
+	// values so a missing, repeated or reordered page cannot pass.
+	const read = "balanceOfBatch(byte[20][],uint256[])uint256[]"
+	repeated := func(b []byte) []byte {
+		return append([]byte{0, 31}, bytes.Repeat(b, 31)...)
+	}
+	first := appGroup(w, c, 0, read, repeated(missing), repeated(p4))
+	last := appGroup(w, c, 0, read, vector(reserved), vector(p4))
+	resultPages := w.must("two balance pages", append(first, last...)...)
+	checkPage := func(i int, want []byte) {
+		t.Helper()
+		logs := resultPages.Txns[i].Txn.EvalDelta.Logs
+		if len(logs) != 1 || logs[0] != "\x15\x1f\x7c\x75"+string(want) {
+			t.Fatalf("balance page at group index %d: %x", i, logs)
+		}
+	}
+	checkPage(len(first)-1, repeated(u(3)))
+	checkPage(len(first)+len(last)-1, vector(u(1)))
+
+	// Omitting an existing receiver from the available resources must fail
+	// the lookup, never make the receiver appear to have no code.
+	withoutReceiver := w.app(0, method(transfer), owner, recv, p1, u(0), text("no"))
+	withoutReceiver.ApplicationID = c
+	withoutReceiver.Fee.Raw = 270000
+	if r := w.run("undeclared receiver", withoutReceiver); !strings.Contains(r.FailureMessage, "unavailable App") {
+		t.Fatalf("receiver reference check: %q", r.FailureMessage)
+	}
+}
+
+// Export actual signed application calls and their observed outputs. Omit
+// AVM-only deployment, funding and budget operations. The EVM program
+// receives no computed outputs as inputs to a contract call.
+func writeHistory(w *world, token, c, receiver basics.AppIndex, out string) {
+	t := w.t
+	type row struct {
+		Name       string
+		Token, OK  bool
+		Sender     []byte
+		Args, Logs [][]byte
+	}
+	var rows []row
+	for _, rec := range w.records {
+		var signed tx.SignedTxn
+		check(t, protocol.Decode(rec.Signed[len(rec.Signed)-1], &signed))
+		a := signed.Txn
+		if a.ApplicationID == 0 {
+			continue
+		}
+		name, _, ok := strings.Cut(rec.Name, "(")
+		if !ok || (a.ApplicationID != token && a.ApplicationID != c) {
+			t.Fatal(rec.Name)
+		}
+		r := row{Name: name, Token: a.ApplicationID == token, OK: rec.Failure == "", Sender: ctHash(a.Sender[:])[12:], Args: a.ApplicationArgs[1:]}
+		if r.Token {
+			for i, b := range r.Args {
+				if bytes.Equal(b, appAddr(c)) {
+					r.Args[i] = appWord(uint64(c))[12:]
+				} else if i == 0 || name == "allowance" {
+					r.Args[i] = ctHash(b)[12:]
+				}
+			}
+		}
+		if r.OK {
+			var data tx.ApplyData
+			check(t, protocol.Decode(rec.Result.Effects[len(rec.Result.Effects)-1], &data))
+			for _, line := range joinedEvents(t, data.EvalDelta) {
+				if r.Token && !bytes.HasPrefix(line, []byte{21, 31, 124, 117}) {
+					continue
+				}
+				r.Logs = append(r.Logs, line)
+			}
+		}
+		rows = append(rows, r)
+	}
+	data, err := json.Marshal(struct {
+		Token, Conditional, Receiver uint64
+		Owner                        []byte
+		Rows                         []row
+	}{uint64(token), uint64(c), uint64(receiver), ctHash(w.addrs[0][:])[12:], rows})
+	check(t, err)
+	check(t, os.WriteFile(out, data, 0600))
+}
+
+// Only consume logs from create-and-delete fragment writers directly
+// invoked by the parent app. Never splice in a token or receiver's events.
+func joinedEvents(t *testing.T, d tx.EvalDelta) [][]byte {
+	t.Helper()
+	var parts, logs [][]byte
+	for _, in := range d.InnerTxns {
+		a := in.Txn
+		if a.ApplicationID == 0 && a.OnCompletion == tx.DeleteApplicationOC && len(a.ApplicationArgs) == 2 && bytes.Equal(a.ApplicationArgs[0], unhex(method("fragment(byte[])void"))) {
+			if len(in.EvalDelta.Logs) != 1 || !bytes.Equal(a.ApplicationArgs[1], text(in.EvalDelta.Logs[0])) {
+				t.Fatal("invalid log fragment")
+			}
+			parts = append(parts, []byte(in.EvalDelta.Logs[0]))
+		}
+	}
+	for _, line := range d.Logs {
+		b := []byte(line)
+		if len(b) == 6 && bytes.Equal(b[:4], unhex(method("EventFragments(uint16)"))) {
+			n := int(binary.BigEndian.Uint16(b[4:]))
+			if n == 0 || n > len(parts) {
+				t.Fatal("invalid fragment count")
+			}
+			b = bytes.Join(parts[:n], nil)
+			parts = parts[n:]
+		}
+		logs = append(logs, b)
+	}
+	if len(parts) != 0 {
+		t.Fatal("unused fragments")
+	}
+	return logs
+}

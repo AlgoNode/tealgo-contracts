@@ -1,0 +1,1897 @@
+# SPDX-License-Identifier: BUSL-1.1
+# Derived from the Valar Smart Contracts, (c) 2025 Valar Solutions GmbH.
+# Licensor: Valar Solutions GmbH. License: Business Source License 1.1, see
+# the file LICENSE beside this one. Non-production use only. On 2029-01-15 at
+# the latest it changes to the GNU General Public License v2.0 or later.
+# Source: projects/valar-smart-contracts/smart_contracts, github.com/ValarStaking/valar
+# at a5331f52a0d7029f13f5c83abb9c32f1bb08f720.
+family,pc,site,why
+valar-delegator,320,return false,
+valar-delegator,327,noticeboard = 0,
+valar-delegator,331,validatorAd = 0,
+valar-delegator,337,general = ZeroBytes(96),
+valar-delegator,341,fee = 0,
+valar-delegator,345,partnerFee = 0,
+valar-delegator,352,balances = ZeroBytes(56),
+valar-delegator,356,manager = ZeroBytes(32),
+valar-delegator,361,beneficiary = ZeroBytes(32),
+valar-delegator,365,roundStart = 0,
+valar-delegator,368,roundEnd = 0,
+valar-delegator,372,roundEnded = 0,
+valar-delegator,376,dilution = 0,
+valar-delegator,384,selectionKey = ZeroBytes(32),
+valar-delegator,389,voteKey = ZeroBytes(32),
+valar-delegator,396,proofKey = ZeroBytes(64),
+valar-delegator,400,"state = ""\x00""",
+valar-delegator,404,conditions = ZeroBytes(32),
+valar-delegator,408,breaches = 0,
+valar-delegator,412,lastBreach = 0,
+valar-delegator,416,lastClaim = 0,
+valar-delegator,420,lastReport = 0,
+valar-delegator,507,-,the call has at least one argument
+valar-delegator,547,action,
+valar-delegator,551,creation,
+valar-delegator,552,txn.ApplicationArgs[1],
+valar-delegator,555,txn.ApplicationArgs[2],
+valar-delegator,558,txn.ApplicationArgs[3],
+valar-delegator,561,Btoi(txn.ApplicationArgs[3]),
+valar-delegator,575,action,
+valar-delegator,578,no application,
+valar-delegator,579,txn.ApplicationArgs[1],
+valar-delegator,582,txn.ApplicationArgs[2],
+valar-delegator,585,txn.ApplicationArgs[3],
+valar-delegator,588,txn.ApplicationArgs[4],
+valar-delegator,591,Btoi(txn.ApplicationArgs[4]),
+valar-delegator,600,action,
+valar-delegator,603,no application,
+valar-delegator,607,txn.GroupIndex - 1,
+valar-delegator,616,action,
+valar-delegator,619,no application,
+valar-delegator,620,txn.ApplicationArgs[1],
+valar-delegator,631,action,
+valar-delegator,634,no application,
+valar-delegator,648,action,
+valar-delegator,651,no application,
+valar-delegator,665,action,
+valar-delegator,668,no application,
+valar-delegator,669,txn.ApplicationArgs[1],
+valar-delegator,685,action,
+valar-delegator,688,no application,
+valar-delegator,702,action,
+valar-delegator,705,no application,
+valar-delegator,719,action,
+valar-delegator,722,no application,
+valar-delegator,736,action,
+valar-delegator,739,no application,
+valar-delegator,753,action,
+valar-delegator,756,no application,
+valar-delegator,770,action,
+valar-delegator,773,no application,
+valar-delegator,774,txn.ApplicationArgs[1],
+valar-delegator,792,action,
+valar-delegator,795,no application,
+valar-delegator,796,txn.ApplicationArgs[1],
+valar-delegator,812,action,
+valar-delegator,815,no application,
+valar-delegator,816,txn.ApplicationArgs[1],
+valar-delegator,819,Btoi(txn.ApplicationArgs[1]),
+valar-delegator,820,txn.ApplicationArgs[2],
+valar-delegator,823,Btoi(txn.ApplicationArgs[2]),
+valar-delegator,843,-,the key exists and the value is short
+valar-delegator,848,-,the key exists and the value is short
+valar-delegator,852,manager = owner,
+valar-delegator,857,beneficiary = who,
+valar-delegator,862,-,the key exists and the value is short
+valar-delegator,875,creator only,
+valar-delegator,879,state,
+valar-delegator,884,state,
+valar-delegator,889,conditions = hash,
+valar-delegator,893,general = terms,
+valar-delegator,898,balances = limits,
+valar-delegator,903,-,the key exists and the value is short
+valar-delegator,908,-,the same call has written the key
+valar-delegator,911,now + rounds,
+valar-delegator,914,-,the key exists and the value is short
+valar-delegator,919,-,the same call has read the key before
+valar-delegator,923,-,the key exists and the value is short
+valar-delegator,927,-,the same call has written the key
+valar-delegator,928,"ExtractUint64(general, at)",
+valar-delegator,935,-,the same call has written the key
+valar-delegator,940,-,the same call has read the key before
+valar-delegator,947,-,the key exists and the value is short
+valar-delegator,951,-,the same call has read the key before
+valar-delegator,952,"ExtractUint64(general, at)",
+valar-delegator,959,-,the same call has read the key before
+valar-delegator,964,-,the same call has read the key before
+valar-delegator,971,-,the key exists and the value is short
+valar-delegator,974,-,a longer part has been read
+valar-delegator,993,-,the application itself is available
+valar-delegator,995,Asset: token,
+valar-delegator,1003,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: to, Asset: token, Fee: 0})",
+valar-delegator,1008,-,the key exists and the value is short
+valar-delegator,1017,until - since,
+valar-delegator,1020,each * (until - since),
+valar-delegator,1034,creator only,
+valar-delegator,1038,state,
+valar-delegator,1043,state,
+valar-delegator,1047,general,
+valar-delegator,1048,"ExtractUint64(general, at)",
+valar-delegator,1056,fee,
+valar-delegator,1057,term(feeSetup) + fee,
+valar-delegator,1061,-,the same call has read the key before
+valar-delegator,1062,"ExtractUint64(general, at)",
+valar-delegator,1070,partnerFee,
+valar-delegator,1071,term(partnerSetup) + partnerFee,
+valar-delegator,1072,term(feeSetup) + fee + (term(partnerSetup) + partnerFee),
+valar-delegator,1092,payment receiver,
+valar-delegator,1096,-,the same call has read the key before
+valar-delegator,1097,-,a longer part has been read
+valar-delegator,1103,payment asset,
+valar-delegator,1109,payment amount,
+valar-delegator,1117,payment or transfer,
+valar-delegator,1125,payment receiver,
+valar-delegator,1129,-,the same call has read the key before
+valar-delegator,1130,-,a longer part has been read
+valar-delegator,1139,payment asset,
+valar-delegator,1145,payment amount,
+valar-delegator,1151,not eligible,
+valar-delegator,1155,-,the key exists and the value is short
+valar-delegator,1170,beneficiary,
+valar-delegator,1171,"AsAddress(beneficiary)|AccountParam(AsAddress(beneficiary), AcctBalance)",
+valar-delegator,1173,beneficiary without balance,
+valar-delegator,1178,balances,
+valar-delegator,1179,"ExtractUint64(balances, at)",
+valar-delegator,1201,-,the same call has read the key before
+valar-delegator,1202,"Extract(balances, gates, 32)",
+valar-delegator,1221,-,the index is below two
+valar-delegator,1226,-,the index is below two
+valar-delegator,1230,-,the index is below two
+valar-delegator,1248,-,the same call has read the key before
+valar-delegator,1251,"Holding(AsAddress(beneficiary), token, AssetBalance)",
+valar-delegator,1262,-,the same call has read the key before
+valar-delegator,1265,-,the same call has read this holding before
+valar-delegator,1270,-,the branch has found it
+valar-delegator,1284,-,the index is below two
+valar-delegator,1314,-,the index is below two
+valar-delegator,1337,creator only,
+valar-delegator,1341,state,
+valar-delegator,1345,state,
+valar-delegator,1349,manager,
+valar-delegator,1353,manager,
+valar-delegator,1360,roundStart,
+valar-delegator,1364,general,
+valar-delegator,1365,"ExtractUint64(general, at)",
+valar-delegator,1369,roundStart + term(roundsSetup),
+valar-delegator,1373,-,the same call has read the key before
+valar-delegator,1374,"ExtractUint64(general, at)",
+valar-delegator,1378,roundStart + term(roundsSetup) + term(roundsConfirm),
+valar-delegator,1380,confirmed too late,
+valar-delegator,1385,beneficiary,
+valar-delegator,1386,"AsAddress(beneficiary)|AccountParam(AsAddress(beneficiary), AcctIncentiveEligible)",
+valar-delegator,1389,not registered for incentives,
+valar-delegator,1394,-,the key exists and the value is short
+valar-delegator,1398,-,the key exists and the value is short
+valar-delegator,1402,-,the key exists and the value is short
+valar-delegator,1412,creator only,
+valar-delegator,1416,state,
+valar-delegator,1420,state,
+valar-delegator,1427,roundStart,
+valar-delegator,1431,general,
+valar-delegator,1432,"ExtractUint64(general, at)",
+valar-delegator,1436,roundStart + term(roundsSetup),
+valar-delegator,1440,-,the same call has read the key before
+valar-delegator,1441,"ExtractUint64(general, at)",
+valar-delegator,1445,roundStart + term(roundsSetup) + term(roundsConfirm),
+valar-delegator,1447,still time to confirm,
+valar-delegator,1451,-,the same call has read the key before
+valar-delegator,1452,-,a longer part has been read
+valar-delegator,1460,fee,
+valar-delegator,1465,partnerFee,
+valar-delegator,1466,fee+partnerFee,
+valar-delegator,1474,-,the key exists and the value is short
+valar-delegator,1479,-,the key exists and the value is short
+valar-delegator,1483,-,the same call has read the key before
+valar-delegator,1599,manager,
+valar-delegator,1602,"AsAddress(manager)|Holding(who, token, AssetBalance)",
+valar-delegator,1612,-,the same call has read the key before
+valar-delegator,1615,-,the same call has read this holding before
+valar-delegator,1617,-,the branch has found it
+valar-delegator,1624,-,the same call has read the key before
+valar-delegator,1627,-,the same call has read this holding before
+valar-delegator,1629,-,the branch has found it
+valar-delegator,1640,-,the same call has read the key before
+valar-delegator,1645,-,the account was read before
+valar-delegator,1649,-,the asset was read before
+valar-delegator,1657,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: to, Asset: token, Fee: 0})",
+valar-delegator,1664,manager,
+valar-delegator,1665,AsAddress(manager)|Balance(to),
+valar-delegator,1676,-,the same call has read the key before
+valar-delegator,1681,-,the account was read before
+valar-delegator,1689,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Fee: 0})",
+valar-delegator,1699,creator only,
+valar-delegator,1703,state,
+valar-delegator,1707,state,
+valar-delegator,1714,roundStart,
+valar-delegator,1718,general,
+valar-delegator,1719,"ExtractUint64(general, at)",
+valar-delegator,1723,roundStart+term(roundsSetup),
+valar-delegator,1725,still time to submit,
+valar-delegator,1729,-,the same call has read the key before
+valar-delegator,1730,-,a longer part has been read
+valar-delegator,1737,-,the same call has read the key before
+valar-delegator,1738,-,a longer part has been read
+valar-delegator,1746,fee,
+valar-delegator,1747,term(feeSetup)+fee,
+valar-delegator,1751,-,the same call has read the key before
+valar-delegator,1752,-,a longer part has been read
+valar-delegator,1760,partnerFee,
+valar-delegator,1761,term(partnerSetup)+partnerFee,
+valar-delegator,1762,term(feeSetup)+fee+(term(partnerSetup)+partnerFee),
+valar-delegator,1769,-,the key exists and the value is short
+valar-delegator,1774,-,the key exists and the value is short
+valar-delegator,1778,-,the same call has read the key before
+valar-delegator,1891,creator only,
+valar-delegator,1895,state,
+valar-delegator,1899,state,
+valar-delegator,1902,"Extract(info, 152, 32)",
+valar-delegator,1909,beneficiary,
+valar-delegator,1911,key beneficiary,
+valar-delegator,1914,-,a longer part has been read
+valar-delegator,1921,roundStart,
+valar-delegator,1924,first round,
+valar-delegator,1927,-,a longer part has been read
+valar-delegator,1933,roundEnd,
+valar-delegator,1936,last round,
+valar-delegator,1939,-,a longer part has been read
+valar-delegator,1946,-,the key exists and the value is short
+valar-delegator,1949,-,a longer part has been read
+valar-delegator,1955,-,the key exists and the value is short
+valar-delegator,1958,-,a longer part has been read
+valar-delegator,1964,-,the key exists and the value is short
+valar-delegator,1967,-,a longer part has been read
+valar-delegator,1973,-,the key exists and the value is short
+valar-delegator,1980,-,the same call has read the key before
+valar-delegator,1984,general,
+valar-delegator,1985,"ExtractUint64(general, at)",
+valar-delegator,1989,roundStart+term(roundsSetup),
+valar-delegator,1991,submitted too late,
+valar-delegator,1995,-,the same call has read the key before
+valar-delegator,1996,-,a longer part has been read
+valar-delegator,2003,-,the same call has read the key before
+valar-delegator,2004,-,a longer part has been read
+valar-delegator,2014,-,the key exists and the value is short
+valar-delegator,2018,manager,
+valar-delegator,2130,-,the same call has read the key before
+valar-delegator,2131,-,a longer part has been read
+valar-delegator,2143,validatorAd,
+valar-delegator,2151,noticeboard,
+valar-delegator,2155,-,the same call has read the key before
+valar-delegator,2156,-,a longer part has been read
+valar-delegator,2163,-,the same call has read the key before
+valar-delegator,2164,-,a longer part has been read
+valar-delegator,2187,"Holding(app.Address, token, AssetBalance)",
+valar-delegator,2189,not opted in,
+valar-delegator,2194,amount+forPartner,
+valar-delegator,2196,insufficient balance,
+valar-delegator,2201,-,the same call has read this holding before
+valar-delegator,2203,-,the branch has found it
+valar-delegator,2205,frozen,
+valar-delegator,2208,"AppParam(id, AppAddress)",
+valar-delegator,2210,application is missing,
+valar-delegator,2212,"Holding(who, token, AssetBalance)",
+valar-delegator,2221,-,the same call has read this application before
+valar-delegator,2223,-,the same call has read this application before
+valar-delegator,2226,-,the same call has read this holding before
+valar-delegator,2228,-,the branch has found it
+valar-delegator,2235,-,the same call has read this application before
+valar-delegator,2237,-,the same call has read this application before
+valar-delegator,2240,-,a longer part has been read
+valar-delegator,2246,-,the account of a named application is available
+valar-delegator,2250,-,the asset was read before
+valar-delegator,2258,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: to, Asset: token, Fee: 0})",
+valar-delegator,2261,"AppParam(id, AppAddress)",
+valar-delegator,2263,application is missing,
+valar-delegator,2266,"Holding(who, token, AssetBalance)",
+valar-delegator,2275,-,the same call has read this application before
+valar-delegator,2277,-,the same call has read this application before
+valar-delegator,2280,-,the same call has read this holding before
+valar-delegator,2282,-,the branch has found it
+valar-delegator,2289,-,the same call has read this application before
+valar-delegator,2291,-,the same call has read this application before
+valar-delegator,2294,-,a longer part has been read
+valar-delegator,2300,-,the account of a named application is available
+valar-delegator,2304,-,the asset was read before
+valar-delegator,2312,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: to, Asset: token, Fee: 0})",
+valar-delegator,2325,"Holding(who, token, AssetBalance)",
+valar-delegator,2336,-,the same call has read this holding before
+valar-delegator,2338,-,the branch has found it
+valar-delegator,2349,-,the account was read before
+valar-delegator,2353,-,the asset was read before
+valar-delegator,2361,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: to, Asset: token, Fee: 0})",
+valar-delegator,2367,-,the application itself is available
+valar-delegator,2369,no balance,
+valar-delegator,2372,-,the application itself is available
+valar-delegator,2374,-,the balance was found before
+valar-delegator,2375,-,an account is never below its minimum
+valar-delegator,2380,amount+forPartner,
+valar-delegator,2382,insufficient algo,
+valar-delegator,2386,"AppParam(id, AppAddress)",
+valar-delegator,2388,application is missing,
+valar-delegator,2394,-,a longer part has been read
+valar-delegator,2400,-,the account of a named application is available
+valar-delegator,2408,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Fee: 0})",
+valar-delegator,2412,"AppParam(id, AppAddress)",
+valar-delegator,2414,application is missing,
+valar-delegator,2416,-,a longer part has been read
+valar-delegator,2422,-,the account of a named application is available
+valar-delegator,2430,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Fee: 0})",
+valar-delegator,2441,Balance(partner),
+valar-delegator,2455,-,the account was read before
+valar-delegator,2463,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Fee: 0})",
+valar-delegator,2481,"MulDiv(amount, term(commission), 1_000_000)",
+valar-delegator,2486,amount - platform,
+valar-delegator,2507,creator only,
+valar-delegator,2511,state,
+valar-delegator,2515,state,
+valar-delegator,2519,roundEnd,
+valar-delegator,2523,already expired,
+valar-delegator,2528,lastBreach,
+valar-delegator,2533,balances,
+valar-delegator,2534,"ExtractUint64(balances, at)",
+valar-delegator,2538,lastBreach+limit(breachRounds),
+valar-delegator,2542,too early after the last breach,
+valar-delegator,2549,still eligible,
+valar-delegator,2554,breaches,
+valar-delegator,2556,breaches + 1,
+valar-delegator,2560,-,the key exists and the value is short
+valar-delegator,2565,-,the key exists and the value is short
+valar-delegator,2676,-,the same call has read the key before
+valar-delegator,2677,-,a longer part has been read
+valar-delegator,2684,-,the same call has read the key before
+valar-delegator,2694,-,the key exists and the value is short
+valar-delegator,2699,-,the key exists and the value is short
+valar-delegator,2816,manager,
+valar-delegator,2837,creator only,
+valar-delegator,2841,state,
+valar-delegator,2845,state,
+valar-delegator,2850,lastClaim,
+valar-delegator,2854,already claimed,
+valar-delegator,2860,roundEnd,
+valar-delegator,2868,-,the same call has read the key before
+valar-delegator,2877,general,
+valar-delegator,2878,"ExtractUint64(general, at)",
+valar-delegator,2886,-,the same call has read the key before
+valar-delegator,2896,-,the same call has read the key before
+valar-delegator,2897,"ExtractUint64(general, at)",
+valar-delegator,2905,-,the same call has read the key before
+valar-delegator,2919,-,the key exists and the value is short
+valar-delegator,2933,creator only,
+valar-delegator,2937,state,
+valar-delegator,2947,-,the same call has read the key before
+valar-delegator,2957,-,the same call has read the key before
+valar-delegator,2969,state,
+valar-delegator,2973,general,
+valar-delegator,2974,"ExtractUint64(general, at)",
+valar-delegator,2980,algo cannot be frozen,
+valar-delegator,2984,-,the same call has read the key before
+valar-delegator,2985,-,a longer part has been read
+valar-delegator,2994,-,the same call has read the key before
+valar-delegator,2995,"ExtractUint64(general, at)",
+valar-delegator,3004,-,the same call has read the key before
+valar-delegator,3005,-,a longer part has been read
+valar-delegator,3014,-,the same call has read the key before
+valar-delegator,3015,"ExtractUint64(general, at)",
+valar-delegator,3024,-,the same call has read the key before
+valar-delegator,3025,-,a longer part has been read
+valar-delegator,3035,"Holding(app.Address, token, AssetFrozen)",
+valar-delegator,3037,not opted in,
+valar-delegator,3044,-,the same call has read the key before
+valar-delegator,3055,fee,
+valar-delegator,3058,fee + first,
+valar-delegator,3063,partnerFee,
+valar-delegator,3066,partnerFee + partnerFirst,
+valar-delegator,3067,fee + first + (partnerFee + partnerFirst),
+valar-delegator,3072,-,the same call has read this holding before
+valar-delegator,3074,-,the same call has found it before
+valar-delegator,3076,enough funds,
+valar-delegator,3083,-,the same call has read the key before
+valar-delegator,3094,fee,
+valar-delegator,3099,partnerFee,
+valar-delegator,3100,fee + first + (partnerFee + partnerFirst),
+valar-delegator,3105,-,the same call has read this holding before
+valar-delegator,3107,-,the same call has found it before
+valar-delegator,3109,enough funds,
+valar-delegator,3116,-,the same call has read the key before
+valar-delegator,3128,roundEnd,
+valar-delegator,3141,-,the same call has read the key before
+valar-delegator,3146,lastClaim,
+valar-delegator,3160,-,the same call has read the key before
+valar-delegator,3170,-,each part is below 2**64 / 1000
+valar-delegator,3175,-,the same call has read this holding before
+valar-delegator,3177,-,the same call has found it before
+valar-delegator,3179,enough funds,
+valar-delegator,3184,-,the key exists and the value is short
+valar-delegator,3189,-,the key exists and the value is short
+valar-delegator,3193,manager,
+valar-delegator,3308,creator only,
+valar-delegator,3312,state,
+valar-delegator,3316,state,
+valar-delegator,3320,roundEnd,
+valar-delegator,3324,already expired,
+valar-delegator,3329,beneficiary,
+valar-delegator,3330,"AsAddress(beneficiary)|AccountParam(AsAddress(beneficiary), AcctIncentiveEligible)",
+valar-delegator,3334,not suspended,
+valar-delegator,3342,-,the key exists and the value is short
+valar-delegator,3347,-,the key exists and the value is short
+valar-delegator,3351,manager,
+valar-delegator,3465,creator only,
+valar-delegator,3469,state,
+valar-delegator,3473,state,
+valar-delegator,3477,roundEnd,
+valar-delegator,3481,not yet expired,
+valar-delegator,3489,-,the key exists and the value is short
+valar-delegator,3494,-,the key exists and the value is short
+valar-delegator,3498,manager,
+valar-delegator,3612,creator only,
+valar-delegator,3616,state,
+valar-delegator,3620,state,
+valar-delegator,3624,manager,
+valar-delegator,3628,manager,
+valar-delegator,3632,roundEnd,
+valar-delegator,3636,already expired,
+valar-delegator,3644,-,the key exists and the value is short
+valar-delegator,3649,-,the key exists and the value is short
+valar-delegator,3659,creator only,
+valar-delegator,3663,state,
+valar-delegator,3670,not ended,
+valar-delegator,3674,manager,
+valar-delegator,3678,manager,
+valar-delegator,3682,general,
+valar-delegator,3683,"ExtractUint64(general, at)",
+valar-delegator,3693,-,the application itself is available
+valar-delegator,3695,no balance,
+valar-delegator,3698,-,the application itself is available
+valar-delegator,3700,-,the balance was found before
+valar-delegator,3701,-,an account is never below its minimum
+valar-delegator,3707,-,the same call has read the key before
+valar-delegator,3708,AsAddress(manager)|Receiver: to,
+valar-delegator,3718,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: to, Fee: 0})",
+valar-delegator,3729,"Holding(app.Address, token, AssetBalance)",
+valar-delegator,3737,not opted in,
+valar-delegator,3742,-,the same call has read the key before
+valar-delegator,3746,-,the same call has read the key before
+valar-delegator,3747,AsAddress(manager)|AssetCloseTo: to,
+valar-delegator,3749,-,the account was used before
+valar-delegator,3753,-,the asset was read before
+valar-delegator,3761,"itxn.Submit(itxn.AssetTransfer{AssetCloseTo: to, Receiver: to, Amount: left, Asset: token, Fee: 0})",
+valar-delegator,3766,-,the same call has read the key before
+valar-delegator,3770,-,the same call has read the key before
+valar-delegator,3771,-,the account was used before
+valar-delegator,3776,-,the account was used before
+valar-delegator,3784,"itxn.Submit(itxn.Payment{CloseRemainderTo: last, Amount: 0, Receiver: last, Fee: 0})",
+valar-delegator,3800,creator only,
+valar-delegator,3804,state,
+valar-delegator,3808,state,
+valar-delegator,3813,global.Round+before,
+valar-delegator,3817,roundEnd,
+valar-delegator,3819,too soon to report,
+valar-delegator,3823,-,the same call has read the key before
+valar-delegator,3827,already expired,
+valar-delegator,3834,lastReport,
+valar-delegator,3837,lastReport+period,
+valar-delegator,3839,too soon to report again,
+valar-delegator,3844,-,the key exists and the value is short
+valar-delegator,3848,manager,
+valar-ad,207,return false,
+valar-ad,214,noticeboard = 0,
+valar-ad,222,conditions = ZeroBytes(32),
+valar-ad,230,times = ZeroBytes(40),
+valar-ad,234,prices = ZeroBytes(40),
+valar-ad,242,stakes = ZeroBytes(16),
+valar-ad,247,gating = ZeroBytes(32),
+valar-ad,251,warnings = ZeroBytes(16),
+valar-ad,255,owner = ZeroBytes(32),
+valar-ad,260,manager = ZeroBytes(32),
+valar-ad,268,info = ZeroBytes(120),
+valar-ad,273,"state = ""\x00""",
+valar-ad,277,active = 0,
+valar-ad,281,mostActive = 0,
+valar-ad,288,contracts = ZeroBytes(112),
+valar-ad,292,earned = 0,
+valar-ad,296,generated = 0,
+valar-ad,300,tokens = 0,
+valar-ad,442,-,the call has at least one argument
+valar-ad,504,action,
+valar-ad,508,creation,
+valar-ad,509,txn.ApplicationArgs[1],
+valar-ad,524,action,
+valar-ad,527,no application,
+valar-ad,528,txn.ApplicationArgs[1],
+valar-ad,531,txn.ApplicationArgs[2],
+valar-ad,534,txn.ApplicationArgs[3],
+valar-ad,537,txn.ApplicationArgs[4],
+valar-ad,540,Btoi(txn.ApplicationArgs[4]),
+valar-ad,551,action,
+valar-ad,554,no application,
+valar-ad,555,txn.ApplicationArgs[1],
+valar-ad,566,action,
+valar-ad,569,no application,
+valar-ad,570,txn.ApplicationArgs[1],
+valar-ad,573,txn.ApplicationArgs[2],
+valar-ad,584,action,
+valar-ad,587,no application,
+valar-ad,588,txn.ApplicationArgs[1],
+valar-ad,591,txn.ApplicationArgs[2],
+valar-ad,602,action,
+valar-ad,605,no application,
+valar-ad,606,txn.ApplicationArgs[1],
+valar-ad,609,txn.ApplicationArgs[2],
+valar-ad,612,txn.ApplicationArgs[3],
+valar-ad,615,txn.ApplicationArgs[4],
+valar-ad,618,txn.ApplicationArgs[5],
+valar-ad,621,txn.ApplicationArgs[6],
+valar-ad,624,txn.ApplicationArgs[7],
+valar-ad,630,txn.GroupIndex - back,
+valar-ad,636,payment,
+valar-ad,645,action,
+valar-ad,648,no application,
+valar-ad,649,txn.ApplicationArgs[1],
+valar-ad,652,txn.ApplicationArgs[2],
+valar-ad,655,Btoi(txn.ApplicationArgs[2]),
+valar-ad,668,action,
+valar-ad,671,no application,
+valar-ad,672,txn.ApplicationArgs[1],
+valar-ad,675,txn.ApplicationArgs[2],
+valar-ad,678,Btoi(txn.ApplicationArgs[2]),
+valar-ad,687,action,
+valar-ad,690,no application,
+valar-ad,691,txn.ApplicationArgs[1],
+valar-ad,694,txn.ApplicationArgs[2],
+valar-ad,697,Btoi(txn.ApplicationArgs[2]),
+valar-ad,701,txn.GroupIndex - back,
+valar-ad,707,payment,
+valar-ad,716,action,
+valar-ad,719,no application,
+valar-ad,720,txn.ApplicationArgs[1],
+valar-ad,723,txn.ApplicationArgs[2],
+valar-ad,726,Btoi(txn.ApplicationArgs[2]),
+valar-ad,727,txn.ApplicationArgs[3],
+valar-ad,730,text[2:],
+valar-ad,741,action,
+valar-ad,744,no application,
+valar-ad,745,txn.ApplicationArgs[1],
+valar-ad,756,action,
+valar-ad,759,no application,
+valar-ad,760,txn.ApplicationArgs[1],
+valar-ad,763,txn.ApplicationArgs[2],
+valar-ad,766,txn.ApplicationArgs[3],
+valar-ad,769,Btoi(txn.ApplicationArgs[3]),
+valar-ad,770,txn.ApplicationArgs[4],
+valar-ad,773,Btoi(txn.ApplicationArgs[4]),
+valar-ad,774,txn.ApplicationArgs[5],
+valar-ad,777,txn.ApplicationArgs[6],
+valar-ad,784,txn.GroupIndex - back,
+valar-ad,790,payment,
+valar-ad,794,-,an earlier subtraction covers this
+valar-ad,807,action,
+valar-ad,810,no application,
+valar-ad,811,txn.ApplicationArgs[1],
+valar-ad,814,txn.ApplicationArgs[arg],
+valar-ad,817,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,818,txn.Applications[at],
+valar-ad,828,action,
+valar-ad,831,no application,
+valar-ad,832,txn.ApplicationArgs[arg],
+valar-ad,835,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,836,txn.Applications[at],
+valar-ad,850,action,
+valar-ad,853,no application,
+valar-ad,854,txn.ApplicationArgs[arg],
+valar-ad,857,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,858,txn.Applications[at],
+valar-ad,872,action,
+valar-ad,875,no application,
+valar-ad,876,txn.ApplicationArgs[1],
+valar-ad,879,txn.ApplicationArgs[2],
+valar-ad,882,Btoi(txn.ApplicationArgs[2]),
+valar-ad,883,txn.Applications[at],
+valar-ad,885,txn.ApplicationArgs[3],
+valar-ad,900,action,
+valar-ad,903,no application,
+valar-ad,904,txn.ApplicationArgs[arg],
+valar-ad,907,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,908,txn.Applications[at],
+valar-ad,922,action,
+valar-ad,925,no application,
+valar-ad,926,txn.ApplicationArgs[arg],
+valar-ad,929,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,930,txn.Applications[at],
+valar-ad,944,action,
+valar-ad,947,no application,
+valar-ad,948,txn.ApplicationArgs[arg],
+valar-ad,951,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,952,txn.Applications[at],
+valar-ad,966,action,
+valar-ad,969,no application,
+valar-ad,970,txn.ApplicationArgs[arg],
+valar-ad,973,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,974,txn.Applications[at],
+valar-ad,988,action,
+valar-ad,991,no application,
+valar-ad,992,txn.ApplicationArgs[arg],
+valar-ad,995,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,996,txn.Applications[at],
+valar-ad,1010,action,
+valar-ad,1013,no application,
+valar-ad,1014,txn.ApplicationArgs[1],
+valar-ad,1017,txn.ApplicationArgs[arg],
+valar-ad,1020,Btoi(txn.ApplicationArgs[arg]),
+valar-ad,1021,txn.Applications[at],
+valar-ad,1031,action,
+valar-ad,1034,no application,
+valar-ad,1035,txn.ApplicationArgs[1],
+valar-ad,1038,txn.ApplicationArgs[2],
+valar-ad,1041,Btoi(txn.ApplicationArgs[2]),
+valar-ad,1042,txn.Applications[at],
+valar-ad,1056,action,
+valar-ad,1059,no application,
+valar-ad,1060,txn.ApplicationArgs[1],
+valar-ad,1063,Btoi(txn.ApplicationArgs[1]),
+valar-ad,1064,txn.ApplicationArgs[2],
+valar-ad,1067,Btoi(txn.ApplicationArgs[2]),
+valar-ad,1068,txn.ApplicationArgs[3],
+valar-ad,1071,Btoi(txn.ApplicationArgs[3]),
+valar-ad,1072,txn.Applications[at],
+valar-ad,1086,action,
+valar-ad,1089,no application,
+valar-ad,1095,action,
+valar-ad,1098,no application,
+valar-ad,1099,txn.ApplicationArgs[1],
+valar-ad,1102,Btoi(txn.ApplicationArgs[1]),
+valar-ad,1121,-,the key exists and the value is short
+valar-ad,1125,owner = who,
+valar-ad,1129,-,the key exists and the value is short
+valar-ad,1142,creator only,
+valar-ad,1146,state,
+valar-ad,1156,-,the same call has read the key before
+valar-ad,1166,-,the same call has read the key before
+valar-ad,1178,without terms,
+valar-ad,1182,owner,
+valar-ad,1186,owner,
+valar-ad,1191,manager = next,
+valar-ad,1197,too many contracts,
+valar-ad,1202,-,the key exists and the value is short
+valar-ad,1206,"GetBit(live, 0)",
+valar-ad,1213,-,the key exists and the value is short
+valar-ad,1221,-,the key exists and the value is short
+valar-ad,1231,creator only,
+valar-ad,1235,owner,
+valar-ad,1239,owner,
+valar-ad,1244,active,
+valar-ad,1246,active contracts,
+valar-ad,1251,tokens,
+valar-ad,1253,assets remain,
+valar-ad,1256,-,the application itself is available
+valar-ad,1258,no balance,
+valar-ad,1261,-,the application itself is available
+valar-ad,1263,-,the balance was found before
+valar-ad,1264,-,an account is never below its minimum
+valar-ad,1266,algo remains,
+valar-ad,1268,BoxDelete(template),
+valar-ad,1269,no template,
+valar-ad,1273,-,the same call has read the key before
+valar-ad,1276,AsAddress(owner)|CloseRemainderTo: last,
+valar-ad,1281,-,the account was used before
+valar-ad,1289,"itxn.Submit(itxn.Payment{CloseRemainderTo: last, Amount: 0, Receiver: last, Fee: 0})",
+valar-ad,1299,creator only,
+valar-ad,1303,state,
+valar-ad,1313,-,the same call has read the key before
+valar-ad,1325,state,
+valar-ad,1330,manager,
+valar-ad,1334,manager,
+valar-ad,1338,"GetBit(on, 0)",
+valar-ad,1345,-,the key exists and the value is short
+valar-ad,1352,-,the key exists and the value is short
+valar-ad,1362,creator only,
+valar-ad,1366,owner,
+valar-ad,1370,owner,
+valar-ad,1376,info = about,
+valar-ad,1387,creator only,
+valar-ad,1391,owner,
+valar-ad,1395,owner,
+valar-ad,1398,-,the application itself is available
+valar-ad,1400,no balance,
+valar-ad,1403,"ExtractUint64(data, at)",
+valar-ad,1408,-,a longer part has been read
+valar-ad,1414,-,a longer part has been read
+valar-ad,1418,"number(time, roundsSetup)+number(time, roundsConfirm)",
+valar-ad,1423,duration below setup,
+valar-ad,1426,"ExtractUint64(data, at)",
+valar-ad,1430,duration limits,
+valar-ad,1433,"ExtractUint64(data, at)",
+valar-ad,1439,gratis stake,
+valar-ad,1442,"ExtractUint64(data, at)",
+valar-ad,1449,already over,
+valar-ad,1454,conditions = hash,
+valar-ad,1459,times = time,
+valar-ad,1464,prices = price,
+valar-ad,1469,stakes = stake,
+valar-ad,1474,gating = gates,
+valar-ad,1479,warnings = warning,
+valar-ad,1482,"ExtractUint64(data, at)",
+valar-ad,1500,BoxLen(name),
+valar-ad,1512,-,the application itself is available
+valar-ad,1516,Asset: token,
+valar-ad,1525,"itxn.Submit(itxn.AssetTransfer{Amount: 0, Receiver: app.Address, Asset: token, Fee: 0})",
+valar-ad,1546,-,the same call has used this box before
+valar-ad,1551,tokens,
+valar-ad,1553,tokens++,
+valar-ad,1557,-,the key exists and the value is short
+valar-ad,1565,payment receiver,
+valar-ad,1568,-,the application itself is available
+valar-ad,1570,-,the balance was found before
+valar-ad,1573,-,the minimum balance does not fall in this call
+valar-ad,1579,payment amount,
+valar-ad,1583,state,
+valar-ad,1594,-,the key exists and the value is short
+valar-ad,1604,creator only,
+valar-ad,1608,owner,
+valar-ad,1612,owner,
+valar-ad,1622,"Holding(app.Address, token, AssetBalance)",
+valar-ad,1628,not opted in,
+valar-ad,1634,AsAddress(who)|Receiver: AsAddress(who),
+valar-ad,1638,-,the asset was read before
+valar-ad,1647,"itxn.Submit(itxn.AssetTransfer{Amount: amount, Receiver: AsAddress(who), Asset: token, Fee: 0})",
+valar-ad,1653,-,the application itself is available
+valar-ad,1655,no balance,
+valar-ad,1658,-,the application itself is available
+valar-ad,1660,-,the balance was found before
+valar-ad,1661,-,an account is never below its minimum
+valar-ad,1668,AsAddress(who)|Receiver: AsAddress(who),
+valar-ad,1676,"itxn.Submit(itxn.Payment{Amount: amount, Receiver: AsAddress(who), Fee: 0})",
+valar-ad,1687,creator only,
+valar-ad,1691,owner,
+valar-ad,1695,owner,
+valar-ad,1700,active,
+valar-ad,1702,active contracts,
+valar-ad,1711,BoxLen(name),
+valar-ad,1714,unknown asset,
+valar-ad,1715,-,the same call has used this box before
+valar-ad,1716,-,the same call has used this box before
+valar-ad,1721,tokens,
+valar-ad,1723,tokens--,
+valar-ad,1727,-,the key exists and the value is short
+valar-ad,1731,AsAddress(who)|AssetCloseTo: to,
+valar-ad,1738,-,the account was used before
+valar-ad,1742,Asset: token,
+valar-ad,1751,"itxn.Submit(itxn.AssetTransfer{AssetCloseTo: to, Amount: 0, Receiver: to, Asset: token, Fee: 0})",
+valar-ad,1761,creator only,
+valar-ad,1765,owner,
+valar-ad,1769,owner,
+valar-ad,1772,-,the application itself is available
+valar-ad,1774,no balance,
+valar-ad,1778,state,
+valar-ad,1782,state,
+valar-ad,1786,"BoxCreate(template, size)",
+valar-ad,1787,template exists,
+valar-ad,1791,-,the key exists and the value is short
+valar-ad,1794,-,the application itself is available
+valar-ad,1796,-,the balance was found before
+valar-ad,1798,-,the minimum balance does not fall in this call
+valar-ad,1806,payment receiver,
+valar-ad,1812,payment amount,
+valar-ad,1822,creator only,
+valar-ad,1826,owner,
+valar-ad,1830,owner,
+valar-ad,1834,state,
+valar-ad,1838,state,
+valar-ad,1844,"BoxReplace(template, offset, data)",
+valar-ad,1854,creator only,
+valar-ad,1858,owner,
+valar-ad,1862,owner,
+valar-ad,1866,state,
+valar-ad,1870,state,
+valar-ad,1874,-,the key exists and the value is short
+valar-ad,1891,creator only,
+valar-ad,1895,state,
+valar-ad,1899,state,
+valar-ad,1902,-,the application itself is available
+valar-ad,1904,no balance,
+valar-ad,1906,BoxLen(template),
+valar-ad,1907,no template,
+valar-ad,1918,-,the same call has used this box before
+valar-ad,1922,-,the same call has used this box before
+valar-ad,1923,-,the same call has used this box before
+valar-ad,1926,-,the same call has used this box before
+valar-ad,1932,"BoxExtract(template, first, size-first)",
+valar-ad,1937,-,the same call has used this box before
+valar-ad,1938,-,the same call has used this box before
+valar-ad,1943,-,the same call has used this box before
+valar-ad,1953,noticeboard,
+valar-ad,2005,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ExtraProgramPages: 1, GlobalNumByteSlice: 9, GlobalNumUint: 12, ClearStateProgram: clearProgram, ApprovalProgramPages: []bytes{head, rest}, ApplicationArgs: []bytes{Selector(""contract_create(address,address,uint64)uint64""), delegator, beneficiary, Itob(noticeboard)}})",
+valar-ad,2009,last[4:],
+valar-ad,2013,-,a longer part has been read
+valar-ad,2018,no result,
+valar-ad,2019,"Btoi(returned(InnerField(0, LastLog)))",
+valar-ad,2027,-,both are small
+valar-ad,2033,"AppParam(id, AppAddress)",
+valar-ad,2035,application is missing,
+valar-ad,2036,-,the account of a named application is available
+valar-ad,2046,"itxn.Submit(itxn.Payment{Amount: fund, Receiver: contract, Fee: 0})",
+valar-ad,2051,times,
+valar-ad,2052,"ExtractUint64(data, at)",
+valar-ad,2065,too short,
+valar-ad,2070,-,the same call has read the key before
+valar-ad,2071,"ExtractUint64(data, at)",
+valar-ad,2075,too long,
+valar-ad,2080,-,the same call has read the key before
+valar-ad,2081,"ExtractUint64(data, at)",
+valar-ad,2088,global.Round+rounds,
+valar-ad,2091,ends too late,
+valar-ad,2100,prices,
+valar-ad,2101,"ExtractUint64(data, at)",
+valar-ad,2107,"MulDiv(n, part, 1_000_000)",
+valar-ad,2112,-,the same call has read the key before
+valar-ad,2113,-,a longer part has been read
+valar-ad,2127,-,the same call has read the key before
+valar-ad,2128,"ExtractUint64(data, at)",
+valar-ad,2144,"ExtractUint64(data, at)",
+valar-ad,2152,"MulDiv(n, part, 1_000_000)",
+valar-ad,2157,-,a longer part has been read
+valar-ad,2165,"MulDiv(n, part, 1_000_000)",
+valar-ad,2177,-,the same call has read the key before
+valar-ad,2178,-,a longer part has been read
+valar-ad,2191,-,the same call has read the key before
+valar-ad,2192,"Extract(price, priceAsset, 8)",
+valar-ad,2205,-,the same call has read the key before
+valar-ad,2206,-,a longer part has been read
+valar-ad,2213,-,the same call has read the key before
+valar-ad,2214,-,a longer part has been read
+valar-ad,2230,own + partner,
+valar-ad,2233,all + Itob(partnerEach),
+valar-ad,2236,all + Itob(partnerEach) + Itob(partnerFirst),
+valar-ad,2239,all + Itob(partnerEach) + Itob(partnerFirst) + wait,
+valar-ad,2241,all + Itob(partnerEach) + Itob(partnerFirst) + wait,
+valar-ad,2248,stakes,
+valar-ad,2249,"ExtractUint64(data, at)",
+valar-ad,2261,stake too high,
+valar-ad,2266,-,the same call has read the key before
+valar-ad,2267,"ExtractUint64(data, at)",
+valar-ad,2275,"MulDiv(n, part, 1_000_000)",
+valar-ad,2278,"share(stake, number(stakes, stakeGratis))+stake",
+valar-ad,2298,warnings,
+valar-ad,2299,"Extract(warnings, 0, 16)",
+valar-ad,2306,-,the same call has read the key before
+valar-ad,2307,"Extract(warnings, 0, 16)",
+valar-ad,2314,gating,
+valar-ad,2315,"Extract(gating, 0, 32)",
+valar-ad,2333,conditions,
+valar-ad,2336,ApplicationID: id,
+valar-ad,2350,-,"a value has at most 4,096 bytes, all arguments of a call together may have 16,384"
+valar-ad,2352,-,"a value has at most 4,096 bytes, all arguments of a call together may have 16,384"
+valar-ad,2356,-,"a value has at most 4,096 bytes, all arguments of a call together may have 16,384"
+valar-ad,2364,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{Selector(""contract_setup(byte[32],(uint64,uint64,uint64,uint64,address,uint64,uint64,uint64,uint64),(uint64,uint64,uint64,(uint64,uint64)[2]),uint64)void""), conditions, fee, balance, Itob(rounds)}})",
+valar-ad,2384,payment receiver,
+valar-ad,2390,-,the same call has read this application before
+valar-ad,2392,-,the same call has read this application before
+valar-ad,2423,payment or transfer,
+valar-ad,2431,payment receiver,
+valar-ad,2447,-,the same call has read this application before
+valar-ad,2449,-,the same call has read this application before
+valar-ad,2477,-,the account of a named application is available
+valar-ad,2499,-,the payment before this call names the asset
+valar-ad,2521,-,the account of a named application is available
+valar-ad,2530,-,the group has two members
+valar-ad,2550,InnerSubmit(),
+valar-ad,2555,no free seat,
+valar-ad,2560,-,the same call has read the key before
+valar-ad,2565,mostActive,
+valar-ad,2567,all seats taken,
+valar-ad,2570,-,the application itself is available
+valar-ad,2572,-,the balance was found before
+valar-ad,2575,-,the minimum balance does not fall in this call
+valar-ad,2578,-,both are small
+valar-ad,2586,payment receiver,
+valar-ad,2592,payment amount,
+valar-ad,2644,contracts,
+valar-ad,2649,-,the index is below 14
+valar-ad,2655,"ExtractUint64(data, at)",
+valar-ad,2669,-,the same call has read the key before
+valar-ad,2672,-,the index is below 14
+valar-ad,2677,-,the same call has read this part before
+valar-ad,2681,-,the key exists and the value is short
+valar-ad,2687,active,
+valar-ad,2689,active++,
+valar-ad,2693,-,the key exists and the value is short
+valar-ad,2702,-,the index is below 14
+valar-ad,2721,creator only,
+valar-ad,2727,unknown contract,
+valar-ad,2751,"itxn.Submit(itxn.ApplicationCall{Fee: 0, OnCompletion: action, ApplicationID: id, ApplicationArgs: []bytes{method, arg}})",
+valar-ad,2776,contracts,
+valar-ad,2781,-,the index is below 14
+valar-ad,2784,"ExtractUint64(data, at)",
+valar-ad,2801,-,the index is below 14
+valar-ad,2816,creator only,
+valar-ad,2822,unknown contract,
+valar-ad,2842,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,2846,last[4:],
+valar-ad,2850,-,a longer part has been read
+valar-ad,2855,no result,
+valar-ad,2861,-,the contract has a seat
+valar-ad,2863,"Extract(got, 0, 132)",
+valar-ad,2867,"Extract(got, 0, 132)",
+valar-ad,2900,-,the same call has read the key before
+valar-ad,2905,-,the index is below 14
+valar-ad,2911,-,a longer part has been read
+valar-ad,2923,-,the same call has read the key before
+valar-ad,2926,-,the index is below 14
+valar-ad,2931,-,the same call has read this part before
+valar-ad,2935,-,the key exists and the value is short
+valar-ad,2941,active,
+valar-ad,2943,active--,
+valar-ad,2947,-,the key exists and the value is short
+valar-ad,2956,-,the index is below 14
+valar-ad,2975,creator only,
+valar-ad,2981,unknown contract,
+valar-ad,3001,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3005,last[4:],
+valar-ad,3009,-,a longer part has been read
+valar-ad,3014,no result,
+valar-ad,3020,-,the contract has a seat
+valar-ad,3022,"Extract(got, 0, 132)",
+valar-ad,3026,"Extract(got, 0, 132)",
+valar-ad,3039,creator only,
+valar-ad,3045,unknown contract,
+valar-ad,3050,manager,
+valar-ad,3054,manager,
+valar-ad,3078,"itxn.Submit(itxn.ApplicationCall{Fee: 0, OnCompletion: action, ApplicationID: id, ApplicationArgs: []bytes{method, arg}})",
+valar-ad,3082,last[4:],
+valar-ad,3086,-,a longer part has been read
+valar-ad,3091,no result,
+valar-ad,3093,"Extract(got, 0, 24)",
+valar-ad,3101,"Extract(got, 24, 132)",
+valar-ad,3105,"Extract(got, 24, 132)",
+valar-ad,3115,"ExtractUint64(data, at)",
+valar-ad,3131,BoxGet(name),
+valar-ad,3132,unknown asset,
+valar-ad,3133,-,a longer part has been read
+valar-ad,3139,-,a longer part has been read
+valar-ad,3143,"number(record(name), 0)+number(paidOut, 0)",
+valar-ad,3147,-,the same call has used this box before
+valar-ad,3148,-,the same call has used this box before
+valar-ad,3150,-,the same call has read this part before
+valar-ad,3155,-,the same call has used this box before
+valar-ad,3157,-,the same call has used this box before
+valar-ad,3158,-,the same call has used this box before
+valar-ad,3159,-,a longer part has been read
+valar-ad,3165,-,a longer part has been read
+valar-ad,3169,"number(record(name), 8)+number(paidOut, 8)",
+valar-ad,3173,-,the same call has used this box before
+valar-ad,3174,-,the same call has used this box before
+valar-ad,3176,-,the same call has read this part before
+valar-ad,3178,-,the same call has used this box before
+valar-ad,3186,earned,
+valar-ad,3189,-,a longer part has been read
+valar-ad,3193,"earned += number(paidOut, 0)",
+valar-ad,3197,-,the key exists and the value is short
+valar-ad,3202,generated,
+valar-ad,3205,-,a longer part has been read
+valar-ad,3209,"generated += number(paidOut, 8)",
+valar-ad,3213,-,the key exists and the value is short
+valar-ad,3226,creator only,
+valar-ad,3232,unknown contract,
+valar-ad,3252,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3256,last[4:],
+valar-ad,3262,-,a longer part has been read
+valar-ad,3267,no result,
+valar-ad,3269,"Extract(got, 1, 24)",
+valar-ad,3277,-,a longer part has been read
+valar-ad,3286,-,a longer part has been read
+valar-ad,3295,-,the contract has a seat
+valar-ad,3308,creator only,
+valar-ad,3314,unknown contract,
+valar-ad,3334,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3338,last[4:],
+valar-ad,3342,-,a longer part has been read
+valar-ad,3347,no result,
+valar-ad,3353,-,the contract has a seat
+valar-ad,3363,creator only,
+valar-ad,3369,unknown contract,
+valar-ad,3389,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3393,last[4:],
+valar-ad,3397,-,a longer part has been read
+valar-ad,3402,no result,
+valar-ad,3404,"Extract(got, 0, 24)",
+valar-ad,3416,-,the contract has a seat
+valar-ad,3426,creator only,
+valar-ad,3432,unknown contract,
+valar-ad,3452,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3456,last[4:],
+valar-ad,3460,-,a longer part has been read
+valar-ad,3465,no result,
+valar-ad,3480,creator only,
+valar-ad,3486,unknown contract,
+valar-ad,3506,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{method}})",
+valar-ad,3510,last[4:],
+valar-ad,3514,-,a longer part has been read
+valar-ad,3519,no result,
+valar-ad,3521,"Extract(got, 0, 24)",
+valar-ad,3533,-,the contract has a seat
+valar-ad,3535,"Extract(got, 24, 132)",
+valar-ad,3539,"Extract(got, 24, 132)",
+valar-ad,3552,creator only,
+valar-ad,3558,unknown contract,
+valar-ad,3582,"itxn.Submit(itxn.ApplicationCall{Fee: 0, OnCompletion: action, ApplicationID: id, ApplicationArgs: []bytes{method, arg}})",
+valar-ad,3586,last[4:],
+valar-ad,3590,-,a longer part has been read
+valar-ad,3595,no result,
+valar-ad,3605,-,the contract has a seat
+valar-ad,3615,creator only,
+valar-ad,3618,-,the application itself is available
+valar-ad,3620,no balance,
+valar-ad,3648,"itxn.Submit(itxn.ApplicationCall{Fee: 0, OnCompletion: action, ApplicationID: id, ApplicationArgs: []bytes{method, arg}})",
+valar-ad,3652,last[4:],
+valar-ad,3656,-,a longer part has been read
+valar-ad,3661,no result,
+valar-ad,3664,-,the application itself is available
+valar-ad,3666,-,the balance was found before
+valar-ad,3670,-,the minimum balance does not rise in this call
+valar-ad,3676,AsAddress(who)|Receiver: AsAddress(who),
+valar-ad,3684,"itxn.Submit(itxn.Payment{Amount: before - least(), Receiver: AsAddress(who), Fee: 0})",
+valar-ad,3694,creator only,
+valar-ad,3725,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: id, ApplicationArgs: []bytes{Selector(""contract_report_expiry_soon(uint64,uint64)(address,byte[100])""), Itob(before), Itob(period)}})",
+valar-ad,3729,last[4:],
+valar-ad,3733,-,a longer part has been read
+valar-ad,3738,no result,
+valar-ad,3750,BoxGet(name),
+valar-ad,3751,unknown asset,
+valar-noticeboard,221,return false,
+valar-noticeboard,229,manager = ZeroBytes(32),
+valar-noticeboard,234,assetManager = ZeroBytes(32),
+valar-noticeboard,242,conditions = ZeroBytes(32),
+valar-noticeboard,249,prices = ZeroBytes(40),
+valar-noticeboard,253,timing = ZeroBytes(32),
+valar-noticeboard,260,limits = ZeroBytes(24),
+valar-noticeboard,265,"state = ""\x00""",
+valar-noticeboard,269,older = 0,
+valar-noticeboard,273,newer = 0,
+valar-noticeboard,281,"GPut(validators, ZeroBytes(72))",
+valar-noticeboard,285,"GPut(delegators, ZeroBytes(72))",
+valar-noticeboard,482,-,the call has at least one argument
+valar-noticeboard,566,action,
+valar-noticeboard,570,creation,
+valar-noticeboard,571,txn.ApplicationArgs[1],
+valar-noticeboard,574,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,587,action,
+valar-noticeboard,590,no application,
+valar-noticeboard,599,action,
+valar-noticeboard,602,no application,
+valar-noticeboard,603,txn.ApplicationArgs[1],
+valar-noticeboard,606,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,615,action,
+valar-noticeboard,618,no application,
+valar-noticeboard,619,txn.ApplicationArgs[1],
+valar-noticeboard,622,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,623,txn.Accounts[Btoi(txn.ApplicationArgs[1])],
+valar-noticeboard,625,txn.ApplicationArgs[2],
+valar-noticeboard,628,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,629,txn.Accounts[Btoi(txn.ApplicationArgs[2])],
+valar-noticeboard,631,txn.ApplicationArgs[3],
+valar-noticeboard,634,txn.ApplicationArgs[4],
+valar-noticeboard,637,txn.ApplicationArgs[5],
+valar-noticeboard,640,txn.ApplicationArgs[6],
+valar-noticeboard,651,action,
+valar-noticeboard,654,no application,
+valar-noticeboard,655,txn.ApplicationArgs[1],
+valar-noticeboard,661,txn.GroupIndex - back,
+valar-noticeboard,667,payment,
+valar-noticeboard,676,action,
+valar-noticeboard,679,no application,
+valar-noticeboard,680,txn.ApplicationArgs[1],
+valar-noticeboard,683,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,684,txn.Assets[Btoi(txn.ApplicationArgs[1])],
+valar-noticeboard,689,txn.GroupIndex - back,
+valar-noticeboard,695,payment,
+valar-noticeboard,704,action,
+valar-noticeboard,707,no application,
+valar-noticeboard,708,txn.ApplicationArgs[1],
+valar-noticeboard,711,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,712,txn.ApplicationArgs[2],
+valar-noticeboard,718,txn.GroupIndex - back,
+valar-noticeboard,724,payment,
+valar-noticeboard,733,action,
+valar-noticeboard,736,no application,
+valar-noticeboard,737,txn.ApplicationArgs[1],
+valar-noticeboard,740,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,749,action,
+valar-noticeboard,752,no application,
+valar-noticeboard,753,txn.ApplicationArgs[1],
+valar-noticeboard,756,txn.ApplicationArgs[2],
+valar-noticeboard,759,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,768,action,
+valar-noticeboard,771,no application,
+valar-noticeboard,772,txn.ApplicationArgs[1],
+valar-noticeboard,775,txn.ApplicationArgs[2],
+valar-noticeboard,778,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,779,txn.ApplicationArgs[3],
+valar-noticeboard,782,text[2:],
+valar-noticeboard,793,action,
+valar-noticeboard,796,no application,
+valar-noticeboard,797,txn.ApplicationArgs[1],
+valar-noticeboard,800,txn.ApplicationArgs[2],
+valar-noticeboard,803,txn.ApplicationArgs[3],
+valar-noticeboard,809,txn.GroupIndex - back,
+valar-noticeboard,815,payment,
+valar-noticeboard,824,action,
+valar-noticeboard,827,no application,
+valar-noticeboard,833,action,
+valar-noticeboard,836,no application,
+valar-noticeboard,837,txn.ApplicationArgs[1],
+valar-noticeboard,843,txn.GroupIndex - back,
+valar-noticeboard,849,payment,
+valar-noticeboard,858,action,
+valar-noticeboard,861,no application,
+valar-noticeboard,870,action,
+valar-noticeboard,873,no application,
+valar-noticeboard,874,txn.ApplicationArgs[1],
+valar-noticeboard,877,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,881,txn.GroupIndex - back,
+valar-noticeboard,887,payment,
+valar-noticeboard,900,action,
+valar-noticeboard,903,no application,
+valar-noticeboard,904,txn.ApplicationArgs[arg],
+valar-noticeboard,907,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,908,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,910,txn.ApplicationArgs[2],
+valar-noticeboard,913,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,914,txn.ApplicationArgs[3],
+valar-noticeboard,917,txn.ApplicationArgs[4],
+valar-noticeboard,920,txn.ApplicationArgs[5],
+valar-noticeboard,923,Btoi(txn.ApplicationArgs[5]),
+valar-noticeboard,932,action,
+valar-noticeboard,935,no application,
+valar-noticeboard,936,txn.ApplicationArgs[arg],
+valar-noticeboard,939,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,940,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,942,txn.ApplicationArgs[2],
+valar-noticeboard,945,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,954,action,
+valar-noticeboard,957,no application,
+valar-noticeboard,958,txn.ApplicationArgs[1],
+valar-noticeboard,961,txn.ApplicationArgs[arg],
+valar-noticeboard,964,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,965,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,967,txn.ApplicationArgs[3],
+valar-noticeboard,970,Btoi(txn.ApplicationArgs[3]),
+valar-noticeboard,971,txn.ApplicationArgs[4],
+valar-noticeboard,982,action,
+valar-noticeboard,985,no application,
+valar-noticeboard,986,txn.ApplicationArgs[arg],
+valar-noticeboard,989,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,990,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,992,txn.ApplicationArgs[2],
+valar-noticeboard,995,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,996,txn.ApplicationArgs[3],
+valar-noticeboard,1007,action,
+valar-noticeboard,1010,no application,
+valar-noticeboard,1011,txn.ApplicationArgs[arg],
+valar-noticeboard,1014,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1015,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1017,txn.ApplicationArgs[2],
+valar-noticeboard,1020,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,1021,txn.ApplicationArgs[3],
+valar-noticeboard,1024,txn.ApplicationArgs[4],
+valar-noticeboard,1027,txn.ApplicationArgs[5],
+valar-noticeboard,1030,txn.ApplicationArgs[6],
+valar-noticeboard,1033,txn.ApplicationArgs[7],
+valar-noticeboard,1036,txn.ApplicationArgs[8],
+valar-noticeboard,1039,txn.ApplicationArgs[9],
+valar-noticeboard,1042,Btoi(txn.ApplicationArgs[9]),
+valar-noticeboard,1046,txn.GroupIndex - back,
+valar-noticeboard,1052,payment,
+valar-noticeboard,1061,action,
+valar-noticeboard,1064,no application,
+valar-noticeboard,1065,txn.ApplicationArgs[arg],
+valar-noticeboard,1068,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1069,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1071,txn.ApplicationArgs[2],
+valar-noticeboard,1074,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,1075,txn.ApplicationArgs[3],
+valar-noticeboard,1078,Btoi(txn.ApplicationArgs[3]),
+valar-noticeboard,1091,action,
+valar-noticeboard,1094,no application,
+valar-noticeboard,1095,txn.ApplicationArgs[arg],
+valar-noticeboard,1098,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1099,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1101,txn.ApplicationArgs[2],
+valar-noticeboard,1104,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,1105,txn.ApplicationArgs[3],
+valar-noticeboard,1108,Btoi(txn.ApplicationArgs[3]),
+valar-noticeboard,1117,action,
+valar-noticeboard,1120,no application,
+valar-noticeboard,1121,txn.ApplicationArgs[1],
+valar-noticeboard,1124,txn.ApplicationArgs[2],
+valar-noticeboard,1127,Btoi(txn.ApplicationArgs[2]),
+valar-noticeboard,1128,txn.ApplicationArgs[3],
+valar-noticeboard,1131,Btoi(txn.ApplicationArgs[3]),
+valar-noticeboard,1132,txn.ApplicationArgs[4],
+valar-noticeboard,1135,txn.ApplicationArgs[arg],
+valar-noticeboard,1138,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1139,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1141,txn.ApplicationArgs[6],
+valar-noticeboard,1144,Btoi(txn.ApplicationArgs[6]),
+valar-noticeboard,1145,txn.ApplicationArgs[7],
+valar-noticeboard,1148,Btoi(txn.ApplicationArgs[7]),
+valar-noticeboard,1149,txn.ApplicationArgs[8],
+valar-noticeboard,1152,txn.ApplicationArgs[9],
+valar-noticeboard,1159,txn.GroupIndex - back,
+valar-noticeboard,1165,payment,
+valar-noticeboard,1169,-,an earlier subtraction covers this
+valar-noticeboard,1182,action,
+valar-noticeboard,1185,no application,
+valar-noticeboard,1186,txn.ApplicationArgs[arg],
+valar-noticeboard,1189,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1190,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1192,txn.ApplicationArgs[from+1],
+valar-noticeboard,1195,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1196,txn.ApplicationArgs[from+2],
+valar-noticeboard,1199,txn.ApplicationArgs[arg],
+valar-noticeboard,1202,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1203,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1205,txn.ApplicationArgs[from+4],
+valar-noticeboard,1208,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1217,action,
+valar-noticeboard,1220,no application,
+valar-noticeboard,1221,txn.ApplicationArgs[1],
+valar-noticeboard,1224,txn.ApplicationArgs[arg],
+valar-noticeboard,1227,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1228,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1230,txn.ApplicationArgs[from+1],
+valar-noticeboard,1233,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1234,txn.ApplicationArgs[from+2],
+valar-noticeboard,1237,txn.ApplicationArgs[arg],
+valar-noticeboard,1240,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1241,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1243,txn.ApplicationArgs[from+4],
+valar-noticeboard,1246,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1255,action,
+valar-noticeboard,1258,no application,
+valar-noticeboard,1259,txn.ApplicationArgs[1],
+valar-noticeboard,1262,txn.ApplicationArgs[arg],
+valar-noticeboard,1265,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1266,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1268,txn.ApplicationArgs[from+1],
+valar-noticeboard,1271,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1272,txn.ApplicationArgs[from+2],
+valar-noticeboard,1275,txn.ApplicationArgs[arg],
+valar-noticeboard,1278,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1279,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1281,txn.ApplicationArgs[from+4],
+valar-noticeboard,1284,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1293,action,
+valar-noticeboard,1296,no application,
+valar-noticeboard,1297,txn.ApplicationArgs[1],
+valar-noticeboard,1300,txn.ApplicationArgs[arg],
+valar-noticeboard,1303,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1304,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1306,txn.ApplicationArgs[3],
+valar-noticeboard,1309,Btoi(txn.ApplicationArgs[3]),
+valar-noticeboard,1310,txn.ApplicationArgs[4],
+valar-noticeboard,1313,txn.ApplicationArgs[arg],
+valar-noticeboard,1316,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1317,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1319,txn.ApplicationArgs[6],
+valar-noticeboard,1322,Btoi(txn.ApplicationArgs[6]),
+valar-noticeboard,1323,txn.ApplicationArgs[7],
+valar-noticeboard,1334,action,
+valar-noticeboard,1337,no application,
+valar-noticeboard,1338,txn.ApplicationArgs[1],
+valar-noticeboard,1341,txn.ApplicationArgs[arg],
+valar-noticeboard,1344,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1345,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1347,txn.ApplicationArgs[from+1],
+valar-noticeboard,1350,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1351,txn.ApplicationArgs[from+2],
+valar-noticeboard,1354,txn.ApplicationArgs[arg],
+valar-noticeboard,1357,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1358,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1360,txn.ApplicationArgs[from+4],
+valar-noticeboard,1363,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1372,action,
+valar-noticeboard,1375,no application,
+valar-noticeboard,1376,txn.ApplicationArgs[1],
+valar-noticeboard,1379,txn.ApplicationArgs[arg],
+valar-noticeboard,1382,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1383,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1385,txn.ApplicationArgs[from+1],
+valar-noticeboard,1388,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1389,txn.ApplicationArgs[from+2],
+valar-noticeboard,1392,txn.ApplicationArgs[arg],
+valar-noticeboard,1395,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1396,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1398,txn.ApplicationArgs[from+4],
+valar-noticeboard,1401,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1410,action,
+valar-noticeboard,1413,no application,
+valar-noticeboard,1414,txn.ApplicationArgs[1],
+valar-noticeboard,1417,txn.ApplicationArgs[arg],
+valar-noticeboard,1420,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1421,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1423,txn.ApplicationArgs[from+1],
+valar-noticeboard,1426,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1427,txn.ApplicationArgs[from+2],
+valar-noticeboard,1430,txn.ApplicationArgs[arg],
+valar-noticeboard,1433,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1434,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1436,txn.ApplicationArgs[from+4],
+valar-noticeboard,1439,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1448,action,
+valar-noticeboard,1451,no application,
+valar-noticeboard,1452,txn.ApplicationArgs[1],
+valar-noticeboard,1455,txn.ApplicationArgs[arg],
+valar-noticeboard,1458,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1459,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1461,txn.ApplicationArgs[from+1],
+valar-noticeboard,1464,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1465,txn.ApplicationArgs[from+2],
+valar-noticeboard,1468,txn.ApplicationArgs[arg],
+valar-noticeboard,1471,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1472,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1474,txn.ApplicationArgs[from+4],
+valar-noticeboard,1477,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1490,action,
+valar-noticeboard,1493,no application,
+valar-noticeboard,1494,txn.ApplicationArgs[1],
+valar-noticeboard,1497,txn.ApplicationArgs[arg],
+valar-noticeboard,1500,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1501,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1503,txn.ApplicationArgs[from+1],
+valar-noticeboard,1506,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1507,txn.ApplicationArgs[from+2],
+valar-noticeboard,1510,txn.ApplicationArgs[arg],
+valar-noticeboard,1513,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1514,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1516,txn.ApplicationArgs[from+4],
+valar-noticeboard,1519,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1528,action,
+valar-noticeboard,1531,no application,
+valar-noticeboard,1532,txn.ApplicationArgs[arg],
+valar-noticeboard,1535,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1536,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1538,txn.ApplicationArgs[from+1],
+valar-noticeboard,1541,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1542,txn.ApplicationArgs[from+2],
+valar-noticeboard,1545,txn.ApplicationArgs[arg],
+valar-noticeboard,1548,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1549,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1551,txn.ApplicationArgs[from+4],
+valar-noticeboard,1554,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1563,action,
+valar-noticeboard,1566,no application,
+valar-noticeboard,1567,txn.ApplicationArgs[arg],
+valar-noticeboard,1570,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1571,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1573,txn.ApplicationArgs[from+1],
+valar-noticeboard,1576,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1577,txn.ApplicationArgs[from+2],
+valar-noticeboard,1580,txn.ApplicationArgs[arg],
+valar-noticeboard,1583,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1584,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1586,txn.ApplicationArgs[from+4],
+valar-noticeboard,1589,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1602,action,
+valar-noticeboard,1605,no application,
+valar-noticeboard,1606,txn.ApplicationArgs[1],
+valar-noticeboard,1609,txn.ApplicationArgs[arg],
+valar-noticeboard,1612,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1613,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1615,txn.ApplicationArgs[from+1],
+valar-noticeboard,1618,Btoi(txn.ApplicationArgs[from+1]),
+valar-noticeboard,1619,txn.ApplicationArgs[from+2],
+valar-noticeboard,1622,txn.ApplicationArgs[arg],
+valar-noticeboard,1625,Btoi(txn.ApplicationArgs[arg]),
+valar-noticeboard,1626,txn.Applications[Btoi(txn.ApplicationArgs[arg])],
+valar-noticeboard,1628,txn.ApplicationArgs[from+4],
+valar-noticeboard,1631,Btoi(txn.ApplicationArgs[from+4]),
+valar-noticeboard,1640,action,
+valar-noticeboard,1643,no application,
+valar-noticeboard,1644,txn.ApplicationArgs[1],
+valar-noticeboard,1647,Btoi(txn.ApplicationArgs[1]),
+valar-noticeboard,1660,action,
+valar-noticeboard,1663,no application,
+valar-noticeboard,1664,txn.ApplicationArgs[1],
+valar-noticeboard,1685,-,the key exists and the value is short
+valar-noticeboard,1690,-,the key exists and the value is short
+valar-noticeboard,1695,-,the key exists and the value is short
+valar-noticeboard,1698,-,the key exists and the value is short
+valar-noticeboard,1709,state,
+valar-noticeboard,1713,state,
+valar-noticeboard,1720,manager,
+valar-noticeboard,1738,manager or creator only,
+valar-noticeboard,1743,-,the key exists and the value is short
+valar-noticeboard,1751,state,
+valar-noticeboard,1756,state,
+valar-noticeboard,1763,manager,
+valar-noticeboard,1781,manager or creator only,
+valar-noticeboard,1786,-,the key exists and the value is short
+valar-noticeboard,1790,-,the key exists and the value is short
+valar-noticeboard,1798,state,
+valar-noticeboard,1802,retired,
+valar-noticeboard,1809,manager,
+valar-noticeboard,1827,manager or creator only,
+valar-noticeboard,1832,-,the key exists and the value is short
+valar-noticeboard,1837,-,the key exists and the value is short
+valar-noticeboard,1842,conditions = hash,
+valar-noticeboard,1845,"ExtractUint64(data, at)",
+valar-noticeboard,1859,commission too high,
+valar-noticeboard,1864,prices = price,
+valar-noticeboard,1869,timing = time,
+valar-noticeboard,1872,"ExtractUint64(data, at)",
+valar-noticeboard,1881,too many contracts,
+valar-noticeboard,1885,no contracts,
+valar-noticeboard,1890,limits = limit,
+valar-noticeboard,1894,-,the key exists and the value is short
+valar-noticeboard,1905,manager,
+valar-noticeboard,1907,manager only,
+valar-noticeboard,1915,payment receiver,
+valar-noticeboard,1923,"Extract(info, 24, 32)",
+valar-noticeboard,1928,"Extract(info, 56, 32)",
+valar-noticeboard,1933,-,a longer part has been read
+valar-noticeboard,1939,-,a longer part has been read
+valar-noticeboard,1945,-,a longer part has been read
+valar-noticeboard,1951,"Extract(info, 88, 64)",
+valar-noticeboard,1972,"itxn.Submit(itxn.KeyRegistration{Fee: Group(at).Amount, VotePK: Extract(info, 24, 32), SelectionPK: Extract(info, 56, 32), VoteFirst: number(info, 0), VoteLast: number(info, 8), VoteKeyDilution: number(info, 16), StateProofPK: Extract(info, 88, 64)})",
+valar-noticeboard,1983,manager,
+valar-noticeboard,1994,assetManager,
+valar-noticeboard,2004,managers only,
+valar-noticeboard,2012,payment receiver,
+valar-noticeboard,2020,payment amount,
+valar-noticeboard,2027,-,the application itself is available
+valar-noticeboard,2031,-,the asset is in the array of this call
+valar-noticeboard,2040,"itxn.Submit(itxn.AssetTransfer{Amount: 0, Receiver: app.Address, Asset: token, Fee: 0})",
+valar-noticeboard,2053,manager,
+valar-noticeboard,2064,assetManager,
+valar-noticeboard,2074,managers only,
+valar-noticeboard,2078,state,
+valar-noticeboard,2082,retired,
+valar-noticeboard,2085,-,the application itself is available
+valar-noticeboard,2090,no balance,
+valar-noticeboard,2100,"Holding(app.Address, token, AssetBalance)",
+valar-noticeboard,2104,not opted in,
+valar-noticeboard,2114,"BoxPut(assetBox+Itob(token), info)",
+valar-noticeboard,2117,-,the application itself is available
+valar-noticeboard,2119,-,the balance was found before
+valar-noticeboard,2127,payment receiver,
+valar-noticeboard,2130,-,the minimum balance does not fall in this call
+valar-noticeboard,2136,payment amount,
+valar-noticeboard,2147,manager,
+valar-noticeboard,2149,manager only,
+valar-noticeboard,2159,"Holding(app.Address, token, AssetBalance)",
+valar-noticeboard,2161,not opted in,
+valar-noticeboard,2167,-,the same call has read the key before
+valar-noticeboard,2168,-,the account is the sender
+valar-noticeboard,2174,-,the asset was read before
+valar-noticeboard,2183,"itxn.Submit(itxn.AssetTransfer{Amount: held, Receiver: AsAddress(manager), Asset: token, Fee: 0})",
+valar-noticeboard,2189,-,the application itself is available
+valar-noticeboard,2191,no balance,
+valar-noticeboard,2194,-,the application itself is available
+valar-noticeboard,2196,-,the balance was found before
+valar-noticeboard,2197,-,an account is never below its minimum
+valar-noticeboard,2203,-,the same call has read the key before
+valar-noticeboard,2204,-,the account is the sender
+valar-noticeboard,2214,"itxn.Submit(itxn.Payment{Amount: all - least(), Receiver: AsAddress(manager), Fee: 0})",
+valar-noticeboard,2225,manager,
+valar-noticeboard,2227,manager only,
+valar-noticeboard,2231,state,
+valar-noticeboard,2234,state,
+valar-noticeboard,2247,"BoxCreate(name, size)",
+valar-noticeboard,2248,template exists,
+valar-noticeboard,2257,template name,
+valar-noticeboard,2262,"BoxCreate(name, size)",
+valar-noticeboard,2263,template exists,
+valar-noticeboard,2274,manager,
+valar-noticeboard,2276,manager only,
+valar-noticeboard,2280,state,
+valar-noticeboard,2283,state,
+valar-noticeboard,2298,"BoxReplace(name, offset, data)",
+valar-noticeboard,2307,template name,
+valar-noticeboard,2314,"BoxReplace(name, offset, data)",
+valar-noticeboard,2325,manager,
+valar-noticeboard,2327,manager only,
+valar-noticeboard,2331,state,
+valar-noticeboard,2335,retired,
+valar-noticeboard,2339,"GetBit(remove, 0)",
+valar-noticeboard,2345,-,the application itself is available
+valar-noticeboard,2347,no balance,
+valar-noticeboard,2352,partnerBox+who,
+valar-noticeboard,2355,"BoxPut(partnerBox+who, commissions)",
+valar-noticeboard,2358,-,the application itself is available
+valar-noticeboard,2360,-,the balance was found before
+valar-noticeboard,2368,payment receiver,
+valar-noticeboard,2370,-,the minimum balance does not fall in this call
+valar-noticeboard,2376,payment amount,
+valar-noticeboard,2384,partnerBox+who,
+valar-noticeboard,2385,BoxDelete(partnerBox+who),
+valar-noticeboard,2386,unknown partner,
+valar-noticeboard,2399,state,
+valar-noticeboard,2403,state,
+valar-noticeboard,2406,-,the application itself is available
+valar-noticeboard,2408,no balance,
+valar-noticeboard,2412,BoxLen(who),
+valar-noticeboard,2416,user exists,
+valar-noticeboard,2428,prices,
+valar-noticeboard,2429,"ExtractUint64(data, at)",
+valar-noticeboard,2451,role,
+valar-noticeboard,2456,prices,
+valar-noticeboard,2457,"ExtractUint64(data, at)",
+valar-noticeboard,2475,no list,
+valar-noticeboard,2476,"Extract(list(name), listFirst, 32)",
+valar-noticeboard,2497,-,the same call has read the key before
+valar-noticeboard,2503,-,the same call has read this part before
+valar-noticeboard,2508,-,the key exists and the value is short
+valar-noticeboard,2513,-,the same call has read the key before
+valar-noticeboard,2516,"Replace(list(name), at, part)",
+valar-noticeboard,2518,-,the key exists and the value is short
+valar-noticeboard,2529,-,the same call has read the key before
+valar-noticeboard,2530,"Extract(list(name), listLast, 32)",
+valar-noticeboard,2544,-,the same call has read the key before
+valar-noticeboard,2550,-,the same call has read this part before
+valar-noticeboard,2552,-,the key exists and the value is short
+valar-noticeboard,2555,BoxGet(name),
+valar-noticeboard,2556,no such box,
+valar-noticeboard,2558,"Replace(box(who), at, part)",
+valar-noticeboard,2560,-,the box has this size
+valar-noticeboard,2568,-,the same call has read the key before
+valar-noticeboard,2569,-,a longer part has been read
+valar-noticeboard,2574,"number(list(name), 0)+1",
+valar-noticeboard,2580,-,the same call has read the key before
+valar-noticeboard,2582,-,the same call has read this part before
+valar-noticeboard,2584,-,the key exists and the value is short
+valar-noticeboard,2615,-,"the name was used before, and the size is fixed"
+valar-noticeboard,2618,-,the application itself is available
+valar-noticeboard,2620,-,the balance was found before
+valar-noticeboard,2628,payment receiver,
+valar-noticeboard,2631,-,the minimum balance does not fall in this call
+valar-noticeboard,2634,now-before+fee,
+valar-noticeboard,2640,payment amount,
+valar-noticeboard,2647,-,the application itself is available
+valar-noticeboard,2649,no balance,
+valar-noticeboard,2654,BoxGet(name),
+valar-noticeboard,2655,no such box,
+valar-noticeboard,2656,"Extract(user, userBefore, 32)",
+valar-noticeboard,2663,-,the same call has used this box before
+valar-noticeboard,2664,-,the same call has read the box before
+valar-noticeboard,2665,"Extract(user, userAfter, 32)",
+valar-noticeboard,2671,-,the same call has used this box before
+valar-noticeboard,2672,-,the same call has read the box before
+valar-noticeboard,2676,"ExtractUint64(data, at)",
+valar-noticeboard,2679,active contracts,
+valar-noticeboard,2680,-,the same call has used this box before
+valar-noticeboard,2681,-,the same call has read the box before
+valar-noticeboard,2682,-,a longer part has been read
+valar-noticeboard,2707,no list,
+valar-noticeboard,2710,"Replace(list(name), at, part)",
+valar-noticeboard,2715,-,the key exists and the value is short
+valar-noticeboard,2720,-,the same call has read the key before
+valar-noticeboard,2723,"Replace(list(name), at, part)",
+valar-noticeboard,2725,-,the key exists and the value is short
+valar-noticeboard,2744,no list,
+valar-noticeboard,2750,"Replace(list(name), at, part)",
+valar-noticeboard,2755,-,the key exists and the value is short
+valar-noticeboard,2757,BoxGet(name),
+valar-noticeboard,2758,no such box,
+valar-noticeboard,2761,"Replace(box(who), at, part)",
+valar-noticeboard,2763,-,the box has this size
+valar-noticeboard,2782,no list,
+valar-noticeboard,2788,"Replace(list(name), at, part)",
+valar-noticeboard,2793,-,the key exists and the value is short
+valar-noticeboard,2795,BoxGet(name),
+valar-noticeboard,2796,no such box,
+valar-noticeboard,2799,"Replace(box(who), at, part)",
+valar-noticeboard,2801,-,the box has this size
+valar-noticeboard,2808,BoxGet(name),
+valar-noticeboard,2809,no such box,
+valar-noticeboard,2815,"Replace(box(who), at, part)",
+valar-noticeboard,2820,-,the box has this size
+valar-noticeboard,2822,BoxGet(name),
+valar-noticeboard,2823,no such box,
+valar-noticeboard,2826,"Replace(box(who), at, part)",
+valar-noticeboard,2828,-,the box has this size
+valar-noticeboard,2836,no list,
+valar-noticeboard,2837,"ExtractUint64(data, at)",
+valar-noticeboard,2842,"number(list(name), 0)-1",
+valar-noticeboard,2848,-,the same call has read the key before
+valar-noticeboard,2850,-,the same call has read this part before
+valar-noticeboard,2852,-,the key exists and the value is short
+valar-noticeboard,2856,-,the same call has used this box before
+valar-noticeboard,2857,-,the same call has used this box before
+valar-noticeboard,2860,-,the application itself is available
+valar-noticeboard,2862,-,the balance was found before
+valar-noticeboard,2866,-,the minimum balance does not rise in this call
+valar-noticeboard,2870,-,the account is the sender
+valar-noticeboard,2878,"itxn.Submit(itxn.Payment{Amount: before - least(), Receiver: txn.Sender, Fee: 0})",
+valar-noticeboard,2887,state,
+valar-noticeboard,2891,state,
+valar-noticeboard,2895,BoxGet(name),
+valar-noticeboard,2896,no such box,
+valar-noticeboard,2897,"Extract(box(who), 0, 4)",
+valar-noticeboard,2902,role,
+valar-noticeboard,2905,-,the application itself is available
+valar-noticeboard,2907,-,"a box was found, so there is a balance"
+valar-noticeboard,2910,BoxLen(adTemplate),
+valar-noticeboard,2911,no template,
+valar-noticeboard,2923,-,the same call has used this box before
+valar-noticeboard,2928,-,the same call has used this box before
+valar-noticeboard,2929,-,the same call has used this box before
+valar-noticeboard,2932,-,the same call has used this box before
+valar-noticeboard,2939,"BoxExtract(adTemplate, first, size-first)",
+valar-noticeboard,2945,-,the same call has used this box before
+valar-noticeboard,2946,-,the same call has used this box before
+valar-noticeboard,2952,-,the same call has used this box before
+valar-noticeboard,3001,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ExtraProgramPages: 1, GlobalNumByteSlice: 11, GlobalNumUint: 6, ClearStateProgram: clearProgram, ApprovalProgramPages: []bytes{head, rest}, ApplicationArgs: []bytes{Selector(""ad_create(address)uint64""), owner}})",
+valar-noticeboard,3005,last[4:],
+valar-noticeboard,3009,-,a longer part has been read
+valar-noticeboard,3014,no result,
+valar-noticeboard,3030,"AppParam(id, AppAddress)",
+valar-noticeboard,3032,application is missing,
+valar-noticeboard,3037,-,the account of a named application is available
+valar-noticeboard,3045,"itxn.Submit(itxn.Payment{Amount: fund, Receiver: addressOf(ad), Fee: 0})",
+valar-noticeboard,3053,payment receiver,
+valar-noticeboard,3056,-,the application itself is available
+valar-noticeboard,3058,-,the balance was found before
+valar-noticeboard,3063,prices,
+valar-noticeboard,3064,"ExtractUint64(data, at)",
+valar-noticeboard,3071,-,the minimum balance does not fall in this call
+valar-noticeboard,3072,"number(prices, adFee)+(now-before)",
+valar-noticeboard,3073,"number(prices, adFee)+(now-before)+fund",
+valar-noticeboard,3079,payment amount,
+valar-noticeboard,3088,-,the same call has read the box before
+valar-noticeboard,3089,-,the same call has read the box before
+valar-noticeboard,3094,"Extract(box(who), userApps, 880)",
+valar-noticeboard,3098,at*8,
+valar-noticeboard,3103,"Extract(apps(who), at*8, 8)",
+valar-noticeboard,3106,place taken,
+valar-noticeboard,3109,-,the same call has used this box before
+valar-noticeboard,3110,-,the same call has read the box before
+valar-noticeboard,3116,-,the same call has used this box before
+valar-noticeboard,3122,-,the place was read before
+valar-noticeboard,3127,"Replace(apps(who), at*8, id)",
+valar-noticeboard,3128,-,the same call has read this part before
+valar-noticeboard,3133,-,the same call has used this box before
+valar-noticeboard,3136,-,the same call has used this box before
+valar-noticeboard,3137,-,the same call has read the box before
+valar-noticeboard,3141,"ExtractUint64(data, at)",
+valar-noticeboard,3144,"number(box(who), userCount)+1",
+valar-noticeboard,3148,-,the same call has used this box before
+valar-noticeboard,3149,-,the same call has read the box before
+valar-noticeboard,3154,-,the same call has read this part before
+valar-noticeboard,3158,-,the same call has used this box before
+valar-noticeboard,3178,limits,
+valar-noticeboard,3179,"ExtractUint64(data, at)",
+valar-noticeboard,3189,too many contracts,
+valar-noticeboard,3222,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_config(address,address,bool,uint64)void""), AddressBytes(txn.Sender), second, live, Itob(contracts)}})",
+valar-noticeboard,3229,BoxGet(name),
+valar-noticeboard,3230,no such box,
+valar-noticeboard,3231,"Extract(box(who), 0, 4)",
+valar-noticeboard,3237,role,
+valar-noticeboard,3240,-,the same call has used this box before
+valar-noticeboard,3241,-,the same call has read the box before
+valar-noticeboard,3246,"Extract(box(who), userApps, 880)",
+valar-noticeboard,3250,at*8,
+valar-noticeboard,3252,"Extract(apps(who), at*8, 8)",
+valar-noticeboard,3257,application of another user,
+valar-noticeboard,3275,-,the application itself is available
+valar-noticeboard,3277,-,"a box was found, so there is a balance"
+valar-noticeboard,3305,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, OnCompletion: tx.ActionDeleteApplication, ApplicationArgs: []bytes{Selector(""ad_delete(address)void""), AddressBytes(txn.Sender)}})",
+valar-noticeboard,3319,-,the application itself is available
+valar-noticeboard,3321,-,the balance was found before
+valar-noticeboard,3323,-,the minimum balance does not rise in this call
+valar-noticeboard,3326,-,the account is the sender
+valar-noticeboard,3334,"itxn.Submit(itxn.Payment{Amount: before - least(), Receiver: txn.Sender, Fee: 0})",
+valar-noticeboard,3341,-,the same call has used this box before
+valar-noticeboard,3342,-,the same call has read the box before
+valar-noticeboard,3347,-,the application was read before
+valar-noticeboard,3351,-,the application was read before
+valar-noticeboard,3356,-,the application was read before
+valar-noticeboard,3362,-,the same call has checked this before
+valar-noticeboard,3367,-,the same call has used this box before
+valar-noticeboard,3368,-,the same call has read the box before
+valar-noticeboard,3374,-,the application was read before
+valar-noticeboard,3380,-,the application was read before
+valar-noticeboard,3385,-,the same call has read this part before
+valar-noticeboard,3386,-,the same call has read this part before
+valar-noticeboard,3391,-,the application was read before
+valar-noticeboard,3394,-,the same call has used this box before
+valar-noticeboard,3395,-,the same call has read the box before
+valar-noticeboard,3399,"ExtractUint64(data, at)",
+valar-noticeboard,3402,"number(box(who), userCount)-1",
+valar-noticeboard,3406,-,the same call has used this box before
+valar-noticeboard,3407,-,the same call has read the box before
+valar-noticeboard,3412,-,the same call has read this part before
+valar-noticeboard,3416,-,the same call has used this box before
+valar-noticeboard,3458,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_ready(address,bool)void""), AddressBytes(txn.Sender), on}})",
+valar-noticeboard,3466,state,
+valar-noticeboard,3470,state,
+valar-noticeboard,3507,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_self_disclose(address,(byte[30],byte[60],byte[2],uint64,byte[20]))void""), AddressBytes(txn.Sender), about}})",
+valar-noticeboard,3519,state,
+valar-noticeboard,3523,state,
+valar-noticeboard,3539,conditions,
+valar-noticeboard,3543,other conditions,
+valar-noticeboard,3568,"OtherGlobal[bytes](ad, ""state"")",
+valar-noticeboard,3569,ad without state,
+valar-noticeboard,3571,"OtherGlobal[bytes](ad, ""state"")",
+valar-noticeboard,3577,-,the application is in the array of this call
+valar-noticeboard,3579,-,the same call has read its state
+valar-noticeboard,3585,-,the account of a named application is available
+valar-noticeboard,3593,-,the group has room
+valar-noticeboard,3596,BoxLen(contractTemplate),
+valar-noticeboard,3597,no template,
+valar-noticeboard,3623,"itxn.Submit( itxn.Payment{Fee: 0, Receiver: addressOf(ad), Amount: storage}, itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""template_load_init(address,uint64,pay)void""), AddressBytes(txn.Sender), Itob(size)}}, )",
+valar-noticeboard,3626,-,the same call has used this box before
+valar-noticeboard,3627,-,the same call has used this box before
+valar-noticeboard,3632,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3652,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3658,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3665,-,the same call has used this box before
+valar-noticeboard,3666,-,the same call has used this box before
+valar-noticeboard,3669,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3685,-,the same call has read the length of this box
+valar-noticeboard,3693,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3726,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""template_load_data(address,uint64,byte[])void""), AddressBytes(txn.Sender), Itob(i * 1024), Extract(Itob(length), 6, 2) + data}})",
+valar-noticeboard,3730,-,"a box has at most 32,768 bytes"
+valar-noticeboard,3759,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""template_load_end(address)void""), AddressBytes(txn.Sender)}})",
+valar-noticeboard,3767,payment receiver,
+valar-noticeboard,3770,-,the application is in the array of this call
+valar-noticeboard,3772,-,the same call has read its state
+valar-noticeboard,3779,Group(payment).Amount - storage,
+valar-noticeboard,3783,-,the account of a named application is available
+valar-noticeboard,3791,-,the group has room
+valar-noticeboard,3838,"itxn.Submit( itxn.Payment{Fee: 0, Receiver: addressOf(ad), Amount: Group(payment).Amount - storage}, itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_terms(address,byte[32],(uint64,uint64,uint64,uint64,uint64),(uint64,uint64,uint64,uint64,uint64),(uint64,uint64),((uint64,uint64)[2]),(uint64,uint64),pay)void""), AddressBytes(txn.Sender), hash, time, price, stake, gates, warning}}, )",
+valar-noticeboard,3845,"ExtractUint64(data, at)",
+valar-noticeboard,3852,timing,
+valar-noticeboard,3853,"ExtractUint64(data, at)",
+valar-noticeboard,3857,too short,
+valar-noticeboard,3860,"ExtractUint64(data, at)",
+valar-noticeboard,3867,-,the same call has read the key before
+valar-noticeboard,3868,"ExtractUint64(data, at)",
+valar-noticeboard,3872,too long,
+valar-noticeboard,3881,"ExtractUint64(data, at)",
+valar-noticeboard,3891,commission too high,
+valar-noticeboard,3896,prices,
+valar-noticeboard,3897,"ExtractUint64(data, at)",
+valar-noticeboard,3903,commission too low,
+valar-noticeboard,3906,"ExtractUint64(data, at)",
+valar-noticeboard,3915,BoxGet(name),
+valar-noticeboard,3916,no such box,
+valar-noticeboard,3919,"GetBit(info, 0)",
+valar-noticeboard,3928,-,the same byte was read before
+valar-noticeboard,3929,asset not allowed,
+valar-noticeboard,3932,-,a longer part has been read
+valar-noticeboard,3937,"ExtractUint64(data, at)",
+valar-noticeboard,3941,least fee too low,
+valar-noticeboard,3944,-,a longer part has been read
+valar-noticeboard,3949,"ExtractUint64(data, at)",
+valar-noticeboard,3953,variable fee too low,
+valar-noticeboard,3956,-,a longer part has been read
+valar-noticeboard,3960,"ExtractUint64(data, at)",
+valar-noticeboard,3964,setup fee too low,
+valar-noticeboard,3973,"ExtractUint64(data, at)",
+valar-noticeboard,3980,limits,
+valar-noticeboard,3981,"ExtractUint64(data, at)",
+valar-noticeboard,3987,stake too high,
+valar-noticeboard,3992,-,the same call has read the key before
+valar-noticeboard,3993,"ExtractUint64(data, at)",
+valar-noticeboard,3997,stake too low,
+valar-noticeboard,4042,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_income(address,uint64)uint64""), AddressBytes(txn.Sender), Itob(token)}})",
+valar-noticeboard,4046,last[4:],
+valar-noticeboard,4050,-,a longer part has been read
+valar-noticeboard,4055,no result,
+valar-noticeboard,4098,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""ad_asa_close(address,uint64)void""), AddressBytes(txn.Sender), Itob(token)}})",
+valar-noticeboard,4113,state,
+valar-noticeboard,4117,state,
+valar-noticeboard,4121,BoxGet(name),
+valar-noticeboard,4122,no such box,
+valar-noticeboard,4123,"Extract(box(who), 0, 4)",
+valar-noticeboard,4129,role,
+valar-noticeboard,4144,conditions,
+valar-noticeboard,4148,other conditions,
+valar-noticeboard,4153,"OtherGlobal[bytes](ad, ""tc_sha256"")",
+valar-noticeboard,4159,-,the same call has read the key before
+valar-noticeboard,4160,"ad with other conditions|OtherGlobal[bytes](ad, ""tc_sha256"")",
+valar-noticeboard,4161,ad with other conditions,
+valar-noticeboard,4169,payment receiver,
+valar-noticeboard,4172,-,the application is in the array of this call
+valar-noticeboard,4174,-,the same call has read its state
+valar-noticeboard,4183,prices,
+valar-noticeboard,4184,"ExtractUint64(data, at)",
+valar-noticeboard,4188,"Group(payment).Amount - number(prices, contractFee)",
+valar-noticeboard,4206,payment receiver,
+valar-noticeboard,4212,-,the application is in the array of this call
+valar-noticeboard,4214,-,the same call has read its state
+valar-noticeboard,4246,payment or transfer,
+valar-noticeboard,4254,payment receiver,
+valar-noticeboard,4270,-,the application is in the array of this call
+valar-noticeboard,4272,-,the same call has read its state
+valar-noticeboard,4297,partnerBox + partner,
+valar-noticeboard,4301,BoxGet(partnerBox + partner),
+valar-noticeboard,4309,-,the same call has used this box before
+valar-noticeboard,4313,-,the same call has used this box before
+valar-noticeboard,4352,-,the account of a named application is available
+valar-noticeboard,4360,-,the group has room
+valar-noticeboard,4370,-,the account of a named application is available
+valar-noticeboard,4392,-,the payment before this call names the asset
+valar-noticeboard,4414,-,the account of a named application is available
+valar-noticeboard,4423,-,the group has room
+valar-noticeboard,4472,InnerSubmit(),
+valar-noticeboard,4477,last[4:],
+valar-noticeboard,4481,-,a longer part has been read
+valar-noticeboard,4486,no result,
+valar-noticeboard,4551,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""keys_confirm(address,application)void""), who, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,4603,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,4607,last[4:],
+valar-noticeboard,4611,-,a longer part has been read
+valar-noticeboard,4616,no result,
+valar-noticeboard,4618,"Extract(message, 0, 32)",
+valar-noticeboard,4622,"Extract(message, 32, 100)",
+valar-noticeboard,4634,Balance(who),
+valar-noticeboard,4651,-,the balance was read before
+valar-noticeboard,4659,"itxn.Submit(itxn.Payment{Fee: 0, Note: text, Amount: 0, Receiver: who})",
+valar-noticeboard,4711,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,4715,last[4:],
+valar-noticeboard,4719,-,a longer part has been read
+valar-noticeboard,4724,no result,
+valar-noticeboard,4726,"Extract(message, 0, 32)",
+valar-noticeboard,4730,"Extract(message, 32, 100)",
+valar-noticeboard,4795,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""keys_submit(address,application,(uint64,uint64,uint64,byte[32],byte[32],byte[64],address))(address,byte[100])""), AddressBytes(txn.Sender), ""\x01"", keys}, Applications: []uint64{contract}})",
+valar-noticeboard,4799,last[4:],
+valar-noticeboard,4803,-,a longer part has been read
+valar-noticeboard,4808,no result,
+valar-noticeboard,4810,"Extract(message, 0, 32)",
+valar-noticeboard,4814,"Extract(message, 32, 100)",
+valar-noticeboard,4871,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,4875,last[4:],
+valar-noticeboard,4879,-,a longer part has been read
+valar-noticeboard,4884,no result,
+valar-noticeboard,4886,"Extract(got, 25, 132)",
+valar-noticeboard,4890,"Extract(got, 25, 132)",
+valar-noticeboard,4947,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,4951,last[4:],
+valar-noticeboard,4955,-,a longer part has been read
+valar-noticeboard,4960,no result,
+valar-noticeboard,4962,"Extract(message, 0, 32)",
+valar-noticeboard,4966,"Extract(message, 32, 100)",
+valar-noticeboard,5023,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5027,last[4:],
+valar-noticeboard,5031,-,a longer part has been read
+valar-noticeboard,5036,no result,
+valar-noticeboard,5038,"Extract(got, 24, 132)",
+valar-noticeboard,5042,"Extract(got, 24, 132)",
+valar-noticeboard,5099,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5103,last[4:],
+valar-noticeboard,5107,-,a longer part has been read
+valar-noticeboard,5112,no result,
+valar-noticeboard,5164,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{method, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5168,last[4:],
+valar-noticeboard,5172,-,a longer part has been read
+valar-noticeboard,5177,no result,
+valar-noticeboard,5179,"Extract(message, 0, 32)",
+valar-noticeboard,5183,"Extract(message, 32, 100)",
+valar-noticeboard,5243,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""contract_withdraw(address,application)void""), who, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5299,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""contract_delete(address,application)(uint64,uint64)""), who, ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5303,last[4:],
+valar-noticeboard,5307,-,a longer part has been read
+valar-noticeboard,5312,no result,
+valar-noticeboard,5354,timing,
+valar-noticeboard,5355,"ExtractUint64(data, at)",
+valar-noticeboard,5364,-,the same call has read the key before
+valar-noticeboard,5365,"ExtractUint64(data, at)",
+valar-noticeboard,5400,"itxn.Submit(itxn.ApplicationCall{Fee: 0, ApplicationID: ad, ApplicationArgs: []bytes{Selector(""contract_report_expiry_soon(uint64,uint64,application)(address,byte[100])""), Itob(number(timing, 16)), Itob(number(timing, 24)), ""\x01""}, Applications: []uint64{contract}})",
+valar-noticeboard,5404,last[4:],
+valar-noticeboard,5408,-,a longer part has been read
+valar-noticeboard,5413,no result,
+valar-noticeboard,5415,"Extract(message, 0, 32)",
+valar-noticeboard,5419,"Extract(message, 32, 100)",
+valar-noticeboard,5436,BoxGet(name),
+valar-noticeboard,5437,no such box,
+valar-noticeboard,5444,BoxGet(name),
+valar-noticeboard,5445,no such box,

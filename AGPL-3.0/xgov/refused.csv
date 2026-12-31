@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Derived from the tests of these ports, as all of this folder.
+# License: GNU Affero General Public License version 3, see the file LICENSE.
+# Groups that the node refuses before any program runs show nothing about a
+# port. Each reason that a test meets on purpose is listed here with part of the
+# message. Any other one fails the test.
+test,reason,why
+TestXgovV1,read budget exceeded,a long description with too few references for its box
+TestXgovV2,read budget exceeded,a long description with too few references for its box
+TestXgovV3,read budget exceeded,a long description with too few references for its box
+TestXgovCouncil,read budget exceeded,two large boxes of votes with too few references for them
+TestXgovCouncil,tx references exceed MaxAppTotalTxnReferences,a vote that names all Proposals and its boxes

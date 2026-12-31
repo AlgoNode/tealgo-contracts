@@ -1,0 +1,252 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Quotes Uniswap V2 by Uniswap.
+// License: GPL-3.0, see LICENSE.
+
+package logic
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/agreement"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+)
+
+type uniRow struct {
+	Index                                       int
+	Kind, Tx                                    string
+	Timestamp                                   uint64
+	Sender, Target, Data, Before, During, After []byte
+	OK, Commit                                  bool
+	Reason                                      string
+	Return                                      []byte
+	Logs                                        [][]byte
+	Boxes                                       map[string][]byte
+}
+
+func (row uniRow) app(w *world) tx.Transaction {
+	if len(row.After) != 0 || len(row.Before) > 92 || len(row.During) > 92 {
+		w.t.Fatal("unsupported transfer tree")
+	}
+	return w.app(0, method("replay(byte[20],byte[20],uint64,byte[],byte[],byte[])byte[]"), row.Sender, row.Target, word(row.Timestamp), text(string(row.Data)), text(string(row.Before)), text(string(row.During)))
+}
+
+// Resource discovery never commits. The second group names all boxes,
+// pays its own fees and buys its own budget with bare quota calls.
+func uniGroup(w *world, row uniRow) ([]tx.Transaction, int) {
+	makeGroup := func(count int) []tx.Transaction {
+		group := make([]tx.Transaction, count)
+		for i := range count - 1 {
+			group[i] = w.app(0, "")
+		}
+		group[count-1] = row.app(w)
+		return group
+	}
+	preview, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(makeGroup(16))}, AllowUnnamedResources: true})
+	check(w.t, err)
+	result := preview.TxnGroups[0]
+	var keys []string
+	if res := result.UnnamedResourcesAccessed; res != nil {
+		for box := range res.Boxes {
+			if box.App != w.id {
+				w.t.Fatal("foreign box")
+			}
+			keys = append(keys, box.Name)
+		}
+		slices.Sort(keys)
+	}
+	// Each additional bare call consumes eight of its own 700 units.
+	count := max(1, (len(keys)+7)/8, (result.AppBudgetConsumed-16*8+8+691)/692)
+	if count > 16 {
+		w.t.Fatalf("%s needs %d calls", row.Kind, count)
+	}
+	group := makeGroup(count)
+	for i, key := range keys {
+		group[i/8].Boxes = append(group[i/8].Boxes, tx.BoxRef{Name: []byte(key)})
+	}
+	return group, len(keys)
+}
+
+var uniPC = regexp.MustCompile(`pc=(\d+)`)
+
+func TestUniswap(t *testing.T) {
+	for _, name := range []string{"fixture_flash", "fixture"} {
+		t.Run(name, func(t *testing.T) {
+			c := built(t, "uniswap")
+			w := open(t, "TealGo", c.pair)
+			defer w.l.Close()
+			create := w.create(0, 0, 0, 0, "")
+			create.ExtraProgramPages = 1
+			w.ends(c, "approve", "", create)
+			w.must("fund", w.pay(0, 500_000_000))
+			f, err := os.Open(filepath.Join(os.Getenv("UNI"), name+".jsonl"))
+			check(t, err)
+			defer f.Close()
+			scanner := bufio.NewScanner(f)
+			roots, success, setup, discard, events, boxes := 0, 0, 0, 0, 0, 0
+			peak, refs, groupMax := 0, 0, 0
+			for scanner.Scan() {
+				var row uniRow
+				check(t, json.Unmarshal(scanner.Bytes(), &row))
+				label := fmt.Sprintf("%d %s %s", row.Index, row.Kind, row.Tx)
+				if row.Index < 0 {
+					setup++
+				} else {
+					if row.Index != roots {
+						t.Fatal("out of order", label)
+					}
+					roots++
+				}
+				group, n := uniGroup(w, row)
+				if name == "fixture_flash" && row.Index == 5 {
+					uniControls(t, w, c, row, group)
+				}
+				refs = max(refs, n)
+				groupMax = max(groupMax, len(group))
+				signed := w.sign(group)
+				sim, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{signed}})
+				check(t, err)
+				r := sim.TxnGroups[0]
+				peak = max(peak, r.AppBudgetConsumed)
+				if !row.OK {
+					match := uniPC.FindStringSubmatch(r.FailureMessage)
+					if match == nil || sim.Block != nil {
+						t.Fatalf("%s want %s, got %s", label, row.Reason, r.FailureMessage)
+					}
+					site := c.site(t, match[1])
+					if row.Reason == "execution reverted" {
+						expected := "missing pair"
+						if len(row.Data) == 0 {
+							expected = "empty calldata"
+						}
+						if site != expected {
+							t.Fatalf("%s unexpected trap %s", label, site)
+						}
+					} else if row.Reason != site {
+						t.Fatalf("%s want %s got %s: %s", label, row.Reason, site, r.FailureMessage)
+					}
+					continue
+				}
+				if r.FailureMessage != "" || sim.Block == nil {
+					t.Fatalf("%s: %s", label, r.FailureMessage)
+				}
+				got := r.Txns[len(group)-1].Txn.EvalDelta.Logs
+				var want []string
+				for _, digest := range row.Logs {
+					want = append(want, string(digest))
+				}
+				want = append(want, "\x15\x1f\x7c\x75"+string(text(string(row.Return))))
+				if !slices.Equal(got, want) {
+					t.Fatalf("%s logs or output differ\ngot %x\nwant %x", label, got, want)
+				}
+				events += len(row.Logs)
+				if row.Index >= 0 {
+					success++
+				}
+				if !row.Commit {
+					discard++
+					continue
+				}
+				check(t, w.l.AddValidatedBlock(*sim.Block, agreement.Certificate{}))
+				for k, v := range row.Boxes {
+					actual := w.box(string(unhex(k)))
+					if actual == nil && len(v) == 32 {
+						actual = make([]byte, 32)
+					}
+					if !bytes.Equal(actual, v) {
+						t.Fatalf("%s key %s: got %x want %x", label, k, actual, v)
+					}
+					boxes++
+				}
+			}
+			check(t, scanner.Err())
+			t.Logf("%d roots, %d successes, %d reverts, %d discarded successes, %d setups, %d events, %d box checks. Peak cost %d, boxes %d, group %d", roots, success, roots-success, discard, setup, events, boxes, peak, refs, groupMax)
+			if name == "fixture" {
+				if roots != 1117 || success != 967 || setup != 13 || discard != 56 || events != 2868 || boxes != 4666 || !bytes.Equal(w.box("n"), append(make([]byte, 24), word(81)...)) {
+					t.Fatal("incomplete replay")
+				}
+			} else if roots != 6 || success != 6 || events != 20 || boxes != 31 || !bytes.Equal(w.box("n"), append(make([]byte, 24), word(1)...)) {
+				t.Fatal("incomplete flash replay")
+			}
+		})
+	}
+}
+
+// Mutate one factor at a time on the same ledger just before the actual
+// flash swap. Do not advance it until the unmodified transaction succeeds.
+func uniControls(t *testing.T, w *world, c *compiled, row uniRow, base []tx.Transaction) {
+	if row.Kind != "pair.swap" || len(row.During) != 92 {
+		t.Fatal("missing callback")
+	}
+	key := "p" + string(row.Target)
+	before := w.box(key)
+	fail := func(group []tx.Transaction, expected string) {
+		t.Helper()
+		res, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(group)}})
+		if err != nil {
+			if expected != "fee" || !strings.Contains(err.Error(), "fee") {
+				t.Fatal(err)
+			}
+		} else {
+			msg := res.TxnGroups[0].FailureMessage
+			if res.Block != nil || msg == "" {
+				t.Fatalf("expected %s", expected)
+			}
+			if expected == "box" || expected == "fee" || expected == "budget" {
+				if !strings.Contains(msg, expected) {
+					t.Fatalf("expected %s: %s", expected, msg)
+				}
+			} else {
+				match := uniPC.FindStringSubmatch(msg)
+				if match == nil || c.site(t, match[1]) != expected {
+					t.Fatalf("expected %s: %s", expected, msg)
+				}
+			}
+		}
+		if !bytes.Equal(before, w.box(key)) {
+			t.Fatal("failed swap changed reserves")
+		}
+	}
+	mutated := func(change func(*tx.Transaction)) []tx.Transaction {
+		group := slices.Clone(base)
+		a := &group[len(group)-1]
+		a.ApplicationArgs = slices.Clone(a.ApplicationArgs)
+		change(a)
+		return group
+	}
+	fail(mutated(func(a *tx.Transaction) { a.Sender = w.addrs[1] }), "only replay operator")
+	fail(mutated(func(a *tx.Transaction) { a.ApplicationArgs[6] = text("") }), "missing callback")
+	partial := bytes.Clone(row.During)
+	// A positive but inadequate repayment must fail the invariant.
+	copy(partial[60:], make([]byte, 32))
+	partial[91] = 1
+	fail(mutated(func(a *tx.Transaction) { a.ApplicationArgs[6] = text(string(partial)) }), "UniswapV2: K")
+	fail(mutated(func(a *tx.Transaction) { a.Fee.Raw = 0 }), "fee")
+	missing := slices.Clone(base)
+	missing[0].Boxes = nil
+	fail(missing, "box")
+	// Repack references into one transaction when possible. Drop a quota
+	// call only when the remaining transactions can hold every reference.
+	var refs []tx.BoxRef
+	for _, a := range base {
+		refs = append(refs, a.Boxes...)
+	}
+	if len(refs) > 8 {
+		t.Fatalf("expected at most eight flash references, got %d", len(refs))
+	}
+	short := base[len(base)-1]
+	short.Boxes = refs
+	fail([]tx.Transaction{short}, "budget")
+	t.Log("six one-factor rejection controls passed")
+}

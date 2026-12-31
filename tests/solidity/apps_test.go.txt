@@ -1,0 +1,153 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: MIT
+
+package logic
+
+import (
+	"bytes"
+	"cmp"
+	"encoding/json"
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/ledger/simulation"
+	"slices"
+	"strings"
+)
+
+// The first deployment is the token, which also exposes a bare quota call.
+// All applications and all test users live on the same ledger.
+func installApp(w *world, name, sig string, args ...[]byte) basics.AppIndex {
+	w.t.Helper()
+	c := built(w.t, name)
+	var spec struct {
+		ExtraPages uint32
+		Schema     struct {
+			Global struct{ Reserved struct{ Bytes, Uint uint64 } }
+		}
+	}
+	check(w.t, json.Unmarshal(buildFile(w.t, name, "manifest.json"), &spec))
+	w.code = c.pair
+	g := spec.Schema.Global.Reserved
+	selector := ""
+	if sig != "" {
+		selector = method(sig)
+	}
+	a := w.create(g.Uint, g.Bytes, 0, 0, selector, args...)
+	a.ExtraProgramPages = spec.ExtraPages
+	a.Fee.Raw = 50000
+	r := w.must("deploy "+name, a)
+	id := r.Txns[0].Txn.ApplyData.ApplicationID
+	pay := w.pay(0, 20000000)
+	pay.Receiver = id.Address()
+	w.must("fund "+name, pay)
+	w.t.Logf("%s app %d, %d+%d bytes", name, id, len(c.approval), len(c.clear))
+	return id
+}
+
+func appWord(n uint64) []byte           { return append(make([]byte, 24), word(n)...) }
+func appAddr(id basics.AppIndex) []byte { a := id.Address(); return a[:] }
+
+// Only the discarded preview enables unnamed resources. Rebuild and sign
+// a fresh group with explicit foreign app IDs and box I/O for the real run.
+func appGroup(w *world, id basics.AppIndex, who int, sig string, args ...[]byte) []tx.Transaction {
+	w.t.Helper()
+	a := w.app(who, method(sig), args...)
+	a.ApplicationID = id
+	a.Fee.Raw = 270000
+	group := make([]tx.Transaction, 8)
+	for i := range len(group) - 1 {
+		group[i] = w.app(who, "")
+	}
+	group[len(group)-1] = a
+	preview, err := w.sim.Simulate(simulation.Request{TxnGroups: [][]tx.SignedTxn{w.sign(slices.Clone(group))}, AllowUnnamedResources: true})
+	check(w.t, err)
+	res := preview.TxnGroups[0].UnnamedResourcesAccessed
+	if res == nil {
+		return group
+	}
+	curr := 0
+	get := func(app basics.AppIndex) (*tx.Transaction, uint64) {
+		for ; curr < len(group); curr++ {
+			g := &group[curr]
+			n := len(g.ForeignApps) + len(g.Accounts) + len(g.Boxes)
+			if n >= 8 {
+				continue
+			}
+			if app == 0 || app == g.ApplicationID {
+				return g, 0
+			}
+			if i := slices.Index(g.ForeignApps, app); i >= 0 {
+				return g, uint64(i + 1)
+			}
+			if n < 7 {
+				g.ForeignApps = append(g.ForeignApps, app)
+				return g, uint64(len(g.ForeignApps))
+			}
+		}
+		w.t.Fatal("resource limit for " + sig)
+		return nil, 0
+	}
+	apps := []basics.AppIndex{}
+	for app := range res.Apps {
+		apps = append(apps, app)
+	}
+	slices.Sort(apps)
+	for _, app := range apps {
+		get(app)
+	}
+	accounts := []basics.Address{}
+	for addr := range res.Accounts {
+		accounts = append(accounts, addr)
+	}
+	slices.SortFunc(accounts, func(x, y basics.Address) int { return bytes.Compare(x[:], y[:]) })
+	for _, addr := range accounts {
+		g, _ := get(0)
+		g.Accounts = append(g.Accounts, addr)
+	}
+	boxes := []basics.BoxRef{}
+	for b := range res.Boxes {
+		boxes = append(boxes, b)
+	}
+	slices.SortFunc(boxes, func(x, y basics.BoxRef) int {
+		if x.App != y.App {
+			return cmp.Compare(x.App, y.App)
+		}
+		return strings.Compare(x.Name, y.Name)
+	})
+	for _, b := range boxes {
+		g, idx := get(b.App)
+		g.Boxes = append(g.Boxes, tx.BoxRef{Index: idx, Name: []byte(b.Name)})
+		scope := appBox{b.App, b.Name}
+		if !slices.Contains(w.others, scope) {
+			w.others = append(w.others, scope)
+		}
+	}
+	for range res.NumEmptyBoxRefs {
+		g, _ := get(0)
+		g.Boxes = append(g.Boxes, tx.BoxRef{})
+	}
+	return group
+}
+
+func appCall(w *world, id basics.AppIndex, who int, sig string, args ...[]byte) tx.EvalDelta {
+	w.t.Helper()
+	r := w.must(sig, appGroup(w, id, who, sig, args...)...)
+	return r.Txns[len(r.Txns)-1].Txn.EvalDelta
+}
+
+func appReject(w *world, id basics.AppIndex, who int, sig string, args ...[]byte) {
+	w.t.Helper()
+	r := w.run(sig, appGroup(w, id, who, sig, args...)...)
+	if !strings.Contains(r.FailureMessage, "assert failed") && !strings.Contains(r.FailureMessage, "would have negative") && !strings.Contains(r.FailureMessage, "underflow") {
+		w.t.Fatalf("expected contract rejection for %s, got %q", sig, r.FailureMessage)
+	}
+}
+
+func appRead(w *world, id basics.AppIndex, want []byte, sig string, args ...[]byte) {
+	w.t.Helper()
+	got := appCall(w, id, 0, sig, args...).Logs
+	if len(got) != 1 || got[0] != "\x15\x1f\x7c\x75"+string(want) {
+		w.t.Fatalf("%s got %x want %x", sig, got, want)
+	}
+}

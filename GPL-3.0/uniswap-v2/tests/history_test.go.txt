@@ -1,0 +1,500 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Quotes Uniswap V2 by Uniswap.
+// License: GPL-3.0, see LICENSE.
+
+package logic
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/binary"
+	"encoding/json"
+	"fmt"
+	"math/big"
+	"os"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/crypto"
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+)
+
+// Each original wallet gets its own signing key. Applications are independent
+// creations, ordered by historical token address so token0 remains token0.
+type uniHistory struct {
+	missingToken func([]byte)
+	*uniNet
+	ids                     map[string]basics.AppIndex
+	reverse                 map[basics.AppIndex][]byte
+	wallets                 map[string]int
+	funded                  map[int]bool
+	original                map[string][]byte
+	created, events, states int
+	pairCode, routerCode    *compiled
+	prices                  map[basics.AppIndex]uniPrices
+}
+
+func (h *uniHistory) bind(original []byte, id basics.AppIndex) {
+	if id == 0 || h.ids[string(original)] != 0 {
+		h.t.Fatalf("invalid binding %x to %d", original, id)
+	}
+	h.ids[string(original)] = id
+	h.reverse[id] = original
+	h.original[string(uniAddress(id))] = original
+}
+
+func (h *uniHistory) wallet(a []byte) int {
+	if i, ok := h.wallets[string(a)]; ok {
+		return i
+	}
+	key := crypto.GenerateSignatureSecrets(crypto.Seed(crypto.Hash(uniJoin([]byte("uniswap-fixture"), a))))
+	i := len(h.keys)
+	h.keys = append(h.keys, key)
+	h.addrs = append(h.addrs, basics.Address(key.SignatureVerifier))
+	h.wallets[string(a)] = i
+	h.original[string(h.addrs[i][:])] = a
+	return i
+}
+func (h *uniHistory) signer(a []byte) int {
+	i := h.wallet(a)
+	if !h.funded[i] {
+		h.fund(h.addrs[i], 100_000_000)
+		h.funded[i] = true
+	}
+	return i
+}
+func (h *uniHistory) address(a []byte) []byte {
+	if bytes.Equal(a, make([]byte, 20)) {
+		return make([]byte, 32)
+	}
+	if id, ok := h.ids[string(a)]; ok {
+		return uniAddress(id)
+	}
+	return h.addrs[h.wallet(a)][:]
+}
+
+func (h *uniHistory) id(a []byte) basics.AppIndex {
+	if id, ok := h.ids[string(a)]; ok {
+		return id
+	}
+	h.t.Fatalf("%s unknown application %x", h.label, a)
+	return 0
+}
+
+func (h *uniHistory) translate(row uniRow) []tx.Transaction {
+	h.label = fmt.Sprintf("%d %s", row.Index, row.Kind)
+	who := h.signer(row.Sender)
+	target := h.id(row.Target)
+	var calls []tx.Transaction
+	if len(row.Before) > 0 {
+		b := row.Before
+		calls = append(calls, h.appCall(h.id(b[:20]), h.signer(b[20:40]), uniTransfer, h.address(b[40:60]), b[60:]))
+	}
+	if len(row.After) > 0 {
+		h.t.Fatal("unexpected post-call transfer")
+	}
+	arg := func(i int) []byte { return row.Data[4+i*32 : 4+(i+1)*32] }
+	addr := func(i int) []byte { return h.address(arg(i)[12:]) }
+	token := func(i int) []byte {
+		k := arg(i)[12:]
+		if bytes.Equal(k, make([]byte, 20)) {
+			return word(0)
+		}
+		// Unpaired assets queried by getPair are absent from the token inventory.
+		if _, ok := h.ids[string(k)]; !ok {
+			if h.missingToken != nil {
+				h.missingToken(k)
+			} else {
+				h.bind(k, h.deploy("history_token", 0, "create()void"))
+			}
+		}
+		return uniID(h.id(k))
+	}
+	// Preserve the signed deadline's slack relative to the local block.
+	deadline := func(i int) []byte {
+		d := new(big.Int).SetBytes(arg(i))
+		d.Sub(d, new(big.Int).SetUint64(row.Timestamp))
+		d.Add(d, new(big.Int).SetUint64(h.now()))
+		if d.BitLen() > 256 {
+			return arg(i)
+		}
+		return d.FillBytes(make([]byte, 32))
+	}
+	call := func(sig string, args ...[]byte) tx.Transaction { return h.appCall(target, who, sig, args...) }
+	var a tx.Transaction
+	switch row.Kind {
+	case "Factory.getPair", "Factory.createPair":
+		a = call(strings.TrimPrefix(row.Kind, "Factory.")+"(uint64,uint64)uint64", token(0), token(1))
+	case "Router01.addLiquidity", "Router01.addLiquidityETH":
+		a = call(uniAdd, token(0), token(1), arg(2), arg(3), arg(4), arg(5), addr(6), deadline(7))
+	case "Router01.removeLiquidity", "Router01.removeLiquidityWithPermit", "Router01.removeLiquidityETHWithPermit":
+		a = call(uniRemove, token(0), token(1), arg(2), arg(3), arg(4), addr(5), deadline(6))
+	case "Router01.swapExactTokensForTokens", "Router01.swapExactTokensForETH", "Router01.swapExactETHForTokens",
+		"Router01.swapTokensForExactTokens", "Router01.swapTokensForExactETH", "Router01.swapETHForExactTokens":
+		methodName := "swapExactTokensForTokens"
+		if strings.Contains(row.Kind, "ForExact") {
+			methodName = "swapTokensForExactTokens"
+		}
+		n := binary.BigEndian.Uint64(arg(5)[24:])
+		path := binary.BigEndian.AppendUint16(nil, uint16(n))
+		for i := range int(n) {
+			path = append(path, token(6+i)...)
+		}
+		a = call(methodName+uniTokens, arg(0), arg(1), path, addr(3), deadline(4))
+	case "pair.allowance":
+		a = call("allowance(address,address)uint256", addr(0), addr(1))
+	case "pair.approve", "setup.approve":
+		a = call(uniApprove, addr(0), arg(1))
+	case "pair.balanceOf":
+		a = call(uniBal, addr(0))
+	case "pair.burn":
+		a = call("burn(address)(uint256,uint256)", addr(0))
+	case "pair.decimals":
+		a = call("decimals()uint8")
+	case "pair.factory", "pair.token0", "pair.token1":
+		a = call(strings.TrimPrefix(row.Kind, "pair.") + "()uint64")
+	case "pair.getReserves":
+		a = call(uniReserves)
+	case "pair.mint":
+		a = call("mint(address)uint256", addr(0))
+	case "pair.skim":
+		a = call("skim(address)void", addr(0))
+	case "pair.swap":
+		off := binary.BigEndian.Uint64(arg(3)[24:]) + 4
+		length := binary.BigEndian.Uint64(row.Data[off+24 : off+32])
+		data := text(string(row.Data[off+32 : off+32+length]))
+		if d := row.During; len(d) > 0 {
+			if !bytes.Equal(d[20:40], arg(2)[12:]) || !bytes.Equal(d[40:60], row.Target) {
+				h.t.Fatal("unexpected flash repayment")
+			}
+			borrower := h.deploy("flash_receiver", who, "create(uint64,uint64,uint256,byte[])void", uniID(target), uniID(h.id(d[:20])), d[60:], data)
+			h.bind(d[20:40], borrower)
+			a = call(uniSwap, arg(0), arg(1), addr(2), data)
+			a.ForeignApps = []basics.AppIndex{borrower}
+		} else {
+			a = call(uniSwap, arg(0), arg(1), addr(2), data)
+		}
+	case "pair.sync":
+		a = call("sync()void")
+	case "pair.totalSupply":
+		a = call("totalSupply()uint256")
+	case "pair.transfer":
+		a = call(uniTransfer, addr(0), arg(1))
+	case "pair.transferFrom":
+		a = call("transferFrom(address,address,uint256)bool", addr(0), addr(1), arg(2))
+	case "pair.0x":
+		a = call("unused()void")
+		a.ApplicationArgs = nil
+	default:
+		h.t.Fatal(row.Kind)
+	}
+	return append(calls, a)
+}
+
+func (h *uniHistory) checkReturn(row uniRow, ad tx.ApplyData) {
+	got, want := uniResult(ad), row.Return
+	switch row.Kind {
+	case "Factory.createPair", "Factory.getPair", "pair.factory", "pair.token0", "pair.token1":
+		if bytes.Equal(want, uniWord(0)) {
+			want = word(0)
+		} else {
+			want = uniID(h.id(want[12:]))
+		}
+	case "pair.decimals":
+		want = want[31:]
+	case "pair.getReserves":
+		price := h.prices[h.id(row.Target)]
+		h.equal(want[64:], uniWord(uint64(price.evm.stamp)))
+		want = uniJoin(want[16:32], want[48:64], binary.BigEndian.AppendUint32(nil, price.avm.stamp))
+	case "pair.approve", "setup.approve", "pair.transfer", "pair.transferFrom":
+		want = []byte{want[31] << 7}
+	default:
+		if strings.HasPrefix(row.Kind, "Router01.swap") {
+			want = want[62:]
+		}
+	}
+	h.equal(got, want)
+}
+
+func (h *uniHistory) apply(row uniRow) {
+	calls := h.translate(row)
+	stamp := h.now()
+	ad := h.execute(row.OK, row.Commit, calls...)
+	if !row.OK {
+		h.checkFailure(row)
+		return
+	}
+	var created basics.AppIndex
+	var find func(tx.ApplyData)
+	find = func(d tx.ApplyData) {
+		if d.ApplicationID != 0 {
+			created = d.ApplicationID
+		}
+		for _, in := range d.EvalDelta.InnerTxns {
+			find(in.ApplyData)
+		}
+	}
+	find(ad)
+	if created != 0 {
+		for k, v := range row.Boxes {
+			if strings.HasPrefix(k, "66") {
+				h.bind(v, created)
+			}
+		}
+		if !row.Commit {
+			defer delete(h.ids, string(h.reverse[created]))
+			defer delete(h.reverse, created)
+			defer delete(h.original, string(uniAddress(created)))
+		}
+	}
+	h.checkReturn(row, ad)
+	h.checkEvents(row, calls)
+	h.checkState(row, stamp)
+	if created != 0 && row.Commit {
+		h.created++
+		h.fund(created.Address(), 50_000_000)
+	}
+}
+
+func TestUniswapHistory(t *testing.T) {
+	for _, name := range []string{"fixture_flash", "fixture"} {
+		t.Run(name, func(t *testing.T) {
+			h := &uniHistory{uniNet: newUniNet(t), ids: map[string]basics.AppIndex{}, reverse: map[basics.AppIndex][]byte{}, wallets: map[string]int{}, funded: map[int]bool{}, original: map[string][]byte{string(make([]byte, 32)): make([]byte, 20)}}
+			h.addrs = h.addrs[:len(h.keys)]
+			h.pairCode = built(t, "pair")
+			h.routerCode = built(t, "router01")
+			h.prices = map[basics.AppIndex]uniPrices{}
+			h.bind(unhex("5c69bee701ef814a2b6a3edd4b1652cb9cc5aa6f"), h.factory)
+			var summary struct{ Tokens []string }
+			check(t, json.Unmarshal(read(t, "UNI_HISTORY", name+"/summary.json", ""), &summary))
+			slices.Sort(summary.Tokens)
+			for _, token := range summary.Tokens {
+				h.bind(unhex(token[2:]), h.deploy("history_token", 0, "create()void"))
+			}
+			h.router = h.deploy("router01", 0, "create(uint64,uint64)void", uniID(h.factory), uniID(h.id(unhex("c02aaa39b223fe8d0a0e5c4f27ead9083c756cc2"))))
+			h.bind(unhex("f164fc0ec4e93095b804a4795bbe1e041497b92a"), h.router)
+			f, e := os.Open(os.Getenv("UNI") + "/" + name + ".jsonl")
+			check(t, e)
+			defer f.Close()
+			sc := bufio.NewScanner(f)
+			successes, failures, discard, setup := 0, 0, 0, 0
+			for sc.Scan() {
+				var row uniRow
+				check(t, json.Unmarshal(sc.Bytes(), &row))
+				h.apply(row)
+				if row.Index < 0 {
+					setup++
+				} else if row.OK {
+					successes++
+					if !row.Commit {
+						discard++
+					}
+				} else {
+					failures++
+				}
+			}
+			check(t, sc.Err())
+			got := [5]int{successes, failures, discard, setup, h.created}
+			want := [5]int{967, 150, 56, 13, 81}
+			if name == "fixture_flash" {
+				want = [5]int{6, 0, 0, 0, 1}
+			}
+			if got != want {
+				t.Fatalf("history counts %v want %v", got, want)
+			}
+			t.Logf("%d successes (%d uncommitted), %d reverts, %d setups, %d pairs, %d events, %d state checks", successes, discard, failures, setup, h.created, h.events, h.states)
+		})
+	}
+}
+
+// Collapse native application identities and ARC-28 wire widths back to the
+// reference event vocabulary. Preserve the order of indexed parameters.
+func (h *uniHistory) event(id basics.AppIndex, log []byte) []byte {
+	emitter := h.reverse[id]
+	data := log[4:]
+	addr := func(i int) []byte {
+		a := data[32*i : 32*i+32]
+		b, ok := h.original[string(a)]
+		if !ok {
+			h.t.Fatalf("%s unknown address %x", h.label, a)
+		}
+		return b
+	}
+	ref := func(i int) []byte { return h.reverse[basics.AppIndex(binary.BigEndian.Uint64(data[i*8:]))] }
+	hash := func(tag string, parts ...[]byte) []byte { return uniHash([]byte(tag), emitter, uniJoin(parts...)) }
+	switch fmt.Sprintf("%x", log[:4]) {
+	case method("PairCreated(address,address,address,uint256)"):
+		return hash("C", addr(0), addr(1), addr(2), data[96:])
+	case method("Sync(uint112,uint112)"):
+		return hash("S", uniPadded(data[:14]), uniPadded(data[14:]))
+	case method("PairCreated(uint64,uint64,uint64,uint256)"):
+		return hash("C", ref(0), ref(1), ref(2), data[24:])
+	case method("Winner(address,uint256)"):
+		return hash("L", addr(0), data[32:])
+	case method("Transfer(address,address,uint256)"):
+		return hash("T", addr(0), addr(1), data[64:])
+	case method("Approval(address,address,uint256)"):
+		return hash("A", addr(0), addr(1), data[64:])
+	case method("Sync(uint128,uint128)"):
+		return hash("S", make([]byte, 16), data[:16], make([]byte, 16), data[16:])
+	case method("Mint(address,uint256,uint256)"):
+		return hash("M", addr(0), data[32:])
+	case method("Burn(address,uint256,uint256,address)"):
+		return hash("B", addr(0), addr(3), data[32:96])
+	case method("Swap(address,uint256,uint256,uint256,uint256,address)"):
+		return hash("W", addr(0), addr(5), data[32:160])
+	default:
+		h.t.Fatalf("%s unexpected event %x", h.label, log)
+		return nil
+	}
+}
+
+func (h *uniHistory) checkEvents(row uniRow, calls []tx.Transaction) {
+	var got [][]byte
+	var walk func(tx.Transaction, tx.ApplyData)
+	walk = func(call tx.Transaction, ad tx.ApplyData) {
+		logs := ad.EvalDelta.Logs
+		// The LP destruction is emitted before the two outgoing ERC-20 transfers.
+		if len(call.ApplicationArgs) > 0 && bytes.Equal(call.ApplicationArgs[0], unhex(method("burn(address)(uint256,uint256)"))) {
+			got = append(got, h.event(call.ApplicationID, []byte(logs[0])))
+			logs = logs[1:]
+		}
+		for _, in := range ad.EvalDelta.InnerTxns {
+			walk(in.Txn, in.ApplyData)
+		}
+		for _, log := range logs {
+			if !strings.HasPrefix(log, "\x15\x1f\x7c\x75") {
+				got = append(got, h.event(call.ApplicationID, []byte(log)))
+			}
+		}
+	}
+	for i, c := range calls {
+		walk(c, h.lastCalls[i])
+	}
+	if !slices.EqualFunc(got, row.Logs, bytes.Equal) {
+		h.t.Fatalf("%s events got %x want %x", h.label, got, row.Logs)
+	}
+	h.events += len(got)
+}
+
+// Check the same touched fields as the historical reference, under the
+// corresponding creator, application and ledger box. Price accumulators
+// advance on the AVM block clock and are checked with that interval.
+func (h *uniHistory) checkState(row uniRow, stamp uint64) {
+	if !row.Commit {
+		return
+	}
+	params := h.account(h.factory.Address()).AppParams
+	for k, want := range row.Boxes {
+		key := unhex(k)
+		var got []byte
+		switch key[0] {
+		case 'n':
+			got = uniWord(h.account(h.addrs[0]).AppParams[h.factory].GlobalState["count"].Uint)
+		case 'f':
+			a, b := h.id(key[1:21]), h.id(key[21:])
+			id := h.boxOf(h.factory, string(uniJoin([]byte("f"), uniID(a), uniID(b))))
+			got = h.reverse[basics.AppIndex(binary.BigEndian.Uint64(id))]
+		case 's':
+			id := h.id(key[1:])
+			p, ok := params[id]
+			if !ok {
+				p = h.account(h.addrs[0]).AppParams[id]
+			}
+			got = []byte(p.GlobalState["s"].Bytes)
+		case 'p':
+			id := h.id(key[1:])
+			p := params[id].GlobalState
+			got = uniJoin(h.reverse[basics.AppIndex(p["a"].Uint)], h.reverse[basics.AppIndex(p["b"].Uint)], uniPadded([]byte(p["x"].Bytes)), uniPadded([]byte(p["y"].Bytes)))
+			h.checkPrice(id, p, want, stamp, row.Timestamp)
+			want = want[:104]
+		case 'b':
+			got = h.boxOf(h.id(key[1:21]), "b"+string(h.address(key[21:])))
+		case 'a':
+			got = h.boxOf(h.id(key[1:21]), string(uniJoin(h.address(key[21:41]), h.address(key[41:]))))
+		default:
+			h.t.Fatal(k)
+		}
+		if len(got) == 0 {
+			got = uniWord(0)
+		}
+		if !bytes.Equal(got, want) {
+			h.t.Fatalf("%s key %s got %x want %x", h.label, k, got, want)
+		}
+		h.states++
+	}
+}
+func uniPadded(n []byte) []byte { return append(make([]byte, 32-len(n)), n...) }
+
+// The two ledgers have independent block clocks. Recompute UQ112x112 with
+// the previous reserves at each elapsed interval, on each ledger separately.
+type uniPrice struct {
+	stamp uint32
+	p, q  []byte
+}
+type uniPrices struct {
+	x, y     []byte
+	evm, avm uniPrice
+}
+
+func (p uniPrice) update(x, y []byte, next uint32) uniPrice {
+	elapsed := next - p.stamp
+	sum := func(previous, numerator, denominator []byte) []byte {
+		n, d := new(big.Int).SetBytes(numerator), new(big.Int).SetBytes(denominator)
+		old := new(big.Int).SetBytes(previous)
+		if elapsed != 0 && n.Sign() != 0 && d.Sign() != 0 {
+			price := n.Lsh(n, 112)
+			price.Quo(price, d)
+			old.Add(old, price.Mul(price, new(big.Int).SetUint64(uint64(elapsed))))
+		}
+		return old.Mod(old, new(big.Int).Lsh(big.NewInt(1), 256)).FillBytes(make([]byte, 32))
+	}
+	return uniPrice{next, sum(p.p, y, x), sum(p.q, x, y)}
+}
+func (h *uniHistory) checkPrice(id basics.AppIndex, p basics.TealKeyValue, want []byte, avmStamp, evmStamp uint64) {
+	model := h.prices[id]
+	if bytes.Equal(want[104:136], uniWord(0)) {
+		// A standalone createPair initializes token IDs, without calling sync.
+		avmStamp, evmStamp = 0, 0
+	}
+	model.evm = model.evm.update(model.x, model.y, uint32(evmStamp))
+	model.avm = model.avm.update(model.x, model.y, uint32(avmStamp))
+	h.equal(uniJoin(uniWord(evmStamp), model.evm.p, model.evm.q), want[104:])
+	h.equal(uniJoin(uniWord(p["t"].Uint), uniPadded([]byte(p["p"].Bytes)), uniPadded([]byte(p["q"].Bytes))), uniJoin(uniWord(avmStamp), model.avm.p, model.avm.q))
+	model.x, model.y = want[40:72], want[72:104]
+	h.prices[id] = model
+}
+
+func (h *uniHistory) checkFailure(row uniRow) {
+	match := uniPC.FindStringSubmatch(h.lastFailure)
+	if match == nil {
+		h.t.Fatalf("%s missing failure site: %s", h.label, h.lastFailure)
+	}
+	if row.Reason == "ds-math-sub-underflow" {
+		if !strings.Contains(h.lastFailure, "b-") {
+			h.t.Fatalf("%s expected subtraction failure: %s", h.label, h.lastFailure)
+		}
+		return
+	}
+	if len(row.Data) == 0 {
+		if !strings.Contains(h.lastFailure, "invalid ApplicationArgs index 0") {
+			h.t.Fatalf("%s expected empty call rejection: %s", h.label, h.lastFailure)
+		}
+		return
+	}
+	src := h.pairCode
+	if h.id(row.Target) == h.router && row.Reason != "UniswapV2: INVALID_SIGNATURE" {
+		src = h.routerCode
+	}
+	_, want, _ := strings.Cut(row.Reason, ": ")
+	if row.Reason == "execution reverted" {
+		want = "PAIR_NOT_FOUND"
+	}
+	if got := src.site(h.t, match[1]); got != want {
+		h.t.Fatalf("%s want %s got %s: %s", h.label, want, got, h.lastFailure)
+	}
+}

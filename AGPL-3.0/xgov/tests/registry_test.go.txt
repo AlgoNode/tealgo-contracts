@@ -1,0 +1,450 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Derived from algorandfoundation/xgov-beta-sc, releases v1.0.0, v2.0.0 and
+// v3.0.0. Copyright Algorand Foundation, the author that its pyproject.toml
+// names. License: GNU Affero General Public License version 3 (AGPL-3.0), see
+// the file ../LICENSE. Changed on 2026-12-26: new tests for the ports to TealGo.
+
+package logic
+
+import (
+	"bytes"
+	"fmt"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"reflect"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+)
+
+// The Registry creates a proposal with the clear program of the original, whose
+// version must be that of the approval program. A Registry for the port has the
+// clear program of the port instead. The first release also has the approval
+// program inside, which must keep its size. The later ones load it. That of
+// v3.0.0 takes no program as small as the port, so this one is also filled up.
+func xgovRegistryCode(t *testing.T, v *xgovRelease, code pair) []byte {
+	t.Helper()
+	b, e := os.ReadFile(filepath.Join(os.Getenv("XGOV_ORIGINALS"), v.name+".0.0", "xgov_registry", "XGovRegistry.approval.bin"))
+	check(t, e)
+	old := xgovOriginal(t, v)
+	for _, part := range [][2][]byte{{old.clear, code.clear}, {old.approval, code.approval}} {
+		if n := bytes.Count(b, part[0]); n > 1 || n == 0 && len(part[0]) == 4 || n == 1 && len(part[0]) != len(part[1]) {
+			t.Fatal("the Registry has the program", n, "times")
+		}
+		b = bytes.Replace(b, part[0], part[1], 1)
+	}
+	return b
+}
+
+// filledUp fills a program up to the size of the original if its Registry needs
+// that.
+func filledUp(t *testing.T, v *xgovRelease, code pair) pair {
+	size := len(xgovOriginal(t, v).approval)
+	if v == xgovV2 {
+		return code
+	}
+	if len(code.approval) > size {
+		t.Fatal("larger than the original")
+	}
+	code.approval = append(bytes.Clone(code.approval), make([]byte, size-len(code.approval))...)
+	return code
+}
+
+const ( // accounts besides those of the other tests
+	xgovFirst = 5 // of three members with their own accounts
+	xgovRich  = 8 // pays the grants and checks the proposers
+)
+
+// xgovReal plays with the real Registry and the real Council.
+type xgovReal struct {
+	*xgov
+	council basics.AppIndex
+	changes bool // of the members, in random sequences
+}
+
+func (x *xgovReal) to(id basics.AppIndex, from int, sig string, args ...[]byte) tx.Transaction {
+	a := x.app(from, method(sig), args...)
+	a.ApplicationID, a.Fee.Raw = id, 5000
+	return a
+}
+
+func (x *xgovReal) reg(from int, sig string, args ...[]byte) tx.Transaction {
+	return x.to(x.registry, from, sig, args...)
+}
+
+func (x *xgovReal) paid(from int, to basics.AppIndex, amount uint64) tx.Transaction {
+	a := x.pay(from, amount)
+	a.Receiver = to.Address()
+	return a
+}
+
+func (x *xgovReal) member(i int) []byte { return x.addrs[xgovFirst+i][:] }
+
+func holding(a tx.Transaction, index uint64, names ...string) tx.Transaction {
+	for _, n := range names {
+		a.Boxes = append(a.Boxes, tx.BoxRef{Index: index, Name: []byte(n)})
+	}
+	return a
+}
+
+func about(a tx.Transaction, apps ...basics.AppIndex) tx.Transaction {
+	a.ForeignApps = append(a.ForeignApps, apps...)
+	return a
+}
+
+func numbers(n ...uint64) []byte {
+	var b []byte
+	for _, v := range n {
+		b = append(b, word(v)...)
+	}
+	return b
+}
+
+// newXgovReal installs all contracts. Without a program for the Council it is
+// that of the release, and an account in the first one.
+func newXgovReal(t *testing.T, arm string, v *xgovRelease, code pair, own *pair) *xgovReal {
+	t.Helper()
+	w := openFrom(t, arm, code, quiet)
+	w.light = true
+	x := &xgovReal{xgov: &xgov{world: w, v: v}}
+	a := x.app(grantOwner, method("create()void"))
+	a.ApplicationID, a.ApprovalProgram, a.ClearStateProgram = 0, xgovRegistryCode(t, v, code), teal(t, 10, "int 1")
+	a.GlobalStateSchema, a.ExtraProgramPages = basics.StateSchema{NumUint: 36, NumByteSlice: 28}, 3
+	x.registry = x.good(a).Txns[0].Txn.ApplyData.ApplicationID
+	x.good(x.paid(grantOwner, x.registry, 100_000_000))
+	if !v.first() {
+		load := []tx.Transaction{x.reg(grantOwner, "init_proposal_contract(uint64)void", word(uint64(len(code.approval))))}
+		for at := 0; at < len(code.approval); at += 1500 {
+			part := code.approval[at:min(at+1500, len(code.approval))]
+			load = append(load, x.reg(grantOwner, "load_proposal_contract(uint64,byte[])void", word(uint64(at)), counted(len(part), part)))
+		}
+		for i := range load {
+			load[i] = holding(load[i], 0, "pa", "pa", "pa")
+		}
+		x.good(load...)
+	}
+	config := numbers(1_000_000, 1_000_000, 30_000_000, 500, 300, 1_000_000, 10_000_000, 50_000_000, 100_000_000, 50, 75, 100, 100, 200, 300, 400, 400, 3000, 4000, 7000, 5000, 6000, 7000)
+	kind := "uint64,uint64,uint64,uint64,uint64,uint64,uint64[3],uint64[4],uint64[4],uint64[3],uint64[3]"
+	if v.boycott {
+		config, kind = append(config, numbers(1, 1_000_000, 10_000)...), kind+",uint64,uint64,uint64"
+	}
+	x.good(x.reg(grantOwner, "config_xgov_registry(("+kind+"))void", config))
+	council := x.addrs[xgovCouncil][:]
+	if own == nil && !v.first() {
+		code, e := os.ReadFile(filepath.Join(os.Getenv("XGOV_ORIGINALS"), v.name+".0.0", "council", "Council.approval.bin"))
+		check(t, e)
+		own = &pair{code, teal(t, 10, "int 1")}
+	}
+	if own != nil {
+		b := x.app(grantOwner, method("create(uint64)void"), word(uint64(x.registry)))
+		b.ApplicationID, b.ApprovalProgram, b.ClearStateProgram = 0, own.approval, own.clear
+		b.GlobalStateSchema = basics.StateSchema{NumUint: 2}
+		x.council = x.good(b).Txns[0].Txn.ApplyData.ApplicationID
+		x.good(x.paid(grantOwner, x.council, 1_000_000))
+		who := x.council.Address()
+		council = who[:]
+	}
+	x.good(
+		x.reg(grantOwner, "set_payor(address)void", x.addrs[xgovRich][:]),
+		x.reg(grantOwner, "set_xgov_council(address)void", council),
+		x.reg(grantOwner, "set_xgov_subscriber(address)void", x.addrs[xgovRich][:]),
+		x.reg(grantOwner, "set_kyc_provider(address)void", x.addrs[xgovRich][:]),
+		x.reg(grantOwner, "set_committee_manager(address)void", x.addrs[grantOwner][:]),
+		x.reg(grantOwner, "set_xgov_daemon(address)void", x.addrs[xgovDaemon][:]),
+		x.reg(grantOwner, "declare_committee(byte[32],uint64,uint64)void", xgovCommittee, word(3), word(60)),
+		x.paid(grantOwner, x.registry, 500_000_000), x.reg(grantOwner, "deposit_funds(pay)void"),
+	)
+	box := "p" + string(x.addrs[xgovProposer][:])
+	x.good(x.paid(xgovProposer, x.registry, 1_000_000), holding(x.reg(xgovProposer, "subscribe_proposer(pay)void"), 0, box))
+	x.good(holding(x.reg(xgovRich, "set_proposer_kyc(address,bool,uint64)void", x.addrs[xgovProposer][:], []byte{0x80}, word(1<<40)), 0, box))
+	for i := range 3 {
+		x.good(x.paid(xgovFirst+i, x.registry, 1_000_000), holding(x.reg(xgovFirst+i, "subscribe_xgov(address,pay)void", x.member(i)), 0, "x"+string(x.member(i))))
+	}
+	for i := range 3 {
+		if x.council != 0 {
+			x.good(x.join(councilAdd, i))
+		}
+	}
+	return x
+}
+
+// join changes the members of the council.
+func (x *xgovReal) join(sig string, i int) tx.Transaction {
+	return holding(about(x.to(x.council, grantOwner, sig, x.member(i)), x.registry), 0, "M"+string(x.member(i)))
+}
+
+func (x *xgovReal) open() {
+	x.t.Helper()
+	a := holding(x.reg(xgovProposer, "open_proposal(pay)uint64"), 0, "p"+string(x.addrs[xgovProposer][:]), "pa", "pa", "pa")
+	if x.v.first() {
+		a.Boxes = a.Boxes[:1]
+	}
+	r := x.good(x.paid(xgovProposer, x.registry, 30_000_000), a)
+	x.id = r.Txns[1].Txn.EvalDelta.InnerTxns[0].ApplicationID
+	x.addrs = append(x.addrs, x.id.Address())
+}
+
+func (x *xgovReal) state() basics.TealKeyValue {
+	return x.account(x.registry.Address()).AppParams[x.id].GlobalState
+}
+
+func (x *xgovReal) vote(i int, yes, no uint64) tx.Transaction {
+	a := x.reg(xgovFirst+i, "vote_proposal(uint64,address,uint64,uint64)void", word(uint64(x.id)), x.member(i), word(yes), word(no))
+	return holding(holding(about(a, x.id), 0, "x"+string(x.member(i))), 1, "V"+string(x.member(i)))
+}
+
+// by calls the Registry for a proposal.
+func (x *xgovReal) by(from int, sig string, args ...[]byte) tx.Transaction {
+	a := about(x.reg(from, sig, append([][]byte{word(uint64(x.id))}, args...)...), x.id)
+	a.Accounts = []basics.Address{x.addrs[xgovProposer]}
+	return holding(holding(a, 0, "p"+string(x.addrs[xgovProposer][:])), 1, "M")
+}
+
+func (x *xgovReal) absentees(who ...int) tx.Transaction {
+	var list [][]byte
+	a := about(x.reg(grantStranger, "unassign_absentee_from_proposal(uint64,address[])void"), x.id)
+	for _, i := range who {
+		list = append(list, x.member(i))
+		a = holding(holding(a, 0, "x"+string(x.member(i))), 1, "V"+string(x.member(i)))
+	}
+	a.ApplicationArgs = append(a.ApplicationArgs, word(uint64(x.id)), counted(len(who), list...))
+	return a
+}
+
+// review lets a member of the council decide. Two of three make a decision.
+func (x *xgovReal) review(i int, block bool) tx.Transaction {
+	flag := []byte{0}
+	if block {
+		flag[0] = 0x80
+	}
+	if x.council == 0 {
+		c := x.call(xgovReview, flag)
+		return x.make(c)
+	}
+	a := about(x.to(x.council, xgovFirst+i, "vote(uint64,bool)void", word(uint64(x.id)), flag), x.id, x.registry)
+	a.Accounts = []basics.Address{x.addrs[xgovProposer]}
+	return holding(a, 0, "M"+string(x.member(i)), "V"+string(word(uint64(x.id))))
+}
+
+func (x *xgovReal) assign() tx.Transaction {
+	var parts [][]byte
+	for i := range 3 {
+		parts = append(parts, x.member(i), word(voterVotes(i)))
+	}
+	return x.make(x.call(xgovAssign, counted(3, parts...)))
+}
+
+func (x *xgovReal) unassign(who ...int) tx.Transaction {
+	var parts [][]byte
+	for _, i := range who {
+		parts = append(parts, x.member(i))
+	}
+	return x.make(x.call(xgovUnassign, counted(len(who), parts...)))
+}
+
+// life takes a proposal from its creation to its deletion.
+func (x *xgovReal) life(end string) {
+	x.open()
+	draft := func() {
+		x.good(x.deposit(xgovProposer, 600_000), x.make(x.opening(20_000_000)))
+		x.good(x.make(x.call(xgovUpload, abiText(strings.Repeat("text ", 300)), []byte{0x80})))
+	}
+	status := func(want int) {
+		x.t.Helper()
+		if got := x.state()["status"].Uint; got != uint64(want) {
+			x.t.Fatalf("%s: status %d, want %d", x.arm, got, want)
+		}
+	}
+	const finalize, drop = "finalize_proposal(uint64)void", "drop_proposal(uint64)void"
+	switch end {
+	case "empty":
+		x.bad(x.by(grantStranger, finalize))
+		x.good(x.by(xgovDaemon, finalize))
+	case "dropped":
+		x.bad(x.by(xgovProposer, drop))
+		draft()
+		x.good(x.by(xgovProposer, drop))
+	default:
+		draft()
+		opened := x.now()
+		x.until(opened + 75)
+		x.good(x.make(x.call(xgovSubmit)))
+		x.good(x.assign())
+		status(xgovVoting)
+		x.bad(x.vote(0, 11, 0))
+		x.good(x.vote(0, 10, 0))
+		x.bad(x.vote(0, 10, 0))
+		if end == "rejected" {
+			x.good(x.vote(2, 0, 30))
+		} else {
+			x.good(x.vote(2, 25, 5))
+		}
+		x.bad(x.make(x.call(xgovScrutiny)))
+		x.until(x.now() + 325)
+		x.bad(x.vote(1, 1, 1))
+		x.good(x.make(x.call(xgovScrutiny)))
+		if x.v.boycott {
+			x.bad(x.absentees(0))
+			x.good(x.absentees(1))
+			x.bad(x.absentees(1))
+		} else if !x.v.first() {
+			x.good(x.unassign(1))
+		}
+		if end == "rejected" {
+			status(xgovRejected)
+			break
+		}
+		status(xgovApproved)
+		x.bad(x.by(xgovRich, "pay_grant_proposal(uint64)void"))
+		x.good(x.review(0, end == "blocked"))
+		if x.council != 0 {
+			status(xgovApproved)
+			x.good(x.review(1, end == "blocked"))
+		}
+		if end == "blocked" {
+			status(xgovBlocked)
+			break
+		}
+		status(xgovReviewed)
+		x.good(x.by(xgovRich, "pay_grant_proposal(uint64)void"))
+		status(xgovFunded)
+	}
+	if end != "dropped" && end != "empty" {
+		if x.v.first() {
+			x.bad(x.make(x.call(xgovDelete)))
+			x.good(x.unassign(0, 1, 2))
+		}
+		x.good(x.by(grantStranger, finalize))
+	}
+	x.bad(x.by(xgovDaemon, finalize))
+	x.good(x.make(x.call(xgovDelete)))
+}
+
+// random makes calls to the Registry and to the proposal in any order.
+func (x *xgovReal) random(seed int64) {
+	r := rand.New(rand.NewSource(seed))
+	for range 3 {
+		if x.id == 0 || x.state() == nil {
+			x.open()
+		}
+		for range 70 {
+			i, votes := r.Intn(3), uint64(r.Intn(31))
+			calls := [][]tx.Transaction{
+				{x.deposit(xgovProposer, 600_000), x.make(x.opening(20_000_000))}, {x.deposit(xgovProposer, 600_000), x.make(x.opening(20_000_000))},
+				{x.make(x.call(xgovUpload, abiText("some text"), []byte{byte(r.Intn(2) * 0x80)}))}, {x.make(x.call(xgovUpload, abiText("a text"), []byte{0x80}))},
+				{x.make(x.call(xgovSubmit))}, {x.make(x.call(xgovSubmit))}, {x.assign()}, {x.assign()}, {x.unassign(i)}, {x.vote(i, votes, 0)}, {x.vote(i, votes, 0)}, {x.vote(i, 0, votes)}, {x.vote(i, voterVotes(i), voterVotes(i))},
+				{x.make(x.call(xgovScrutiny))}, {x.review(i, r.Intn(3) == 0)}, {x.review(i, false)}, {x.by(xgovRich, "pay_grant_proposal(uint64)void")},
+				{x.by(xgovDaemon, "finalize_proposal(uint64)void")}, {x.make(x.call(xgovDelete))}, {x.by(xgovProposer, "drop_proposal(uint64)void")},
+				{x.absentees(i)}, {x.absentees(i)},
+			}
+			if x.changes && r.Intn(12) == 0 {
+				x.do(x.join([]string{councilAdd, councilRemove}[r.Intn(2)], i))
+				continue
+			}
+			pick := r.Intn(len(calls))
+			if status := x.state()["status"].Uint; pick >= 17 && pick <= 19 && status != xgovFunded && status != xgovBlocked && status != xgovRejected && r.Intn(8) > 0 {
+				continue
+			}
+			if !x.v.boycott && pick >= 20 {
+				pick = 8
+			}
+			x.do(calls[pick]...)
+			if x.state() == nil {
+				break
+			}
+		}
+	}
+}
+
+// xgovStep is what a group shows, without the programs.
+type xgovStep struct {
+	Name, Outcome string
+	Time, Fees    uint64
+	Paid          []uint64
+	Writes        []string
+	Effects       [][]byte
+}
+
+// xgovWithRegistry compares lives with the Registry. If two Councils are given,
+// the second one is a port and takes the place of the first.
+func xgovWithRegistry(t *testing.T, v *xgovRelease, councils ...*pair) {
+	t.Helper()
+	what := "with the Registry"
+	if councils == nil {
+		councils = []*pair{nil, nil}
+	} else {
+		what += " and the ported Council"
+	}
+	pairs := []pair{xgovOriginal(t, v), filledUp(t, v, built(t, v.name).pair)}
+	names := []string{"empty", "dropped", "rejected", "blocked", "funded"}
+	for i := range 6 {
+		names = append(names, fmt.Sprint("random-", i))
+	}
+	for n, name := range names {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+			var steps [2][]xgovStep
+			var accounts [2][]basics.AccountData
+			for arm, code := range pairs {
+				x := newXgovReal(t, []string{"R2", "TealGo"}[arm], v, code, councils[arm])
+				x.changes = councils[arm] != nil
+				if strings.HasPrefix(name, "random") {
+					x.random(int64(n))
+				} else {
+					x.life(name)
+				}
+				for _, a := range x.records {
+					writes := slices.DeleteFunc(slices.Clone(a.Result.Writes), func(w string) bool { return strings.Contains(w, fmt.Sprintf("/%x/", "pa")) })
+					steps[arm] = append(steps[arm], xgovStep{a.Name, a.Result.Outcome, a.Time, a.Result.Fees, a.Result.Paid, writes, a.Result.Effects})
+				}
+				for _, who := range append(x.addrs, x.registry.Address(), x.council.Address()) {
+					data := x.account(who)
+					for id, app := range data.AppParams {
+						app.ApprovalProgram, app.ClearStateProgram = nil, nil
+						data.AppParams[id] = app
+					}
+					if who == x.registry.Address() && !v.first() {
+						data.TotalBoxBytes -= uint64(len(code.approval)) // its box holds the program
+					}
+					accounts[arm] = append(accounts[arm], data)
+				}
+				x.l.Close()
+			}
+			if len(steps[0]) != len(steps[1]) {
+				t.Fatal("other number of groups")
+			}
+			good := 0
+			for i, a := range steps[0] {
+				if !reflect.DeepEqual(a, steps[1][i]) {
+					t.Fatalf("group %d ends with %s, want %s", i, steps[1][i].Outcome, a.Outcome)
+				}
+				if a.Outcome == "approve" {
+					good++
+				}
+			}
+			if !reflect.DeepEqual(accounts[0], accounts[1]) {
+				t.Fatal("the accounts differ at the end")
+			}
+			t.Logf("%s: %d groups %s, %d approved", v.name+" "+name, len(steps[0]), what, good)
+		})
+	}
+}
+
+func TestXgovRegistryV3(t *testing.T) { xgovWithRegistry(t, xgovV3) }
+func TestXgovRegistryV1(t *testing.T) { xgovWithRegistry(t, xgovV1) }
+func TestXgovRegistryV2(t *testing.T) { xgovWithRegistry(t, xgovV2) }
+
+// The deployed Council was built from the source that v2.0.0 has too. It only
+// needs what the Registry and the Proposals of every release offer.
+func TestXgovCouncilWithAll(t *testing.T) {
+	old, port := councilOriginal(t), built(t, "council").pair
+	for _, v := range []*xgovRelease{xgovV1, xgovV2, xgovV3} {
+		t.Run(v.name, func(t *testing.T) { xgovWithRegistry(t, v, &old, &port) })
+	}
+}

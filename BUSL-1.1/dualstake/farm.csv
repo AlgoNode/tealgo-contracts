@@ -1,0 +1,495 @@
+# SPDX-License-Identifier: BUSL-1.1
+# Quotes dualSTAKE Farms, (c) 2025 Myth Finance.
+# License: Business Source License 1.1, see the file LICENSE. Non-production use
+# only, with the exceptions that farm.go names.
+family,pc,site,why
+farm,161,manager = txn.Sender,
+farm,164,fuel = 0,
+farm,167,blocksLeft = 0,
+farm,172,maxDays = mostDays,
+farm,177,minBlocks = leastBlocks,
+farm,182,reporterRate = reporterFees,
+farm,187,platformRate = platformFees,
+farm,192,innerRate = innerFees,
+farm,285,-,the selector has been read
+farm,325,return false,
+farm,329,action,
+farm,332,phase,
+farm,333,txn.ApplicationArgs[i],
+farm,336,Btoi(txn.ApplicationArgs[i]),
+farm,337,txn.ApplicationArgs[i],
+farm,340,Btoi(txn.ApplicationArgs[i]),
+farm,349,action,
+farm,352,phase,
+farm,353,txn.ApplicationArgs[1],
+farm,364,action,
+farm,367,phase,
+farm,368,txn.ApplicationArgs[i],
+farm,376,-,all parts are short
+farm,377,-,few and short logs
+farm,383,action,
+farm,386,phase,
+farm,387,txn.ApplicationArgs[1],
+farm,398,action,
+farm,401,phase,
+farm,402,txn.ApplicationArgs[i],
+farm,405,Btoi(txn.ApplicationArgs[i]),
+farm,406,txn.Applications[number(1)],
+farm,413,-,all parts are short
+farm,414,-,few and short logs
+farm,420,action,
+farm,423,phase,
+farm,424,txn.ApplicationArgs[i],
+farm,427,Btoi(txn.ApplicationArgs[i]),
+farm,436,action,
+farm,439,phase,
+farm,440,txn.ApplicationArgs[i],
+farm,443,Btoi(txn.ApplicationArgs[i]),
+farm,452,action,
+farm,455,phase,
+farm,456,txn.ApplicationArgs[i],
+farm,459,Btoi(txn.ApplicationArgs[i]),
+farm,460,txn.Assets[number(i)],
+farm,470,action,
+farm,473,phase,
+farm,474,txn.ApplicationArgs[i],
+farm,477,Btoi(txn.ApplicationArgs[i]),
+farm,486,action,
+farm,489,phase,
+farm,495,action,
+farm,498,phase,
+farm,499,txn.ApplicationArgs[i],
+farm,502,Btoi(txn.ApplicationArgs[i]),
+farm,503,txn.Applications[number(1)],
+farm,505,txn.ApplicationArgs[i],
+farm,508,Btoi(txn.ApplicationArgs[i]),
+farm,509,txn.ApplicationArgs[3],
+farm,520,action,
+farm,523,phase,
+farm,524,txn.ApplicationArgs[i],
+farm,527,Btoi(txn.ApplicationArgs[i]),
+farm,528,txn.Applications[number(1)],
+farm,530,txn.ApplicationArgs[i],
+farm,533,Btoi(txn.ApplicationArgs[i]),
+farm,542,action,
+farm,545,phase,
+farm,546,txn.ApplicationArgs[i],
+farm,549,Btoi(txn.ApplicationArgs[i]),
+farm,550,txn.Applications[number(1)],
+farm,552,txn.ApplicationArgs[i],
+farm,555,Btoi(txn.ApplicationArgs[i]),
+farm,564,action,
+farm,567,phase,
+farm,568,txn.ApplicationArgs[i],
+farm,571,Btoi(txn.ApplicationArgs[i]),
+farm,572,txn.Applications[number(1)],
+farm,574,txn.ApplicationArgs[i],
+farm,577,Btoi(txn.ApplicationArgs[i]),
+farm,578,txn.Assets[number(i)],
+farm,580,txn.ApplicationArgs[i],
+farm,583,Btoi(txn.ApplicationArgs[i]),
+farm,584,txn.ApplicationArgs[i],
+farm,587,Btoi(txn.ApplicationArgs[i]),
+farm,596,action,
+farm,599,phase,
+farm,600,txn.ApplicationArgs[i],
+farm,603,Btoi(txn.ApplicationArgs[i]),
+farm,604,txn.Applications[number(1)],
+farm,606,txn.ApplicationArgs[i],
+farm,609,Btoi(txn.ApplicationArgs[i]),
+farm,610,txn.Assets[number(i)],
+farm,612,txn.ApplicationArgs[i],
+farm,615,Btoi(txn.ApplicationArgs[i]),
+farm,621,-,all parts are short
+farm,622,-,few and short logs
+farm,628,action,
+farm,631,phase,
+farm,632,txn.ApplicationArgs[i],
+farm,635,Btoi(txn.ApplicationArgs[i]),
+farm,636,txn.Applications[number(1)],
+farm,638,txn.ApplicationArgs[i],
+farm,641,Btoi(txn.ApplicationArgs[i]),
+farm,642,txn.Assets[number(i)],
+farm,644,txn.ApplicationArgs[i],
+farm,647,Btoi(txn.ApplicationArgs[i]),
+farm,653,-,all parts are short
+farm,654,-,few and short logs
+farm,660,action,
+farm,663,phase,
+farm,664,txn.ApplicationArgs[i],
+farm,667,Btoi(txn.ApplicationArgs[i]),
+farm,668,txn.Applications[number(1)],
+farm,670,txn.ApplicationArgs[i],
+farm,673,Btoi(txn.ApplicationArgs[i]),
+farm,679,-,all parts are short
+farm,680,-,few and short logs
+farm,704,phase,
+farm,712,phase,
+farm,721,phase,
+farm,734,-,the account is in the group
+farm,738,Asset: held,
+farm,748,"itxn.Submit(itxn.AssetTransfer{Asset: held, Receiver: to, Amount: amount, Fee: fee})",
+farm,760,-,the account is in the group
+farm,776,deposit.TypeEnum,
+farm,781,transaction type,
+farm,784,-,the transaction exists
+farm,806,-,few and short logs
+farm,807,logged,
+farm,810,-,the transaction exists
+farm,833,-,few and short logs
+farm,834,logged,
+farm,837,-,the transaction exists
+farm,860,-,few and short logs
+farm,861,logged,
+farm,868,-,the transaction exists
+farm,872,transaction type,
+farm,875,-,the transaction exists
+farm,896,-,few and short logs
+farm,897,logged,
+farm,900,-,the transaction exists
+farm,921,-,few and short logs
+farm,922,logged,
+farm,946,-,the last valid round is later
+farm,952,-,a call has a first round
+farm,966,-,"a call lives for at most 1,000 rounds"
+farm,987,-,few and short logs
+farm,988,logged,
+farm,997,-,"a call lives for at most 1,000 rounds"
+farm,999,-,a call can read these rounds
+farm,1003,-,a call can read these rounds
+farm,1005,"Block(last, BlkTimestamp) - Block(first, BlkTimestamp)",
+farm,1037,CellUint(cellOne),
+farm,1040,CellUint(cellTwo),
+farm,1041,-,the factors are short
+farm,1046,amount*poolFeePoints,
+farm,1048,-,a constant
+farm,1052,-,the fee is a part of it
+farm,1055,one+in|two+in,
+farm,1057,-,the amount is not zero
+farm,1058,-,eight bytes
+farm,1079,"CellUint(tinyman)|OtherLocalRaw(tinyman, pool, ""asset_1_id"")",
+farm,1102,-,the same account as before
+farm,1128,-,the same account as before
+farm,1161,-,few and short logs
+farm,1162,logged,
+farm,1165,CellUint(first),
+farm,1183,-,the pool gives at most what it has
+farm,1185,"two - MulDiv(one, two, one+in) - 1",
+farm,1200,-,the pool gives at most what it has
+farm,1202,"one - MulDiv(one, two, two+in) - 1",
+farm,1233,"OtherGlobalRaw(id, ""tm2_app_id"")",
+farm,1244,-,its own state
+farm,1250,-,its own state
+farm,1263,-,its own state
+farm,1301,-,few and short logs
+farm,1302,logged,
+farm,1312,farms[id],
+farm,1320,-,the box is available
+farm,1321,-,it exists
+farm,1322,-,the value has a fixed width
+farm,1325,-,eight bytes
+farm,1336,CellBytes(pool),
+farm,1340,AsAddress(CellBytes(pool)),
+farm,1359,CellBytes(pool),
+farm,1363,AsAddress(CellBytes(pool)),
+farm,1376,-,the application is available
+farm,1378,-,the application exists
+farm,1379,-,the application is there
+farm,1381,application account,
+farm,1382,-,it has no argument
+farm,1392,-,a call has a first round
+farm,1393,-,a call can read these rounds
+farm,1404,-,"a time of this century and at most 1,001 rounds"
+farm,1407,basisPoints * seconds / rounds,
+farm,1415,-,"a time of this century and at most 1,001 rounds"
+farm,1417,yearSeconds*rounds/seconds,
+farm,1425,-,the factors are short
+farm,1428,"MulDiv(yearSeconds*rounds/seconds, r.Balance, r.Online)",
+farm,1437,-,the factors are short
+farm,1442,CellUint(stake),
+farm,1449,-,the factors are short
+farm,1453,-,it is not zero
+farm,1464,-,the factors are short
+farm,1476,-,the factors are short
+farm,1480,-,it is not zero
+farm,1491,-,the factors are short
+farm,1503,-,the factors are short
+farm,1507,-,it is not zero
+farm,1526,-,eight bytes
+farm,1528,-,a constant
+farm,1539,"MulDiv(yearSeconds*rounds/seconds, r.Balance, r.Online)",
+farm,1549,Btoi(Magnitude(Big(basisPoints) * Big(each) * Big(blocks) / Big(staked))),
+farm,1559,Btoi(Magnitude(Big(basisPoints) * Big(each) * Big(blocks) / Big(staked))),
+farm,1569,Btoi(Magnitude(Big(basisPoints) * Big(each) * Big(blocks) / Big(staked))),
+farm,1577,-,all parts are short
+farm,1580,-,all parts are short
+farm,1583,-,all parts are short
+farm,1586,-,all parts are short
+farm,1589,-,all parts are short
+farm,1592,-,all parts are short
+farm,1595,-,all parts are short
+farm,1598,-,all parts are short
+farm,1601,-,all parts are short
+farm,1604,-,all parts are short
+farm,1607,-,all parts are short
+farm,1610,-,all parts are short
+farm,1612,-,all parts are short
+farm,1666,"Holding(app.Address, held, AssetBalance)",
+farm,1677,farms.Exists(id),
+farm,1693,(spent() + platformRate*global.MinTxnFee) * blocks,
+farm,1699,-,"a part of the price, which fits"
+farm,1703,-,its own state
+farm,1704,platformRate,
+farm,1707,platformRate*global.MinTxnFee,
+farm,1710,-,"a part of the price, which fits"
+farm,1715,-,"a part of the price, which fits"
+farm,1718,(spent() + platformRate*global.MinTxnFee) * blocks,
+farm,1739,-,all parts are short
+farm,1742,-,all parts are short
+farm,1745,-,all parts are short
+farm,1748,-,all parts are short
+farm,1750,-,all parts are short
+farm,1783,-,the value has a fixed width
+farm,1788,-,the value has a fixed width
+farm,1793,-,the value has a fixed width
+farm,1798,-,the value has a fixed width
+farm,1803,-,the value has a fixed width
+farm,1808,-,the value has a fixed width
+farm,1821,-,all parts are short
+farm,1824,-,all parts are short
+farm,1827,-,all parts are short
+farm,1830,-,all parts are short
+farm,1833,-,all parts are short
+farm,1835,-,all parts are short
+farm,1842,-,the application is available
+farm,1844,-,the application exists
+farm,1845,-,the application is there
+farm,1847,application account,
+farm,1849,-,it has no argument
+farm,1862,-,"a time of this century and at most 1,001 rounds"
+farm,1864,mostSeconds*rounds/seconds,
+farm,1868,-,the factors are short
+farm,1870,"MulDiv(balance, mostSeconds*rounds/seconds, OnlineStake())",
+farm,1871,"MulDiv(balance, mostSeconds*rounds/seconds, OnlineStake())",
+farm,1900,-,few and short logs
+farm,1915,-,few and short logs
+farm,1916,logged,
+farm,1925,farms.Exists(id),
+farm,1943,-,few and short logs
+farm,1944,logged,
+farm,1962,-,few and short logs
+farm,1963,logged,
+farm,1967,-,it is not the first
+farm,1977,-,the value has a fixed width
+farm,1980,-,eight bytes
+farm,1987,-,a place in the group
+farm,1992,amount*blocks,
+farm,2010,-,its own state
+farm,2014,"OtherGlobal[uint64](id, ""asa_id"")",
+farm,2031,-,few and short logs
+farm,2032,logged,
+farm,2037,-,the asset is in the list or the group
+farm,2065,-,a round
+farm,2071,-,all parts are short
+farm,2074,-,all parts are short
+farm,2076,-,all parts are short
+farm,2080,-,the box is available and has this size
+farm,2083,-,its own state
+farm,2084,fuel,
+farm,2091,-,"a part of the price, which fits"
+farm,2094,-,"a part of the price, which fits"
+farm,2095,fuel += spent() * blocks,
+farm,2098,-,the key exists already
+farm,2101,-,its own state
+farm,2102,blocksLeft,
+farm,2105,blocksLeft += blocks,
+farm,2108,-,the key exists already
+farm,2117,farms.Exists(id),
+farm,2125,-,few and short logs
+farm,2126,logged,
+farm,2130,-,the box is available
+farm,2131,-,it exists
+farm,2133,-,the value has a fixed width
+farm,2136,-,eight bytes
+farm,2140,txn.GroupIndex - 1,
+farm,2150,-,the value has a fixed width
+farm,2153,-,eight bytes
+farm,2160,-,a place in the group
+farm,2163,-,the value has a fixed width
+farm,2166,-,eight bytes
+farm,2169,f.Amount*blocks,
+farm,2177,-,the value has a fixed width
+farm,2180,-,eight bytes
+farm,2183,f.Remaining += blocks,
+farm,2192,-,the value has a fixed width
+farm,2194,-,the box is available and has this size
+farm,2197,-,its own state
+farm,2198,fuel,
+farm,2205,-,"a part of the price, which fits"
+farm,2208,-,"a part of the price, which fits"
+farm,2209,fuel += spent() * blocks,
+farm,2212,-,the key exists already
+farm,2215,-,its own state
+farm,2216,blocksLeft,
+farm,2219,blocksLeft += blocks,
+farm,2222,-,the key exists already
+farm,2231,farms.Exists(id),
+farm,2239,-,few and short logs
+farm,2240,logged,
+farm,2244,-,the box is available
+farm,2245,-,it exists
+farm,2247,-,the value has a fixed width
+farm,2250,-,eight bytes
+farm,2254,-,a place in the group
+farm,2257,-,the value has a fixed width
+farm,2260,-,eight bytes
+farm,2263,amount*f.Remaining,
+farm,2271,-,the value has a fixed width
+farm,2274,-,eight bytes
+farm,2277,f.Amount += amount,
+farm,2279,-,the value has a fixed width
+farm,2281,-,the box is available and has this size
+farm,2293,farms.Exists(id),
+farm,2301,-,few and short logs
+farm,2302,logged,
+farm,2305,-,the box is available
+farm,2312,-,it was checked to exist
+farm,2313,-,the value has a fixed width
+farm,2324,-,the box is available and has this size
+farm,2335,-,few and short logs
+farm,2339,-,the value has a fixed width
+farm,2362,-,few and short logs
+farm,2363,logged,
+farm,2366,"Block(round, BlkProposer)",
+farm,2370,-,the application is available
+farm,2372,-,the application exists
+farm,2395,-,few and short logs
+farm,2396,logged,
+farm,2411,-,its state or address has been read
+farm,2419,-,short arguments
+farm,2427,"dualStake{ApplicationID: id, Fee: fee}.Swap_or_fail()",
+farm,2433,-,the value has a fixed width
+farm,2436,-,eight bytes
+farm,2439,-,the application is available
+farm,2441,-,the application exists
+farm,2444,-,the value has a fixed width
+farm,2447,-,eight bytes
+farm,2457,-,small fees
+farm,2470,-,small fees
+farm,2474,-,small fees
+farm,2479,-,the value has a fixed width
+farm,2482,-,the value has a fixed width
+farm,2485,-,eight bytes
+farm,2487,-,blocks remain
+farm,2489,-,the value has a fixed width
+farm,2494,-,the value has a fixed width
+farm,2505,-,the box is available and has this size
+farm,2509,-,its own state
+farm,2510,-,creation has written it
+farm,2513,-,the farm has added its blocks
+farm,2516,-,the key exists already
+farm,2519,-,its own state
+farm,2520,-,creation has written it
+farm,2522,blocksLeft--,
+farm,2525,-,the key exists already
+farm,2531,-,the box is available and has this size
+farm,2543,-,its own account
+farm,2545,application account,
+farm,2548,-,its own state
+farm,2549,blocksLeft,
+farm,2556,-,small fees
+farm,2557,blocksLeft*spent(),
+farm,2558,-,small fees
+farm,2561,locked+amount,
+farm,2564,-,its own account
+farm,2566,-,it has a balance
+farm,2581,-,few and short logs
+farm,2582,logged,
+farm,2602,-,the asset is in the list or the group
+farm,2624,-,few and short logs
+farm,2625,logged,
+farm,2630,-,the asset is in the list or the group
+farm,2632,-,it has joined
+farm,2649,-,few and short logs
+farm,2650,logged,
+farm,2654,-,its own state
+farm,2655,-,creation has written it
+farm,2658,-,the account is in the group
+farm,2663,-,the account is in the group
+farm,2667,-,its balance has been read
+farm,2676,"itxn.Submit(itxn.AssetTransfer{AssetCloseTo: manager, Amount: 0, Receiver: manager, Asset: held, Fee: 0})",
+farm,2688,-,the key exists already
+farm,2700,-,the key exists already
+farm,2708,farms[appArg()],
+farm,2709,farms[appArg()],
+farm,2718,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+farm,2730,-,the value has a fixed width
+farm,2736,-,it counts to a small limit
+farm,2738,"ExtractUint64(txn.ApplicationArgs[1], 2+8*i)",
+farm,2739,-,eight bytes
+farm,2744,farms.Exists(id),
+farm,2752,-,the box is available
+farm,2753,-,it exists
+farm,2754,-,few and short logs
+farm,2758,-,it counts to a small limit
+farm,2765,"Log("""")",
+farm,2777,"farms.GetOr(id, farm{})",
+farm,2785,-,the box is available
+farm,2786,-,it exists
+farm,2798,-,the value has a fixed width
+farm,2803,-,the value has a fixed width
+farm,2808,-,the value has a fixed width
+farm,2813,-,the value has a fixed width
+farm,2818,-,the value has a fixed width
+farm,2823,-,the value has a fixed width
+farm,2828,-,the value has a fixed width
+farm,2833,-,the value has a fixed width
+farm,2838,-,the value has a fixed width
+farm,2843,-,the value has a fixed width
+farm,2848,-,the value has a fixed width
+farm,2853,-,the value has a fixed width
+farm,2858,-,the value has a fixed width
+farm,2863,-,the value has a fixed width
+farm,2869,-,the value has a fixed width
+farm,2874,-,the value has a fixed width
+farm,2879,-,the value has a fixed width
+farm,2884,-,the value has a fixed width
+farm,2891,-,all parts are short
+farm,2894,-,all parts are short
+farm,2897,-,all parts are short
+farm,2900,-,all parts are short
+farm,2903,-,all parts are short
+farm,2906,-,all parts are short
+farm,2909,-,all parts are short
+farm,2912,-,all parts are short
+farm,2915,-,all parts are short
+farm,2918,-,all parts are short
+farm,2921,-,all parts are short
+farm,2924,-,all parts are short
+farm,2927,-,all parts are short
+farm,2930,-,all parts are short
+farm,2933,-,all parts are short
+farm,2936,-,all parts are short
+farm,2938,-,all parts are short
+farm,2983,Btoi(txn.ApplicationArgs[i]),
+farm,2994,"ExtractUint16(txn.ApplicationArgs[1], 0)",
+farm,3006,-,the value has a fixed width
+farm,3015,-,it counts to a small limit
+farm,3017,"ExtractUint64(txn.ApplicationArgs[1], 2+8*i)",
+farm,3018,-,eight bytes
+farm,3022,-,few and short logs
+farm,3024,-,it counts to a small limit
+farm,3037,number(2) + 1,
+farm,3051,"Block(round, BlkProposer)",
+farm,3053,"Log(Encode(Block(round, BlkProposer)))",
+farm,3055,-,it counts to a small limit
+farm,3070,-,its own state
+farm,3071,manager,
+farm,3088,-,few and short logs
+farm,3089,logged,
+farm,3097,-,its own state
+farm,3098,reporterRate,
+farm,3101,reporterRate * global.MinTxnFee,
+farm,3109,-,its own state
+farm,3110,innerRate,
+farm,3113,innerRate*global.MinTxnFee,

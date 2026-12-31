@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: MIT
+test,reason,why
+TestM1TinymanOrder,frozen in,a transfer from or to a frozen holding
+TestM1TinymanRegistry,already opted in,an account endorses twice
+TestM1TinymanRegistry,missing from,a transfer of an asset that the registry does not hold

@@ -1,0 +1,90 @@
+# SPDX-License-Identifier: Apache-2.0
+# Quotes the NTT and executor contracts of Folks Finance, Copyright 2025 Folks
+# Finance Private Foundation.
+# License: Apache-2.0, see the files LICENSE and LICENSE.apache. The packages
+# folks, limits, roles and upgrade are under the MIT License, see LICENSE.library.
+family,pc,site,why
+ntttokenexecutor,108,"version = ""NttManagerWithTokenPaymentExecutor-0.0.1""",
+ntttokenexecutor,112,action,
+ntttokenexecutor,130,txn.ApplicationArgs[0],
+ntttokenexecutor,139,method,
+ntttokenexecutor,143,txn.GroupIndex - before,
+ntttokenexecutor,151,transaction type,
+ntttokenexecutor,156,-,the group index is at least four
+ntttokenexecutor,166,transaction type,
+ntttokenexecutor,170,-,the group index is at least four
+ntttokenexecutor,178,transaction type,
+ntttokenexecutor,182,-,the group index is at least four
+ntttokenexecutor,190,transaction type,
+ntttokenexecutor,191,txn.ApplicationArgs[1],
+ntttokenexecutor,199,Decode[uint64](txn.ApplicationArgs[1]),
+ntttokenexecutor,203,txn.ApplicationArgs[2],
+ntttokenexecutor,215,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,223,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,229,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,231,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,239,-,"the tail starts at byte 36 and has two bytes, so the argument is that long"
+ntttokenexecutor,247,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,253,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,258,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,259,-,two numbers of two bytes
+ntttokenexecutor,263,Decode[executorArgs](txn.ApplicationArgs[2]),
+ntttokenexecutor,264,txn.ApplicationArgs[3],
+ntttokenexecutor,274,Decode[feeArgs](txn.ApplicationArgs[3]),
+ntttokenexecutor,279,Incorrect app on completion,
+ntttokenexecutor,281,Group(call).ApplicationArgs[0],
+ntttokenexecutor,309,Incorrect method,
+ntttokenexecutor,316,log[:4],
+ntttokenexecutor,321,no result,
+ntttokenexecutor,328,Group(call).ApplicationArgs[2],
+ntttokenexecutor,330,Btoi(Group(call).ApplicationArgs[2]),
+ntttokenexecutor,337,Narrow[uint16](Btoi(Group(call).ApplicationArgs[2])),
+ntttokenexecutor,338,-,itob gives eight bytes
+ntttokenexecutor,349,Pay executor txn must be from same sender,
+ntttokenexecutor,356,Unknown pay executor receiver,
+ntttokenexecutor,370,Unknown pay referrer asset,
+ntttokenexecutor,379,Pay referrer txn must be from same sender,
+ntttokenexecutor,388,-,the argument has 34 bytes
+ntttokenexecutor,396,-,32 bytes of 34
+ntttokenexecutor,398,Unknown pay referrer receiver,
+ntttokenexecutor,409,-,divides by a constant
+ntttokenexecutor,413,-,the argument has 34 bytes
+ntttokenexecutor,418,-,the greatest amount and part give 65.5 percent of 64 bits
+ntttokenexecutor,421,-,a rest under 100000 times 16 bits
+ntttokenexecutor,425,-,at most 65.5 percent of the amount
+ntttokenexecutor,433,Incorrect pay referrer amount,
+ntttokenexecutor,437,-,the third argument of that call has been read
+ntttokenexecutor,439,Btoi(Group(call).ApplicationArgs[1]),
+ntttokenexecutor,442,-,the part is less than the amount
+ntttokenexecutor,444,Incorrect ntt transfer amount,
+ntttokenexecutor,448,executorApp,
+ntttokenexecutor,450,"AppParam(id, AppAddress)|executorApp",
+ntttokenexecutor,452,Executor address unknown,
+ntttokenexecutor,462,-,itob gives eight bytes
+ntttokenexecutor,467,ApplicationID: source,
+ntttokenexecutor,488,"manager{ApplicationID: source, Fee: 0}.Get_ntt_manager_peer(chain)",
+ntttokenexecutor,492,get_ntt_manager_peer returned no result,
+ntttokenexecutor,499,get_ntt_manager_peer returned no result|Get_ntt_manager_peer,
+ntttokenexecutor,501,-,the answer has 37 bytes
+ntttokenexecutor,506,get_ntt_manager_peer returned no result,
+ntttokenexecutor,531,-,the answer has 37 bytes
+ntttokenexecutor,537,-,the argument has more than 36 bytes
+ntttokenexecutor,545,-,the bounds have been checked
+ntttokenexecutor,549,ourChain,
+ntttokenexecutor,557,ourChain,
+ntttokenexecutor,561,-,at most 38 bytes and a log of at most 1024
+ntttokenexecutor,567,-,itob gives eight bytes
+ntttokenexecutor,574,ApplicationID: id,
+ntttokenexecutor,612,"executor{ApplicationID: id, Fee: 0}.Request_execution_with_token_payment(itxn.AssetTransfer{Asset: Group(payment).XferAsset, Receiver: where, Amount: Group(payment).AssetAmount, Fee: 0}, chain, to.Contract, args.RefundAddress, args.SignedQuoteBytes, ""ERN1""+ourChain+Encode(Narrow[uint256](source))+message, args.RelayInstructions)",
+ntttokenexecutor,619,txn.ApplicationArgs[1],
+ntttokenexecutor,627,Decode[uint64](txn.ApplicationArgs[1]),
+ntttokenexecutor,637,Asset: Decode[uint64](txn.ApplicationArgs[1]),
+ntttokenexecutor,645,"itxn.Submit(itxn.AssetTransfer{Asset: Decode[uint64](txn.ApplicationArgs[1]), Receiver: app.Address, Amount: 0, Fee: 0})",
+ntttokenexecutor,654,txn.ApplicationArgs[0],
+ntttokenexecutor,661,create.selector,
+ntttokenexecutor,662,txn.ApplicationArgs[1],
+ntttokenexecutor,669,Decode[[2]byte](txn.ApplicationArgs[1]),
+ntttokenexecutor,670,txn.ApplicationArgs[2],
+ntttokenexecutor,678,Decode[uint64](txn.ApplicationArgs[2]),
+ntttokenexecutor,683,ourChain = Encode(chain),
+ntttokenexecutor,686,executorApp = id,

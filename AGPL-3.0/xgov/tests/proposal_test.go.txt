@@ -1,0 +1,1168 @@
+//go:build goavm_m0
+
+// SPDX-License-Identifier: AGPL-3.0-only
+// Derived from algorandfoundation/xgov-beta-sc, releases v1.0.0, v2.0.0 and
+// v3.0.0. Copyright Algorand Foundation, the author that its pyproject.toml
+// names. License: GNU Affero General Public License version 3 (AGPL-3.0), see
+// the file ../LICENSE. Changed on 2026-12-26: new tests for the ports to TealGo,
+// 2026-12-27: follow their newest syntax.
+
+package logic
+
+import (
+	"encoding/binary"
+	"fmt"
+	"maps"
+	"math/rand"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/algorand/go-algorand/data/basics"
+	tx "github.com/algorand/go-algorand/data/transactions"
+	"github.com/algorand/go-algorand/protocol"
+)
+
+const (
+	xgovOpen       = "open(pay,string,uint64,uint64,uint8)void"
+	xgovUpload     = "upload_metadata(byte[],bool)void"
+	xgovDrop       = "drop()string"
+	xgovSubmit     = "submit()void"
+	xgovAssign     = "assign_voters((address,uint64)[])void"
+	xgovVote       = "vote(address,uint64,uint64)string"
+	xgovScrutiny   = "scrutiny()void"
+	xgovAbsentees  = "unassign_absentees(address[])string"
+	xgovReview     = "review(bool)void"
+	xgovFund       = "fund()string"
+	xgovUnassign   = "unassign_voters(address[])void"
+	xgovFinalize   = "finalize()string"
+	xgovDelete     = "delete()void"
+	xgovVoterBox   = "get_voter_box(address)(uint64,bool)"
+	xgovOpUp       = "op_up()void"
+	wrongStatus    = "ERR:Wrong Proposal Status or finalized"
+	xgovThreeAlgos = 3_000_000
+)
+
+var xgovV3 = &xgovRelease{
+	name: "v3", approval: "6eec1b5f1b926d77b618cc06f61ab44860b8ed8434ff2d44b40c77acf8ac64a6", uints: 27, create: "void", boycott: true,
+	getState: "get_state()(address,uint64,string,uint64,uint64,uint64,uint64,bool,uint64,uint8,uint64,uint64,uint64,byte[32],uint64,uint64,uint64,uint64,uint64,uint64,uint64)",
+	voting:   "get_voting_state()(uint32,uint32,uint32,uint32,uint32,uint32,uint32,bool,bool,bool,bool)",
+}
+
+var xgovV2 = &xgovRelease{
+	name: "v2", approval: "b6e6e4c7cf43a54f4f3141b42b1a55f26fdbf2e926080567128d8c574ef7ad96", uints: 26, create: "string",
+	getState: "get_state()(address,uint64,string,uint64,uint64,uint64,uint64,bool,uint64,uint8,uint64,uint64,uint64,byte[32],uint64,uint64,uint64,uint64,uint64,uint64)",
+	voting:   "get_voting_state()(uint32,uint32,uint32,uint32,uint32,uint32,bool,bool,bool,bool)",
+}
+
+var xgovV1 = &xgovRelease{
+	name: "v1", approval: "c1327a5a6b87d4d9400e911eb741fcf5c755032b22ffb06adde5e880cd8f656c", uints: 20, create: "string",
+	getState: xgovV2.getState,
+}
+
+func TestXgovV1(t *testing.T) { xgovCompare(t, xgovV1) }
+func TestXgovV3(t *testing.T) { xgovCompare(t, xgovV3) }
+func TestXgovV2(t *testing.T) { xgovCompare(t, xgovV2) }
+
+// No Proposal and no Council accepts an opt-in, so no scenario reaches the clear program. Here
+// an account joins before the application gets the tested pair.
+func TestXgovClear(t *testing.T) {
+	for _, v := range []*xgovRelease{xgovV1, xgovV2, xgovV3} {
+		clearing(t, v.name, xgovOriginal(t, v), uint32(xgovPages()), false)
+	}
+	clearing(t, "council", councilOriginal(t), 0, false)
+}
+
+// usual is a call that succeeds in some state.
+type usual struct {
+	xcall
+	status int
+	more   map[string]any
+	boxes  map[string][]byte
+	paid   uint64 // by the transaction before the call
+}
+
+func (x *xgov) deposit(from int, amount uint64) tx.Transaction { return x.pay(from, amount) }
+
+func (x *xgov) opening(amount uint64) xcall {
+	return x.call(xgovOpen, abiText("A title"), word(20), word(amount), []byte{7})
+}
+
+func (x *xgov) voting(i int, yes, no uint64) xcall {
+	return x.call(xgovVote, voter(i), word(yes), word(no))
+}
+
+// methods returns a successful call to each method.
+func (x *xgov) methods() []usual {
+	yes := []byte{0x80}
+	list := []usual{
+		{xcall: x.opening(5_000_000), status: xgovEmpty, paid: 150_000},
+		{xcall: x.call(xgovUpload, abiText("some"), yes), status: xgovDraft, boxes: map[string][]byte{"M": []byte("old text")}},
+		{xcall: x.call(xgovUpload, abiText("more"), []byte{0}), status: xgovDraft, boxes: map[string][]byte{"M": []byte("old text")}},
+		{xcall: x.call(xgovDrop), status: xgovDraft, boxes: map[string][]byte{"M": []byte("old text")}},
+		{xcall: x.call(xgovSubmit), status: xgovDraft},
+		{xcall: x.call(xgovAssign, assignment(0, 1)), status: xgovSubmitted},
+		{xcall: x.call(xgovAssign, assignment(2, 3)), status: xgovSubmitted, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)},
+		{xcall: x.call(xgovAssign, assignment()), status: xgovSubmitted, more: map[string]any{"assigned_members": 4, "assigned_votes": 100}},
+		{xcall: x.voting(1, 12, 5), status: xgovVoting, boxes: x.voters(0, 1, 2, 3)},
+		{xcall: x.call(xgovScrutiny), status: xgovVoting, more: map[string]any{"vote_opening_timestamp": ago(201), "voted_members": 3, "approvals": 40, "rejections": 10, "nulls": 10}},
+		{xcall: x.call(xgovScrutiny), status: xgovVoting, more: map[string]any{"voted_members": 4, "approvals": 40, "rejections": 50}},
+		{xcall: x.call(xgovReview, yes), status: xgovApproved},
+		{xcall: x.call(xgovReview, []byte{0}), status: xgovApproved},
+		{xcall: x.call(xgovFund), status: xgovReviewed},
+		{xcall: x.call(xgovUnassign, addresses(1, 4, 0)), status: xgovSubmitted, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)},
+		{xcall: x.call(xgovFinalize), status: xgovDraft},
+		{xcall: x.call(xgovFinalize), status: xgovFunded},
+		{xcall: x.call(xgovDelete), status: xgovFunded, more: map[string]any{"finalized": 1}, boxes: map[string][]byte{"M": []byte("old text")}},
+		{xcall: x.call(x.v.getState), status: xgovVoting},
+		{xcall: x.call(xgovOpUp), status: xgovVoting},
+	}
+	if !x.v.first() {
+		list = append(list,
+			usual{xcall: x.call(xgovVoterBox, voter(1)), status: xgovVoting, boxes: x.voters(1)},
+			usual{xcall: x.call(xgovVoterBox, voter(5)), status: xgovVoting},
+			usual{xcall: x.call(x.v.voting), status: xgovVoting, more: map[string]any{"voted_members": 3, "approvals": 70, "rejections": 9, "nulls": 1}})
+	}
+	if x.v.boycott {
+		list = append(list,
+			usual{xcall: x.voting(2, 30, 30), status: xgovVoting, boxes: x.voters(0, 1, 2, 3)},
+			usual{xcall: x.call(xgovAbsentees, addresses(0, 1)), status: xgovApproved, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)})
+	} else if x.v.first() {
+		for _, status := range []int{xgovFunded, xgovBlocked, xgovRejected} {
+			list = append(list, usual{xcall: x.call(xgovUnassign, addresses(1, 4, 0)), status: status, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)})
+		}
+	} else {
+		list = append(list,
+			usual{xcall: x.call(xgovUnassign, addresses(1, 4, 0)), status: xgovApproved, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)},
+			usual{xcall: x.call(xgovUnassign, addresses(0)), status: xgovRejected, more: map[string]any{"assigned_members": 2, "assigned_votes": 30}, boxes: x.voters(0, 1)})
+	}
+	return list
+}
+
+// ready places a proposal for the call and returns the group with it.
+func (x *xgov) ready(u usual, more map[string]any) []tx.Transaction {
+	x.t.Helper()
+	state := change(x.seeded(u.status), u.more)
+	x.fit(state)
+	x.place(change(state, more), u.boxes)
+	return x.group(u)
+}
+
+func (x *xgov) group(u usual) []tx.Transaction {
+	var group []tx.Transaction
+	if u.paid > 0 {
+		group = append(group, x.deposit(xgovProposer, u.paid))
+	}
+	return append(group, x.make(u.xcall))
+}
+
+// until lets blocks pass, so that the next call sees a time of at least this.
+func (x *xgov) until(time uint64) {
+	for x.now() < time {
+		tick := x.pay(grantOwner, 0)
+		tick.Receiver = x.addrs[grantOwner]
+		x.must("setup.wait", tick)
+	}
+}
+
+func xgovCompare(t *testing.T, v *xgovRelease) {
+	t.Helper()
+	p := newPilotIn(t, "AGPL-3.0/xgov/pilots.csv", v.name, v.name, xgovOriginal(t, v))
+	for pc, r := range p.port.rows {
+		// The text of a read of the status is the same word as the message of its check.
+		if r.Message == "status" {
+			r.Message = "wrong status"
+			p.port.rows[pc] = r
+		}
+	}
+	costs := &xgovCosts{by: map[string]*xgovCost{}}
+	p.parallel(func() {
+		play := func(name string, exercise func(x *xgov), begin ...genesisChange) {
+			var old []spent
+			p.run(name, func(w *world) {
+				x := newXgov(w, p, v, begin...)
+				exercise(x)
+				if old == nil {
+					old = x.spent
+				} else {
+					costs.add(old, x.spent)
+				}
+			}, begin...)
+		}
+		run := func(name string, exercise func(x *xgov)) { play(name, exercise, quiet) }
+		for i, amount := range []uint64{10_000_000, 50_000_000, 100_000_000} {
+			for _, end := range []string{"funded", "blocked", "rejected", "tie", "late", "plebiscite"} {
+				run(fmt.Sprintf("life-%d-%s", i, end), func(x *xgov) { x.life(amount, end) })
+			}
+		}
+		run("short-lives", (*xgov).shortLives)
+		run("create", (*xgov).creations)
+		run("open", (*xgov).openings)
+		run("categories", (*xgov).categories)
+		run("metadata", (*xgov).descriptions)
+		run("times", (*xgov).times)
+		run("assign", (*xgov).assignments)
+		run("groups", (*xgov).groups)
+		run("votes", (*xgov).votes)
+		run("scrutiny", (*xgov).results)
+		if v.first() {
+			run("terms", (*xgov).firstResults)
+		}
+		run("payments", (*xgov).payments)
+		run("removal", (*xgov).removals)
+		run("views", (*xgov).views)
+		for status := range 5 {
+			run(fmt.Sprint("senders-", status), func(x *xgov) { x.senders(status) })
+		}
+		many := len((&xgov{world: &world{addrs: make([]basics.Address, 9)}, v: v}).methods())
+		for i := range many {
+			run(fmt.Sprint("forms-", i), func(x *xgov) { x.forms(i) })
+			run(fmt.Sprint("stored-", i), func(x *xgov) { x.storedValues(i) })
+			run(fmt.Sprint("settings-", i), func(x *xgov) { x.settingValues(i) })
+			run(fmt.Sprint("references-", i), func(x *xgov) { x.references(i) })
+		}
+		for seed := range 12 {
+			run(fmt.Sprint("random-", seed), func(x *xgov) { x.random(int64(seed)) })
+			play(fmt.Sprint("rewards-", seed), func(x *xgov) { x.random(int64(100 + seed)) })
+		}
+	})
+	p.done(v.unreached...)
+	costs.save(t, v.name)
+}
+
+// spent is the cost of one successful call to the tested program.
+type spent struct {
+	method string
+	cost   int
+}
+
+// xgovCost sums up the calls to one method in both programs.
+type xgovCost struct {
+	calls     int
+	sum, most [2]int
+	excess    int // most that the port needs more for the same call
+}
+
+type xgovCosts struct {
+	sync.Mutex
+	by map[string]*xgovCost
+}
+
+func (c *xgovCosts) add(old, port []spent) {
+	if len(old) != len(port) {
+		return // the comparison reports it
+	}
+	c.Lock()
+	defer c.Unlock()
+	for i, a := range old {
+		m := c.by[a.method]
+		if m == nil {
+			m = &xgovCost{excess: -1 << 30}
+			c.by[a.method] = m
+		}
+		m.calls++
+		for arm, n := range []int{a.cost, port[i].cost} {
+			m.sum[arm] += n
+			m.most[arm] = max(m.most[arm], n)
+		}
+		m.excess = max(m.excess, port[i].cost-a.cost)
+	}
+}
+
+// save writes one line for each method: calls, average and highest cost of the
+// original and of the port, and the highest difference for the same call.
+func (c *xgovCosts) save(t *testing.T, name string) {
+	var out strings.Builder
+	names := map[string]string{fmt.Sprintf("%x", word(2)): "create"} // born passes this in place of the selector
+	for _, sig := range []string{xgovOpen, xgovUpload, xgovDrop, xgovSubmit, xgovAssign, xgovVote, xgovScrutiny, xgovAbsentees, xgovReview, xgovFund, xgovUnassign, xgovFinalize, xgovDelete, xgovVoterBox, xgovOpUp, xgovV1.getState, xgovV3.getState, xgovV2.voting, xgovV3.voting, councilCreate, councilUpdate, councilAdd, councilRemove, councilVote} {
+		names[method(sig)], _, _ = strings.Cut(sig, "(")
+	}
+	for _, k := range slices.SortedFunc(maps.Keys(c.by), func(a, b string) int { return strings.Compare(names[a], names[b]) }) {
+		m := c.by[k]
+		fmt.Fprintf(&out, "%s\t%s\t%d\t%d\t%d\t%d\t%d\t%d\n", name, names[k], m.calls, m.sum[0]/m.calls, m.sum[1]/m.calls, m.most[0], m.most[1], m.excess)
+	}
+	check(t, os.WriteFile(filepath.Join(os.Getenv("M0_OUT"), name+".costs"), []byte(out.String()), 0600))
+}
+
+// life takes a proposal from its creation to its end and checks the state with
+// values that were worked out by hand.
+func (x *xgov) life(amount uint64, end string) {
+	x.start()
+	x.watch()
+	x.keeps(map[string]any{"proposer": x.addrs[xgovProposer][:], "registry_app_id": uint64(x.registry), "committee_id": xgovCommittee, "committee_members": 4, "committee_votes": 100, "status": 0, "title": []byte{}})
+	deposit := amount * 300 / 10_000
+	open := x.opening(amount)
+	x.bad(x.deposit(xgovProposer, deposit-1), x.make(open))
+	x.bad(x.make(x.call(xgovUpload, abiText("early"), []byte{0x80})))
+	opened := x.now()
+	x.good(x.deposit(xgovProposer, deposit), x.make(open))
+	want := map[uint64]map[string]any{
+		10_000_000:  {"funding_category": 10, "discussion_duration": 50, "voting_duration": 200, "quorum_threshold": 1, "weighted_quorum_threshold": 51},
+		50_000_000:  {"funding_category": 20, "discussion_duration": 75, "voting_duration": 300, "quorum_threshold": 1, "weighted_quorum_threshold": 59},
+		100_000_000: {"funding_category": 30, "discussion_duration": 100, "voting_duration": 400, "quorum_threshold": 2, "weighted_quorum_threshold": 70},
+	}[amount]
+	if x.v.first() { // the first release keeps no terms
+		want = map[string]any{"funding_category": map[any]int{10: 10, 20: 20, 30: 33}[want["funding_category"]]}
+	}
+	x.keeps(want)
+	x.keeps(map[string]any{"status": xgovDraft, "open_timestamp": opened, "locked_amount": deposit, "requested_amount": amount, "funding_type": 20, "focus": 7, "title": []byte("A title")})
+	x.bad(x.make(x.call(xgovSubmit)))
+	x.good(x.make(x.call(xgovUpload, abiText("first "), []byte{0x80})), x.make(x.call(xgovUpload, abiText("second"), []byte{0})))
+	x.good(x.make(x.call(xgovUpload, abiText(" third"), []byte{0})))
+	if got := string(x.box("M")); got != "first second third" {
+		x.t.Fatal(got)
+	}
+	x.until(opened + map[uint64]uint64{10_000_000: 50, 50_000_000: 75, 100_000_000: 100}[amount])
+	daemon := x.account(x.addrs[xgovDaemon]).MicroAlgos.Raw
+	x.good(x.make(x.call(xgovSubmit)))
+	if got := x.account(x.addrs[xgovDaemon]).MicroAlgos.Raw; got != daemon+500_000 {
+		x.t.Fatal("the daemon got", got-daemon)
+	}
+	x.bad(x.make(x.call(xgovUpload, abiText("late"), []byte{0x80})))
+	x.good(x.make(x.call(xgovAssign, assignment(0))), x.make(x.call(xgovAssign, assignment(4))))
+	x.good(x.make(x.call(xgovUnassign, addresses(4))))
+	x.bad(x.make(x.call(xgovAssign, assignment(0, 1))))
+	voteFrom := x.now()
+	x.good(x.make(x.call(xgovAssign, assignment(1, 2))), x.make(x.call(xgovAssign, assignment(3))))
+	x.keeps(map[string]any{"status": xgovVoting, "vote_opening_timestamp": voteFrom, "assigned_votes": 100})
+	x.bad(x.make(x.call(xgovScrutiny)))
+	cast := func(i int, yes, no uint64, answer string) {
+		x.t.Helper()
+		x.says(x.good(x.make(x.voting(i, yes, no))), answers(answer))
+	}
+	absent := []int{0}
+	switch end {
+	case "funded", "blocked":
+		cast(3, 40, 0, "")
+		cast(2, 10, 5, "")
+		cast(2, 1, 1, map[bool]string{true: "ERR:Voter already voted", false: "ERR:Voter not found"}[x.v.first()])
+		cast(1, 0, 0, "")
+	case "rejected":
+		cast(3, 1, 38, "")
+		cast(2, 30, 0, "")
+		cast(1, 0, 20, "")
+	case "tie":
+		cast(3, 20, 20, "")
+		cast(2, 0, 0, "")
+		cast(1, 10, 10, "")
+	case "late": // too few votes
+		cast(0, 10, 0, "")
+		absent = []int{1, 2, 3}
+	case "plebiscite":
+		for i := range 4 {
+			cast(i, voterVotes(i), 0, "")
+		}
+		absent = nil
+	}
+	term := map[uint64]uint64{10_000_000: 200, 50_000_000: 300, 100_000_000: 400}[amount]
+	if end != "plebiscite" {
+		x.bad(x.make(x.call(xgovScrutiny)))
+		x.until(voteFrom + term + 1)
+		cast(0, 1, 0, "ERR:Voting Period Expired")
+	}
+	before := x.account(x.addrs[xgovProposer]).MicroAlgos.Raw
+	x.good(x.make(x.call(xgovScrutiny)))
+	good := end == "funded" || end == "blocked" || end == "plebiscite"
+	if good {
+		x.keeps(map[string]any{"status": xgovApproved, "locked_amount": deposit})
+	} else {
+		x.keeps(map[string]any{"status": xgovRejected, "locked_amount": 0})
+		if got := x.account(x.addrs[xgovProposer]).MicroAlgos.Raw; got != before+deposit {
+			x.t.Fatal("the deposit did not return")
+		}
+	}
+	x.bad(x.make(x.call(xgovDelete)))
+	if !x.v.first() {
+		x.absent(absent)
+	}
+	if good {
+		block := []byte{0}
+		if end == "blocked" {
+			block[0] = 0x80
+		}
+		x.says(x.good(x.make(x.call(xgovFund))), answers(wrongStatus))
+		x.good(x.make(x.call(xgovReview, block)))
+		if end != "blocked" {
+			x.says(x.good(x.make(x.call(xgovFinalize))), answers(wrongStatus))
+			x.says(x.good(x.make(x.call(xgovFund))), answers(""))
+			x.keeps(map[string]any{"status": xgovFunded})
+		} else {
+			x.keeps(map[string]any{"status": xgovBlocked, "locked_amount": 0})
+		}
+	}
+	if !x.v.first() {
+		x.good(x.make(x.call(x.v.voting)))
+		x.good(x.make(x.call(xgovVoterBox, voter(0))))
+	}
+	if x.v.first() { // the boxes stay until the end
+		x.absent([]int{0, 1, 2, 3})
+	}
+	x.good(x.make(x.call(x.v.getState)))
+	x.finish()
+}
+
+// absent removes the boxes of those who did not vote.
+func (x *xgov) absent(who []int) {
+	x.t.Helper()
+	if !x.v.boycott {
+		if len(who) > 0 {
+			x.says(x.good(x.make(x.call(xgovFinalize))), answers(map[bool]string{true: wrongStatus, false: "ERR:There are voters assigned to this proposal"}[x.state()["status"].Uint == xgovApproved]))
+		}
+		x.good(x.make(x.call(xgovUnassign, addresses(who...))))
+		return
+	}
+	if len(who) > 0 {
+		x.says(x.good(x.make(x.call(xgovAbsentees, addresses(5)))), answers("ERR:Voter not found"))
+	}
+	x.says(x.good(x.make(x.call(xgovAbsentees, addresses(who...)))), answers(""))
+}
+
+func (x *xgov) finish() {
+	x.t.Helper()
+	x.says(x.good(x.make(x.call(xgovFinalize))), answers(""))
+	x.keeps(map[string]any{"finalized": 1})
+	x.says(x.good(x.make(x.call(xgovFinalize))), answers(wrongStatus))
+	x.good(x.make(x.call(xgovDelete)))
+	if x.state() != nil || x.account(x.id.Address()).MicroAlgos.Raw != 0 || x.box("M") != nil {
+		x.t.Fatal("something is left")
+	}
+}
+
+// shortLives end before a vote.
+func (x *xgov) shortLives() {
+	x.start() // never opened
+	x.watch()
+	x.says(x.good(x.make(x.call(xgovDrop))), answers(wrongStatus))
+	x.finish()
+	for _, end := range []string{"dropped", "finalized"} {
+		x.start()
+		x.watch()
+		x.good(x.deposit(xgovProposer, 150_000), x.make(x.opening(5_000_000)))
+		x.good(x.make(x.call(xgovUpload, abiText("text"), []byte{0x80})))
+		if end == "dropped" {
+			x.says(x.good(x.make(x.call(xgovDrop))), answers(""))
+			x.keeps(map[string]any{"finalized": 1, "status": xgovDraft, "locked_amount": 0})
+			x.says(x.good(x.make(x.call(xgovDrop))), answers(wrongStatus))
+			x.good(x.make(x.call(xgovDelete)))
+			continue
+		}
+		x.finish()
+	}
+}
+
+// creations tries the sizes of the state, the actions, the forms of the call,
+// and each setting that the creation copies.
+func (x *xgov) creations() {
+	sel := unhex(method("create(address)" + x.v.create))
+	who := x.addrs[xgovProposer][:]
+	try := func(uints, byteSlices uint64, oc tx.OnCompletion, args ...[]byte) {
+		x.t.Helper()
+		x.forget()
+		x.id = x.next(0)
+		if x.do(x.born(uints, byteSlices, oc, 0, args...)).FailureMessage != "" {
+			x.id = 0
+		}
+	}
+	for _, size := range [][2]uint64{{x.v.uints - 1, 3}, {x.v.uints + 1, 3}, {x.v.uints, 2}, {x.v.uints, 4}, {x.v.uints, 3}} {
+		try(size[0], size[1], tx.NoOpOC, sel, who)
+	}
+	for oc := range tx.DeleteApplicationOC + 1 {
+		if oc != tx.ClearStateOC && oc != tx.UpdateApplicationOC {
+			try(x.v.uints, 3, oc, sel, who)
+			try(x.v.uints, 3, oc, unhex(method(xgovDelete)))
+			try(x.v.uints, 3, oc, unhex(method(xgovOpUp)))
+		}
+	}
+	for _, u := range x.methods() { // other methods cannot create
+		try(x.v.uints, 3, u.oc, append([][]byte{unhex(method(u.sig))}, u.args...)...)
+	}
+	x.place(x.seeded(xgovEmpty), nil)
+	for _, inner := range []bool{false, true} {
+		x.do(x.make(xcall{sig: "create(address)" + x.v.create, args: [][]byte{who}, inner: inner}))
+	}
+	for _, args := range [][][]byte{{}, {sel}, {sel, nil}, {sel, who[1:]}, {sel, append(slices.Clone(who), 0)}, {sel, make([]byte, 120)}, {sel, make([]byte, 121)}, {sel, who, who}, {sel[1:], who}, {nil, who}, {append(slices.Clone(sel), 0), who}} {
+		try(x.v.uints, 3, tx.NoOpOC, args...)
+	}
+	for _, k := range []string{"committee_id", "committee_members", "committee_votes", "open_proposal_fee", "daemon_operation_funding_bps"} {
+		old := x.settings[k]
+		for _, v := range []any{nil, 0, 1, ^uint64(0), []byte{}, []byte("short")} {
+			x.set(map[string]any{k: v})
+			try(x.v.uints, 3, tx.NoOpOC, sel, who)
+		}
+		x.set(map[string]any{k: old})
+	}
+	// Without a calling application, with every size of the state.
+	for _, size := range [][4]uint64{{x.v.uints, 3, 0, 0}, {x.v.uints, 3, 1, 0}, {x.v.uints, 3, 0, 1}, {0, 0, 0, 0}} {
+		for _, name := range []string{"create(address)" + x.v.create, xgovDelete, xgovOpUp} {
+			x.forget()
+			a := x.create(size[0], size[1], size[2], size[3], method(name), who)
+			a.ExtraProgramPages = uint32(xgovPages())
+			if name == xgovDelete {
+				a.OnCompletion = tx.DeleteApplicationOC
+			}
+			x.do(a)
+		}
+	}
+}
+
+// openings tries amounts, titles, payments and terms.
+func (x *xgov) openings() {
+	open := func(paid []tx.Transaction, call tx.Transaction) {
+		x.t.Helper()
+		x.do(append(paid, call)...)
+	}
+	fresh := func() { x.place(x.seeded(xgovEmpty), nil) }
+	for _, amount := range []uint64{0, 999_999, 1_000_000, 1_000_033, 10_000_000, 10_000_001, 50_000_000, 50_000_001, 99_999_999, 100_000_000, 100_000_001, ^uint64(0)} {
+		fresh()
+		open([]tx.Transaction{x.deposit(xgovProposer, amount%(1<<40)*300/10_000)}, x.make(x.opening(amount)))
+	}
+	for _, size := range []int{0, 1, 122, 123, 124, 1000} {
+		fresh()
+		c := x.opening(5_000_000)
+		c.args[0] = abiText(strings.Repeat("t", size))
+		open([]tx.Transaction{x.deposit(xgovProposer, 150_000)}, x.make(c))
+	}
+	for _, kind := range []uint64{0, 9, 10, 11, 20, 21, 1 << 32} {
+		for _, focus := range []byte{0, 255} {
+			fresh()
+			c := x.opening(5_000_000)
+			c.args[1], c.args[3] = word(kind), []byte{focus}
+			open([]tx.Transaction{x.deposit(xgovProposer, 150_000)}, x.make(c))
+		}
+	}
+	fresh()
+	call := x.make(x.opening(5_000_000))
+	other := x.deposit(xgovProposer, 150_000)
+	other.Receiver = x.registry.Address()
+	key := tx.Transaction{Type: protocol.KeyRegistrationTx}
+	key.Sender, key.Fee.Raw = x.addrs[xgovProposer], 1000
+	open(nil, call)
+	for _, before := range []tx.Transaction{other, key, x.make(x.call(xgovOpUp)), x.deposit(grantStranger, 150_000), x.deposit(xgovProposer, 149_999), x.deposit(xgovProposer, 150_001), x.deposit(xgovProposer, 0)} {
+		open([]tx.Transaction{before}, call)
+	}
+	open([]tx.Transaction{x.deposit(xgovProposer, 150_000), x.make(x.call(xgovOpUp))}, call)
+	open([]tx.Transaction{x.make(x.call(xgovOpUp)), x.deposit(xgovProposer, 150_000)}, call)
+	// Settings that make the terms extreme.
+	for _, more := range []map[string]any{
+		{"min_requested_amount": 5_000_000, "max_requested_amount_large": 5_000_000},
+		{"min_requested_amount": 0, "max_requested_amount_large": 0, "max_requested_amount_small": 0},
+		{"min_requested_amount": 0},
+		{"quorum_small": 7001}, {"weighted_quorum_small": 7001}, {"quorum_small": 7000}, {"weighted_quorum_small": 7000},
+		{"quorum_large": ^uint64(0)}, {"weighted_quorum_large": ^uint64(0)},
+		{"quorum_small": ^uint64(0), "quorum_large": ^uint64(0)}, {"weighted_quorum_small": ^uint64(0), "weighted_quorum_large": ^uint64(0)},
+		{"max_requested_amount_small": 0, "max_requested_amount_medium": 0},
+		{"max_requested_amount_small": 4_999_999, "max_requested_amount_medium": 5_000_000},
+		{"max_requested_amount_small": 90_000_000, "max_requested_amount_medium": 1},
+		{"proposal_commitment_bps": 0}, {"proposal_commitment_bps": ^uint64(0)}, {"proposal_commitment_bps": 10_000},
+	} {
+		old := map[string]any{}
+		for k := range more {
+			old[k] = x.settings[k]
+		}
+		x.set(more)
+		for _, amount := range []uint64{0, 5_000_000} {
+			for _, paid := range []uint64{0, 150_000, 5_000_000} {
+				fresh()
+				open([]tx.Transaction{x.deposit(xgovProposer, paid)}, x.make(x.opening(amount)))
+			}
+		}
+		x.set(old)
+	}
+	for _, more := range []map[string]any{{"committee_members": 0}, {"committee_votes": 0}, {"committee_members": 1 << 60}, {"committee_votes": 1 << 60}, {"committee_votes": 1 << 40}} {
+		x.place(change(x.seeded(xgovEmpty), more), nil)
+		open([]tx.Transaction{x.deposit(xgovProposer, 150_000)}, x.make(x.opening(5_000_000)))
+	}
+}
+
+// The category has a stored value of the wrong kind.
+func (x *xgov) categories() {
+	for _, amount := range []uint64{5_000_000, 50_000_000, 100_000_000} {
+		x.place(change(x.seeded(xgovEmpty), map[string]any{"funding_category": []byte("text")}), nil)
+		x.do(x.deposit(xgovProposer, amount*300/10_000), x.make(x.opening(amount)))
+	}
+}
+
+// descriptions sends the metadata in all sizes and pieces.
+func (x *xgov) descriptions() {
+	x.fund = 40_000_000
+	send := func(size, pieces int, first bool, helpers ...tx.Transaction) {
+		x.t.Helper()
+		flag := []byte{0}
+		if first {
+			flag[0] = 0x80
+		}
+		c := x.call(xgovUpload, abiText(strings.Repeat(string(rune('a'+size%26)), size)), flag)
+		c.pieces = pieces
+		x.do(append([]tx.Transaction{x.make(c)}, helpers...)...)
+	}
+	x.place(x.seeded(xgovDraft), nil)
+	send(5, 1, false) // nothing to append to
+	for _, size := range []int{0, 1, 100, 2030, 2040, 2041} {
+		for _, first := range []bool{true, false} {
+			send(size, 1, first)
+		}
+	}
+	help := x.stand(grantStranger, "o") // brings more references
+	help.Boxes = make([]tx.BoxRef, 8)
+	for range 14 {
+		send(2000, 6, false)             // from some size on this needs help
+		send(2000, 6, false, help, help) // up to the limit
+	}
+	for _, size := range []int{2000, 1000, 500, 200, 100, 50, 20, 10, 5, 2, 1, 1, 1} {
+		send(size, 6, false, help, help)
+	}
+	if got := len(x.box("M")); got != 32_768 {
+		x.t.Fatal("description of", got)
+	}
+	x.do(x.make(x.call(xgovUpload, abiText("small again"), []byte{0x80})))
+	for _, oc := range []string{xgovDrop, xgovDelete} {
+		x.place(change(x.seeded(xgovDraft), map[string]any{"finalized": map[string]int{xgovDrop: 0, xgovDelete: 1}[oc]}), map[string][]byte{"M": make([]byte, 1900)})
+		x.do(x.make(x.call(oc)))
+	}
+	for _, flag := range []byte{0x01, 0x40, 0x7f, 0x80, 0xff} {
+		x.place(x.seeded(xgovDraft), map[string][]byte{"M": []byte("text")})
+		x.do(x.make(x.call(xgovUpload, abiText("more"), []byte{flag})))
+	}
+}
+
+// times goes around the ends of the discussion and of the vote.
+func (x *xgov) times() {
+	for _, term := range []int64{50, 75, 100} {
+		for _, late := range []int64{-1, 0, 1} {
+			x.place(change(x.seeded(xgovDraft), map[string]any{"discussion_duration": term, "funding_category": term/25*10 - 10, "open_timestamp": ago(term + late)}), nil)
+			ok := x.do(x.make(x.call(xgovSubmit))).FailureMessage == ""
+			if ok != (late >= 0) {
+				x.t.Fatal("submit", term, late, ok)
+			}
+		}
+	}
+	for _, term := range []int64{200, 300, 400} {
+		for _, late := range []int64{-1, 0, 1} {
+			more := map[string]any{"voting_duration": term, "funding_category": term/10 - 10, "vote_opening_timestamp": ago(term + late)}
+			x.place(change(x.seeded(xgovVoting), more), x.voters(0, 1, 2, 3))
+			answer := ""
+			if late > 0 {
+				answer = "ERR:Voting Period Expired"
+			}
+			x.says(x.do(x.make(x.voting(1, 1, 2))), answers(answer))
+			x.place(change(x.seeded(xgovVoting), more), nil)
+			if ok := x.do(x.make(x.call(xgovScrutiny))).FailureMessage == ""; ok != (late > 0) {
+				x.t.Fatal("scrutiny", term, late, ok)
+			}
+		}
+	}
+	// Times in the future.
+	x.place(change(x.seeded(xgovDraft), map[string]any{"open_timestamp": ago(-1)}), nil)
+	x.bad(x.make(x.call(xgovSubmit)))
+	x.place(change(x.seeded(xgovVoting), map[string]any{"vote_opening_timestamp": ago(-1)}), x.voters(0, 1, 2, 3))
+	x.bad(x.make(x.call(xgovScrutiny)))
+	x.bad(x.make(x.voting(1, 1, 2)))
+}
+
+// assignments tries lists of voters, their sums and their counters.
+func (x *xgov) assignments() {
+	list := func(entries ...any) []byte { // voter, votes, ...
+		var parts [][]byte
+		for i := 0; i < len(entries); i += 2 {
+			parts = append(parts, voter(entries[i].(int)), word(integer(entries[i+1])))
+		}
+		return counted(len(entries)/2, parts...)
+	}
+	for _, arg := range [][]byte{
+		list(), list(0, 10, 1, 20, 2, 30, 3, 40), list(0, 10, 1, 20, 2, 30, 3, 41), list(0, 100), list(0, 10, 0, 10),
+		list(0, 0), list(0, 10, 1, 0), list(0, ^uint64(0)), list(0, ^uint64(0), 1, 1), list(0, 25, 1, 25, 2, 25, 3, 25), list(0, 10, 1, 20, 2, 30, 3, 20, 4, 20),
+	} {
+		x.place(x.seeded(xgovSubmitted), nil)
+		x.do(x.make(x.call(xgovAssign, arg)))
+	}
+	for _, more := range []map[string]any{
+		{"assigned_members": 3, "assigned_votes": 90}, {"assigned_members": 3, "assigned_votes": 89}, {"assigned_members": 4, "assigned_votes": 100},
+		{"assigned_members": ^uint64(0)}, {"assigned_votes": ^uint64(0)}, {"committee_members": 1, "committee_votes": 10}, {"committee_members": 0, "committee_votes": 0},
+		{"committee_members": 1, "committee_votes": 10, "quorum_threshold": 1<<32 - 1, "weighted_quorum_threshold": 1<<32 - 1},
+		{"committee_members": 1, "committee_votes": 10, "quorum_threshold": 1 << 32},
+		{"committee_members": 1, "committee_votes": 10, "weighted_quorum_threshold": 1 << 32},
+		{"committee_members": 1, "committee_votes": 10, "voting_duration": ^uint64(0)},
+	} {
+		for _, arg := range [][]byte{list(0, 10), list()} {
+			x.place(change(x.seeded(xgovSubmitted), more), nil)
+			x.do(x.make(x.call(xgovAssign, arg)))
+		}
+	}
+	// Removal for corrections.
+	for _, who := range [][]int{nil, {0}, {0, 1}, {0, 0}, {5}, {0, 5, 1}} {
+		x.place(change(x.seeded(xgovSubmitted), map[string]any{"assigned_members": 2, "assigned_votes": 30}), x.voters(0, 1))
+		x.do(x.make(x.call(xgovUnassign, addresses(who...))))
+	}
+	for _, more := range []map[string]any{{"assigned_members": 0, "assigned_votes": 30}, {"assigned_members": 1, "assigned_votes": 9}, {"assigned_members": 1, "assigned_votes": 10}} {
+		x.place(change(x.seeded(xgovSubmitted), more), x.voters(0))
+		x.do(x.make(x.call(xgovUnassign, addresses(0))))
+	}
+	// As many voters as one call can take.
+	full := make([]int, 6)
+	for i := range full {
+		full[i] = i
+	}
+	x.place(change(x.seeded(xgovSubmitted), map[string]any{"committee_members": 24, "committee_votes": 840}), nil)
+	x.good(x.make(x.call(xgovAssign, assignment(full...))))
+	x.good(x.make(x.call(xgovUnassign, addresses(full...))))
+}
+
+// groups tries the rule that all calls of a group must be to one method.
+func (x *xgov) groups() {
+	for _, sig := range []string{xgovAssign, xgovUnassign} {
+		fresh := func() (one, two tx.Transaction) {
+			x.place(change(x.seeded(xgovSubmitted), map[string]any{"assigned_members": 2, "assigned_votes": 30}), x.voters(0, 1))
+			if sig == xgovAssign {
+				return x.make(x.call(sig, assignment(2))), x.make(x.call(sig, assignment(3)))
+			}
+			return x.make(x.call(sig, addresses(0))), x.make(x.call(sig, addresses(1)))
+		}
+		fresh()
+		none := x.make(x.call(xgovOpUp))
+		none.ApplicationArgs = nil
+		for _, strange := range []tx.Transaction{x.pay(grantOwner, 5), x.make(x.call(xgovOpUp)), none, x.stand(grantOwner, "o"), x.make(x.call(xgovUpload, abiText("x"), []byte{0x80}))} {
+			for place := range 3 {
+				one, two := fresh()
+				if strange.ApplicationID != 0 && strange.ApplicationID != x.registry {
+					strange.ApplicationID = x.id
+				} else if strange.Type == protocol.PaymentTx {
+					strange.Receiver = x.id.Address()
+				}
+				group := slices.Insert([]tx.Transaction{one, two}, place, strange)
+				x.do(group...)
+				one, _ = fresh()
+				if place < 2 {
+					x.do(slices.Insert([]tx.Transaction{one}, place, strange)...)
+				}
+			}
+		}
+		one, two := fresh()
+		x.do(one, two)
+		one, _ = fresh()
+		x.do(one, one)
+	}
+	// Sixteen calls, which is the most that a group can have.
+	x.place(change(x.seeded(xgovSubmitted), map[string]any{"committee_members": 100}), nil)
+	var group []tx.Transaction
+	for range 16 {
+		group = append(group, x.make(x.call(xgovUnassign, addresses())))
+	}
+	x.good(group...)
+	group = group[:15]
+	x.do(append(group, x.make(x.call(xgovOpUp)))...)
+}
+
+// votes tries all ways to split votes, odd boxes and full counters.
+func (x *xgov) votes() {
+	for _, split := range [][2]uint64{{0, 0}, {30, 0}, {0, 30}, {10, 20}, {10, 5}, {31, 0}, {0, 31}, {16, 15}, {30, 30}, {30, 1}, {1, 30}, {31, 31}, {^uint64(0), 1}, {1, ^uint64(0)}, {^uint64(0), 0}, {1 << 63, 1 << 63}} {
+		x.place(x.seeded(xgovVoting), x.voters(0, 1, 2, 3))
+		x.do(x.make(x.voting(2, split[0], split[1])))
+		x.do(x.make(x.voting(2, 1, 1))) // a second time
+		x.do(x.make(x.voting(5, 1, 1))) // nobody
+	}
+	for _, box := range [][]byte{{}, {30}, word(0), word(30)[1:], append(word(30), 0), append(word(0), 30), word(1<<32 - 1), word(1 << 32), word(^uint64(0)), append(word(30), 0x80), append(word(30), 0x40), append(word(1<<63), 0), append(word(30), 0, 0)} {
+		n := uint64(0)
+		if len(box) >= 8 {
+			n = binary.BigEndian.Uint64(box)
+		}
+		for _, split := range [][2]uint64{{0, 0}, {n, 0}, {0, n}, {n, n}, {1, 1}} {
+			for _, sum := range []uint64{100, ^uint64(0)} {
+				x.place(change(x.seeded(xgovVoting), map[string]any{"assigned_votes": sum}), map[string][]byte{"V" + string(voter(0)): box})
+				x.do(x.make(x.voting(0, split[0], split[1])))
+			}
+		}
+		for i, sig := range []string{xgovUnassign, xgovAbsentees} {
+			status := []int{xgovSubmitted, xgovApproved}[i]
+			if sig != xgovAbsentees || x.v.boycott {
+				x.place(change(x.seeded(status), map[string]any{"assigned_members": 4, "assigned_votes": 100}), map[string][]byte{"V" + string(voter(0)): box})
+				x.do(x.make(x.call(sig, addresses(0))))
+			}
+		}
+	}
+	for _, k := range []string{"voted_members", "boycotted_members", "approvals", "rejections", "nulls", "assigned_members", "assigned_votes"} {
+		for _, n := range []uint64{0, 1<<32 - 2, 1<<32 - 1, 1 << 32, 1 << 40, ^uint64(0)} {
+			for _, split := range [][2]uint64{{4, 3}, {10, 10}, {0, 0}} {
+				more := map[string]any{k: n}
+				x.place(change(x.seeded(xgovVoting), more), x.voters(0))
+				x.do(x.make(x.voting(0, split[0], split[1])))
+			}
+		}
+	}
+}
+
+// results tries votes around both quorums and the majority.
+func (x *xgov) results() {
+	for _, voted := range []uint64{0, 1, 2, 3, 4} {
+		for _, split := range [][3]uint64{{0, 0, 0}, {30, 29, 0}, {30, 29, 1}, {30, 30, 0}, {31, 30, 0}, {60, 0, 0}, {59, 0, 0}, {59, 0, 1}, {0, 60, 0}, {1, 0, 58}, {1, 0, 59}} {
+			x.place(change(x.seeded(xgovVoting), map[string]any{"vote_opening_timestamp": ago(201), "voted_members": voted, "approvals": split[0], "rejections": split[1], "nulls": split[2]}), nil)
+			x.do(x.make(x.call(xgovScrutiny)))
+		}
+	}
+	for _, more := range []map[string]any{
+		{"quorum_threshold": 0}, {"weighted_quorum_threshold": 0}, {"quorum_threshold": 4}, {"quorum_threshold": 5}, {"weighted_quorum_threshold": 90}, {"weighted_quorum_threshold": 91},
+		{"boycotted_members": 2}, {"boycotted_members": 3}, {"boycotted_members": 4}, {"boycotted_members": 5},
+		{"approvals": ^uint64(0)}, {"nulls": ^uint64(0)}, {"rejections": ^uint64(0)}, {"committee_votes": ^uint64(0)}, {"committee_members": ^uint64(0)},
+		{"finalized": 1}, {"locked_amount": 0}, {"locked_amount": 1 << 60}, {"funding_category": 20}, {"funding_category": 30}, {"funding_category": 0}, {"funding_category": 31},
+	} {
+		for _, no := range []uint64{0, 79, 80} {
+			x.place(change(change(x.seeded(xgovVoting), map[string]any{"voted_members": 4, "approvals": 80, "rejections": no, "nulls": 10}), more), nil)
+			if !x.v.first() {
+				x.do(x.make(x.call(x.v.voting)))
+			}
+			x.do(x.make(x.call(xgovScrutiny)))
+		}
+	}
+}
+
+// firstResults does the same with the terms of the first release, which come
+// from the Registry when the votes are counted.
+func (x *xgov) firstResults() {
+	for _, category := range []int{0, 10, 20, 33} {
+		for voted := range 4 {
+			for _, sum := range []int{49, 50, 59, 60, 69, 70} {
+				x.place(change(x.seeded(xgovVoting), map[string]any{"funding_category": category, "vote_opening_timestamp": ago(401), "voted_members": voted, "approvals": 30, "rejections": sum - 35, "nulls": 5}), nil)
+				x.do(x.make(x.call(xgovScrutiny)))
+			}
+		}
+	}
+	for _, more := range []map[string]any{
+		{"quorum_small": 0, "weighted_quorum_small": 0}, {"quorum_small": 10_000}, {"quorum_small": 10_001}, {"quorum_small": 12_500}, {"quorum_small": ^uint64(0)},
+		{"weighted_quorum_small": 9_000}, {"weighted_quorum_small": 9_099}, {"weighted_quorum_small": 9_100}, {"weighted_quorum_small": ^uint64(0)},
+	} {
+		x.set(more)
+		for _, yes := range []int{0, 80} {
+			x.place(change(x.seeded(xgovVoting), map[string]any{"voted_members": 4, "approvals": yes, "nulls": 90 - yes}), nil)
+			x.do(x.make(x.call(xgovScrutiny)))
+		}
+		x.set(x.defaults())
+	}
+}
+
+// payments tries the balances and fees of every call that pays.
+func (x *xgov) payments() {
+	usual := x.fund
+	for _, u := range x.methods() {
+		if len(x.make(u.xcall).Accounts) == 0 && u.sig != xgovDelete {
+			continue
+		}
+		for _, fund := range []uint64{0, 100_000, 100_001, 300_000, 399_999, 400_000, 400_001, 600_000, usual} {
+			if fund < 200_000 && len(u.boxes) > 0 || fund == 0 {
+				continue
+			}
+			x.fund = fund
+			x.do(x.ready(u, nil)...)
+		}
+		x.fund = usual
+		for _, locked := range []uint64{0, 1, 19_900_000, 19_900_001, 20_000_000, 20_000_001, ^uint64(0)} {
+			x.do(x.ready(u, map[string]any{"locked_amount": locked})...)
+		}
+		for _, fee := range []uint64{0, 1000, 1999, 2000, 2999, 3000, 4000} {
+			group := x.ready(u, nil)
+			group[len(group)-1].Fee.Raw = fee
+			x.do(group...)
+		}
+	}
+	x.fund = 0 // nothing to pay back
+	x.place(change(x.seeded(xgovFunded), map[string]any{"finalized": 1}), nil)
+	x.do(x.make(x.call(xgovDelete)))
+	x.fund = usual
+	// A proposer that is not an address, and one that is new.
+	for _, who := range [][]byte{{}, x.addrs[xgovProposer][1:], append(x.addrs[xgovProposer][:], 0), make([]byte, 32), voter(9)} {
+		for _, u := range x.methods() {
+			x.do(x.ready(u, map[string]any{"proposer": slices.Clone(who)})...)
+		}
+	}
+}
+
+// removals ends proposals with voters, and finalizes from every status.
+func (x *xgov) removals() {
+	for status := range uint64(62) {
+		if status%5 != 0 && status > 2 && status != 61 {
+			continue
+		}
+		for _, more := range []map[string]any{{}, {"finalized": 1}, {"finalized": 2}, {"assigned_members": 1, "assigned_votes": 10}} {
+			for _, sig := range []string{xgovFinalize, xgovDrop, xgovFund, xgovUnassign, xgovAbsentees, xgovDelete, xgovReview} {
+				var arg [][]byte
+				switch sig {
+				case xgovUnassign, xgovAbsentees:
+					arg = [][]byte{addresses(0)}
+				case xgovReview:
+					arg = [][]byte{{0x80}}
+				}
+				if sig == xgovAbsentees && !x.v.boycott {
+					continue
+				}
+				x.place(change(change(x.seeded(xgovSubmitted), map[string]any{"status": status}), more), x.voters(0))
+				x.do(x.make(x.call(sig, arg...)))
+			}
+		}
+	}
+	if !x.v.boycott {
+		return
+	}
+	for _, status := range []int{xgovApproved, xgovRejected} {
+		for _, who := range [][]int{nil, {0}, {0, 1}, {1, 0}, {0, 0}, {5}, {0, 5, 1}} {
+			for _, more := range []map[string]any{{"assigned_members": 2, "assigned_votes": 30}, {"assigned_members": 0}, {"assigned_members": 1, "assigned_votes": 5}} {
+				x.place(change(x.seeded(status), more), x.voters(0, 1))
+				x.do(x.make(x.call(xgovAbsentees, addresses(who...))))
+			}
+		}
+	}
+}
+
+// views reads the state with extreme values.
+func (x *xgov) views() {
+	for _, more := range []map[string]any{
+		{}, {"focus": 255}, {"focus": 256}, {"title": []byte{}}, {"title": []byte(strings.Repeat("t", 123))}, {"committee_id": []byte{}}, {"finalized": 1}, {"finalized": 2},
+		{"quorum_threshold": 1<<32 - 1, "weighted_quorum_threshold": 1<<32 - 1, "voted_members": 1<<32 - 1, "approvals": 1<<32 - 1, "rejections": 1<<32 - 1, "nulls": 1<<32 - 1},
+		{"quorum_threshold": 1 << 32}, {"weighted_quorum_threshold": 1 << 32}, {"voted_members": 1 << 32}, {"boycotted_members": 1 << 32}, {"approvals": 1 << 32}, {"rejections": 1 << 32}, {"nulls": 1 << 32},
+		{"voted_members": 4, "approvals": 70, "rejections": 10}, {"voted_members": 4, "approvals": 10, "rejections": 70}, {"voted_members": 1, "approvals": 10}, {"voted_members": 3, "boycotted_members": 2, "approvals": 80},
+	} {
+		x.place(change(x.seeded(xgovVoting), more), x.voters(0, 1))
+		x.do(x.make(x.call(x.v.getState)))
+		if !x.v.first() {
+			x.do(x.make(x.call(x.v.voting)))
+		}
+	}
+	if !x.v.first() {
+		for _, box := range [][]byte{{}, {1}, word(7), append(word(7), 0), word(^uint64(0))} {
+			x.place(x.seeded(xgovVoting), map[string][]byte{"V" + string(voter(0)): box})
+			x.do(x.make(x.call(xgovVoterBox, voter(0))))
+		}
+	}
+}
+
+// senders makes every call from everybody, directly and through the stand-in,
+// in every status, finalized and not.
+func (x *xgov) senders(part int) {
+	statuses := []int{xgovEmpty, xgovDraft, xgovSubmitted, xgovVoting, xgovApproved, xgovRejected, xgovReviewed, xgovFunded, xgovBlocked, 5}
+	for _, status := range statuses[part*2 : part*2+2] {
+		for _, finalized := range []int{0, 1} {
+			for _, u := range x.methods() {
+				u.status = status
+				for from := range grantStranger + 1 {
+					for _, inner := range []bool{false, true} {
+						if (from != u.from || inner != u.xcall.inner) && status%20 != 0 && finalized == 1 {
+							continue
+						}
+						c := u
+						c.from, c.xcall.inner = from, inner
+						if inner && c.paid > 0 {
+							continue // the payment must be beside the call
+						}
+						x.do(x.ready(c, map[string]any{"status": status, "finalized": finalized})...)
+					}
+				}
+			}
+		}
+	}
+}
+
+// forms sends one call in every malformed way.
+func (x *xgov) forms(i int) {
+	u := x.methods()[i]
+	send := func(alter func(c *xcall)) {
+		x.t.Helper()
+		c := u
+		group := x.ready(c, nil)
+		alter(&c.xcall)
+		group[len(group)-1] = x.make(c.xcall)
+		x.do(group...)
+	}
+	for oc := range tx.DeleteApplicationOC + 1 {
+		if u.inner && (oc == tx.UpdateApplicationOC || oc == tx.ClearStateOC) {
+			continue // the stand-in passes no programs
+		}
+		if oc == tx.UpdateApplicationOC {
+			group := x.ready(u, nil)
+			a := &group[len(group)-1]
+			a.OnCompletion, a.ApprovalProgram, a.ClearStateProgram = oc, x.code.approval, x.code.clear
+			x.do(group...)
+			continue
+		}
+		send(func(c *xcall) { c.oc = oc })
+	}
+	args := append([][]byte{unhex(method(u.sig))}, u.args...)
+	for i, arg := range args {
+		send(func(c *xcall) { c.raw = args[:i:i] })
+		forms := [][]byte{nil, arg[:max(len(arg), 1)-1], append(slices.Clone(arg), 0), {0}, {0, 0}, {0, 1}, {0, 2, 0}, {255, 255}, make([]byte, 9)}
+		if len(arg) > 2 {
+			more, fewer := slices.Clone(arg), slices.Clone(arg)
+			more[1]++
+			fewer[1]--
+			forms = append(forms, more, fewer)
+		}
+		for _, form := range forms {
+			send(func(c *xcall) { c.raw = slices.Clone(args); c.raw[i] = form })
+		}
+	}
+	send(func(c *xcall) { c.raw = append(slices.Clone(args), []byte("more")) })
+	send(func(c *xcall) { c.inner = !c.inner })
+}
+
+func odd(v any) []any {
+	if _, ok := v.([]byte); ok {
+		return []any{nil, 7, []byte{}, []byte("short"), []byte(strings.Repeat("x", 33))}
+	}
+	return []any{nil, []byte("text"), 0, 1, 2, 1 << 32, ^uint64(0)}
+}
+
+// storedValues makes each stored value absent, of the other kind and extreme.
+func (x *xgov) storedValues(i int) {
+	keys := x.seeded(xgovEmpty)
+	for _, k := range sortedKeys(keys) {
+		for _, v := range odd(keys[k]) {
+			x.do(x.ready(x.methods()[i], map[string]any{k: v})...)
+		}
+	}
+}
+
+// settingValues does the same with the settings of the Registry.
+func (x *xgov) settingValues(i int) {
+	for _, k := range sortedKeys(x.settings) {
+		if k == "quorum_medium" || k == "weighted_quorum_medium" {
+			if !x.v.first() {
+				continue
+			}
+		}
+		for _, v := range odd(x.defaults()[k]) {
+			group := x.ready(x.methods()[i], nil)
+			x.set(map[string]any{k: v})
+			x.do(group...)
+			x.set(map[string]any{k: x.defaults()[k]})
+		}
+	}
+}
+
+func sortedKeys(m map[string]any) []string {
+	var keys []string
+	for k := range m {
+		keys = append(keys, k)
+	}
+	slices.Sort(keys)
+	return keys
+}
+
+// references leaves out what the call names, one after the other and all.
+func (x *xgov) references(i int) {
+	drop := func(change func(a *tx.Transaction)) {
+		group := x.ready(x.methods()[i], nil)
+		change(&group[len(group)-1])
+		x.do(group...)
+	}
+	call := x.ready(x.methods()[i], nil)
+	last := call[len(call)-1]
+	for i := range last.Accounts {
+		drop(func(a *tx.Transaction) { a.Accounts = slices.Delete(slices.Clone(a.Accounts), i, i+1) })
+	}
+	for i := range last.Boxes {
+		drop(func(a *tx.Transaction) { a.Boxes = slices.Delete(slices.Clone(a.Boxes), i, i+1) })
+	}
+	drop(func(a *tx.Transaction) { a.ForeignApps, a.Boxes = nil, nil })
+	drop(func(a *tx.Transaction) { a.ForeignApps, a.Boxes, a.Accounts = nil, nil, nil })
+	drop(func(a *tx.Transaction) { a.Boxes = nil })
+	// The application of the Registry is gone from the group, but not needed.
+	group := x.ready(x.methods()[i], map[string]any{"registry_app_id": 999_999})
+	x.do(group...)
+	group = x.ready(x.methods()[i], map[string]any{"registry_app_id": 0})
+	x.do(group...)
+}
+
+// random plays proposals with calls that often fit and sometimes do not.
+func (x *xgov) random(seed int64) {
+	r := rand.New(rand.NewSource(seed))
+	pick := func(list ...uint64) uint64 { return list[r.Intn(len(list))] }
+	for range 6 {
+		x.start()
+		x.watch()
+		calls := func() []tx.Transaction {
+			var c xcall
+			status := x.state()["status"].Uint
+			flag := []byte{byte(pick(0, 0x80))}
+			who := []int{r.Intn(6), r.Intn(6)}
+			fit := map[uint64][]string{
+				xgovEmpty: {xgovOpen, xgovOpen, xgovFinalize}, xgovDraft: {xgovUpload, xgovUpload, xgovSubmit, xgovSubmit, xgovSubmit, xgovDrop, xgovFinalize},
+				xgovSubmitted: {xgovAssign, xgovAssign, xgovAssign, xgovUnassign}, xgovVoting: {xgovVote, xgovVote, xgovVote, xgovScrutiny},
+				xgovApproved: {xgovReview, xgovUnassign, xgovAbsentees}, xgovReviewed: {xgovFund}, xgovRejected: {xgovUnassign, xgovAbsentees, xgovFinalize},
+				xgovFunded: {xgovFinalize, xgovDelete}, xgovBlocked: {xgovFinalize, xgovDelete},
+			}[status]
+			if x.v.first() && (status == xgovFunded || status == xgovBlocked) {
+				fit = []string{xgovUnassign, xgovUnassign, xgovFinalize}
+			}
+			if x.state()["finalized"].Uint == 1 {
+				fit = []string{xgovDelete}
+			}
+			all := []string{xgovOpen, xgovUpload, xgovDrop, xgovSubmit, xgovAssign, xgovVote, xgovScrutiny, xgovReview, xgovFund, xgovUnassign, xgovFinalize, xgovDelete, x.v.getState}
+			sig := fit[r.Intn(len(fit))]
+			if r.Intn(8) == 0 {
+				sig = all[r.Intn(len(all))]
+			}
+			if sig == xgovAbsentees && !x.v.boycott {
+				sig = xgovUnassign
+			}
+			switch sig {
+			case xgovOpen:
+				amount := pick(1_000_000, 9_999_999, 10_000_001, 77_777_777, 100_000_000)
+				paid := amount * 300 / 10_000
+				if r.Intn(6) == 0 {
+					paid++
+				}
+				return []tx.Transaction{x.deposit(xgovProposer, paid), x.make(x.opening(amount))}
+			case xgovUpload:
+				c = x.call(sig, abiText(strings.Repeat("m", r.Intn(1500))), flag)
+				c.pieces = 6
+			case xgovAssign:
+				var next []int
+				for i := range 4 {
+					if x.box("V"+string(voter(i))) == nil && r.Intn(3) > 0 {
+						next = append(next, i)
+					}
+				}
+				if r.Intn(8) == 0 {
+					next = who
+				}
+				c = x.call(sig, assignment(next...))
+			case xgovVote:
+				votes := voterVotes(who[0])
+				yes := uint64(r.Intn(int(votes) + 1))
+				no := uint64(r.Intn(int(votes-yes) + 1))
+				if r.Intn(6) == 0 {
+					yes, no = pick(votes, votes+1, yes), votes
+				}
+				c = x.voting(who[0], yes, no)
+			case xgovReview:
+				c = x.call(sig, flag)
+			case xgovUnassign, xgovAbsentees:
+				var next []int
+				for i := range 4 {
+					if x.box("V"+string(voter(i))) != nil && r.Intn(4) > 0 {
+						next = append(next, i)
+					}
+				}
+				if r.Intn(8) == 0 {
+					next = who
+				}
+				c = x.call(sig, addresses(next...))
+			default:
+				c = x.call(sig)
+			}
+			if r.Intn(12) == 0 {
+				c.from = r.Intn(5)
+			}
+			return []tx.Transaction{x.make(c)}
+		}
+		for range 45 {
+			if x.state() == nil {
+				break
+			}
+			group := calls()
+			if r.Intn(4) == 0 && len(group) == 1 {
+				group = append(group, calls()...)
+			}
+			x.do(group...)
+		}
+	}
+}
